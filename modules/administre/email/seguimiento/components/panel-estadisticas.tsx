@@ -106,7 +106,18 @@ function Problemas({ e }: { e: IEstadisticasEnvio }) {
  * Seguimiento estilo Brevo: periodo (presets o rango), tarjetas, serie diaria, embudo y problemas de entrega.
  * Los datos vienen de los webhooks del proveedor (Brevo); con proveedores sin webhooks solo hay enviados/fallidos.
  */
-export function PanelEstadisticas({ inicial, plantilla, diasIniciales = 30 }: { inicial: IEstadisticasEnvio; plantilla?: string; diasIniciales?: number }) {
+export function PanelEstadisticas({
+  inicial,
+  plantilla,
+  etiqueta,
+  diasIniciales = 30,
+}: {
+  inicial: IEstadisticasEnvio;
+  plantilla?: string;
+  /** Solo los envíos con esta etiqueta (p. ej. los de una campaña). */
+  etiqueta?: string;
+  diasIniciales?: number;
+}) {
   const [datos, setDatos] = useState(inicial);
   const [dias, setDias] = useState<number | null>(diasIniciales);
   const [rango, setRango] = useState({ desde: inicial.desde.slice(0, 10), hasta: inicial.hasta.slice(0, 10) });
@@ -120,7 +131,7 @@ export function PanelEstadisticas({ inicial, plantilla, diasIniciales = 30 }: { 
     const n = ++peticion.current;
     setCargando(true);
     setError(null);
-    const r = await obtenerEstadisticasEmailServerAction({ ...filtro, plantilla, tz_offset: TZ_OFFSET });
+    const r = await obtenerEstadisticasEmailServerAction({ ...filtro, plantilla, etiqueta, tz_offset: TZ_OFFSET });
     if (n !== peticion.current) return;
     setCargando(false);
     if (r.success) setDatos(r.data);

@@ -7,7 +7,7 @@ import {COOKIE_ULTIMA_RUTA} from './server/lib/ruta-retorno';
 const intl = createMiddleware(routing);
 
 /** Rutas que no exigen sesion (sin el prefijo de idioma). */
-const RUTAS_PUBLICAS = ['/auth/'];
+const RUTAS_PUBLICAS = ['/auth/', '/baja/'];
 
 /**
  * 1) Auth.js envuelve el middleware de idiomas para RENOVAR el token de access_control: el access
