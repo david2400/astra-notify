@@ -19,7 +19,9 @@ import {
   calcularSegmentos,
   CamposVariables,
   CargaDestinatarios,
+  ColumnasEnvio,
   normalizarTelefono,
+  ResumenEnvio,
   nuevaClave,
   OpcionRadio,
   SeccionPlegable,
@@ -28,6 +30,7 @@ import {
   Subtitulo,
   TELEFONO,
   variablesFaltantes,
+  VistaTelefono,
   type LecturaDestinatarios,
   type ModoEnvio,
 } from '../../shared';
@@ -231,6 +234,36 @@ export function EnviarSmsScene({ tipos, plantillas, proveedores, cuentas, rutas 
         </p>
       </div>
 
+      <ColumnasEnvio
+        lateral={
+          <>
+            <VistaTelefono
+              texto={vistaPrevia}
+              remitente={sender || cuenta || undefined}
+              nota={modo === 'masivo' && contenido === 'plantilla' ? 'Con las variables comunes; cada fila del CSV puede cambiarlas.' : undefined}
+            />
+            <ResumenEnvio
+              filas={[
+                { etiqueta: 'Modo', valor: modo === 'individual' ? 'Individual' : 'Masivo' },
+                {
+                  etiqueta: modo === 'individual' ? 'Destino' : 'Destinatarios',
+                  valor: modo === 'individual' ? (telefono ? `+${indicativo || '57'} ${telefono}` : '—') : `${validas.length} válidos`,
+                },
+                { etiqueta: 'Tipo de mensaje', valor: tipo || '—' },
+                { etiqueta: 'Contenido', valor: contenido === 'plantilla' ? (plantilla ? `Plantilla ${plantilla.codigo}` : 'Plantilla sin elegir') : 'Texto libre' },
+                {
+                  etiqueta: 'Enrutamiento',
+                  valor: rutaElegida ? `Ruta ${rutaElegida.valor}` : proveedor ? `${proveedor}${cuenta ? ` / ${cuenta}` : ''}` : 'Ruta del tipo de mensaje',
+                },
+                {
+                  etiqueta: 'SMS estimados',
+                  valor: vistaPrevia ? (segmentos.partes || 1) * (modo === 'individual' ? 1 : validas.length) : '—',
+                  destacado: true,
+                },
+              ]}
+            />
+          </>
+        }>
       <Bloque titulo='Mensaje' descripcion='Texto libre o una plantilla registrada en Administración SMS.'>
         <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
           <NativeSelect
@@ -285,14 +318,12 @@ export function EnviarSmsScene({ tipos, plantillas, proveedores, cuentas, rutas 
         )}
 
         {vistaPrevia ? (
-          <div className='rounded-lg border border-border bg-muted/40 p-4'>
-            <p className='mb-2 text-xs font-medium text-muted-foreground'>Vista previa{modo === 'masivo' && contenido === 'plantilla' ? ' (con las variables comunes)' : ''}</p>
-            <p className='w-fit max-w-full whitespace-pre-wrap break-words rounded-2xl rounded-bl-sm bg-card px-3.5 py-2.5 text-sm text-foreground shadow-[var(--shadow-xs)] ring-1 ring-border'>{vistaPrevia}</p>
-            <p className='mt-2 text-xs tabular-nums text-muted-foreground' data-testid='sms-segmentos'>
-              {segmentos.longitud} caracteres · {segmentos.codificacion} · {segmentos.partes} SMS ({segmentos.porParte} por parte)
-              {segmentos.codificacion === 'UCS2' ? ' — tildes o emojis reducen el tamaño por SMS' : ''}
-            </p>
-          </div>
+          <p className='-mt-2 flex flex-wrap justify-between gap-2 text-xs tabular-nums text-muted-foreground' data-testid='sms-segmentos'>
+            <span>{segmentos.codificacion === 'UCS2' ? 'Con tildes o emojis cada SMS admite menos caracteres.' : 'Codificación GSM-7.'}</span>
+            <span>
+              {segmentos.longitud} / {segmentos.porParte * Math.max(1, segmentos.partes)} · {segmentos.partes} {segmentos.partes === 1 ? 'segmento' : 'segmentos'}
+            </span>
+          </p>
         ) : null}
       </Bloque>
 
@@ -360,6 +391,7 @@ export function EnviarSmsScene({ tipos, plantillas, proveedores, cuentas, rutas 
       </SeccionPlegable>
 
       <AvisoError mensaje={error} />
+      </ColumnasEnvio>
 
       <div className='sticky bottom-0 -mx-4 -mb-4 flex justify-end rounded-b-xl border-t border-border bg-card/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:-mb-6 sm:px-6'>
         <Buttons type='button' className='inline-flex items-center gap-2' loading={enviando} disabled={enviando} onClick={enviar}>

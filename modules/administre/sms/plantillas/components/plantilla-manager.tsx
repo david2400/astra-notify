@@ -3,13 +3,13 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useRouter } from '@/shared/i18n/routing';
+import { useRouter } from '@/shared/i18n/routing';
 import type { ColumnDef } from '@tanstack/react-table';
 import { HiOutlineDocumentText } from 'react-icons/hi2';
 import { DataTable } from '@repo/ui/table/scenes';
-import { TonoBadge, ETIQUETAS_TABLA } from '@/modules/administre/shared';
+import { TonoBadge, PROPS_TABLA, AccionesFila } from '@/modules/administre/shared';
 import { Modal } from '@repo/ui/modals/scenes';
-import { Buttons } from '@repo/ui/buttons/scenes';
+import { HiOutlinePencilSquare } from 'react-icons/hi2';
 import { cambiarEstadoPlantillaServerAction } from '@/app/[locale]/(protected)/administre/sms/plantillas/actions';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { EstadoBadge } from '../../shared/components/estado-badge';
@@ -74,25 +74,17 @@ export function PlantillaManager({ initialData }: { initialData: IPlantilla[] })
       },
       {
         id: 'acciones',
-        header: 'Acciones',
+        header: () => <span className='sr-only'>Acciones</span>,
         enableSorting: false,
         cell: ({ row }) => (
-          <div className='flex flex-wrap gap-2'>
-            <Link href={`/administre/sms/plantillas/${row.original.id}/editar`} className='inline-flex items-center rounded-md border border-border px-3 py-2 text-sm font-medium transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
-              Editar
-            </Link>
-            <Buttons size='sm' variant='outline' onClick={() => setPrevisualizando(row.original)}>
-              Previsualizar
-            </Buttons>
-            <Buttons
-              size='sm'
-              variant='ghost'
-              loading={procesandoId === row.original.id}
-              className={row.original.eliminado ? '' : 'text-destructive hover:text-destructive/80'}
-              onClick={() => cambiarEstado(row.original)}>
-              {row.original.eliminado ? 'Activar' : 'Desactivar'}
-            </Buttons>
-          </div>
+          <AccionesFila
+            cargando={procesandoId === row.original.id}
+            principal={{ label: 'Editar', icon: <HiOutlinePencilSquare className='h-4 w-4' aria-hidden='true' />, href: `/administre/sms/plantillas/${row.original.id}/editar` }}
+            acciones={[
+              { label: 'Previsualizar', onSelect: () => setPrevisualizando(row.original) },
+              { label: row.original.eliminado ? 'Activar' : 'Desactivar', onSelect: () => cambiarEstado(row.original), peligro: !row.original.eliminado, disabled: procesandoId === row.original.id },
+            ]}
+          />
         ),
       },
     ],
@@ -114,7 +106,7 @@ export function PlantillaManager({ initialData }: { initialData: IPlantilla[] })
         <EmptyState title='No hay plantillas' description='Crea una para enviar con "plantilla" y "variables" en el request.' />
       ) : (
         <TablaAdmin minWidth={1100}>
-          <DataTable data={plantillas} columns={columns} className='py-2' labels={ETIQUETAS_TABLA} />
+          <DataTable data={plantillas} columns={columns} className='py-2' {...PROPS_TABLA} />
         </TablaAdmin>
       )}
 

@@ -3,13 +3,12 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useRouter } from '@/shared/i18n/routing';
+import { useRouter } from '@/shared/i18n/routing';
 import type { ColumnDef } from '@tanstack/react-table';
-import { HiOutlineChartBar, HiOutlineClock, HiOutlineDocumentDuplicate, HiOutlineEnvelope, HiOutlinePencilSquare } from 'react-icons/hi2';
+import { HiOutlineEnvelope, HiOutlinePencilSquare } from 'react-icons/hi2';
 import { DataTable } from '@repo/ui/table/scenes';
-import { TonoBadge, ETIQUETAS_TABLA } from '@/modules/administre/shared';
+import { TonoBadge, PROPS_TABLA, AccionesFila } from '@/modules/administre/shared';
 import { Modal } from '@repo/ui/modals/scenes';
-import { Buttons } from '@repo/ui/buttons/scenes';
 import { cambiarEstadoPlantillaEmailServerAction } from '@/app/[locale]/(protected)/administre/email/plantillas/actions';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { EstadoBadge } from '../../shared/components/estado-badge';
@@ -22,8 +21,6 @@ import { PlantillaEmailPreview } from './plantilla-preview';
 import { VersionResumen } from './aprobacion-badge';
 
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${v.toLocaleString('es-CO', { maximumFractionDigits: 1 })}%`);
-const accion =
-  'inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-sm font-medium transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 export function PlantillaEmailManager({ initialData, estadisticas = [] }: { initialData: IPlantilla[]; estadisticas?: IEstadisticasEnvio[] }) {
   const porCodigo = useMemo(() => new Map(estadisticas.map((e) => [e.plantilla ?? '', e])), [estadisticas]);
@@ -99,34 +96,20 @@ export function PlantillaEmailManager({ initialData, estadisticas = [] }: { init
       },
       {
         id: 'acciones',
-        header: 'Acciones',
+        header: () => <span className='sr-only'>Acciones</span>,
         enableSorting: false,
         cell: ({ row }) => (
-          <div className='flex flex-wrap gap-2'>
-            <Link href={`/administre/email/plantillas/${encodeURIComponent(row.original.codigo)}/editar`} className={accion}>
-              <HiOutlinePencilSquare className='h-4 w-4' /> Editar
-            </Link>
-            <Link href={`/administre/email/plantillas/${encodeURIComponent(row.original.codigo)}/estadisticas`} className={accion}>
-              <HiOutlineChartBar className='h-4 w-4' /> Seguimiento
-            </Link>
-            <Link href={`/administre/email/plantillas/${encodeURIComponent(row.original.codigo)}/versiones`} className={accion} title='Versiones, aprobación e historial'>
-              <HiOutlineClock className='h-4 w-4' /> Versiones
-            </Link>
-            <Link href={`/administre/email/plantillas/nueva?desde=${encodeURIComponent(row.original.codigo)}`} className={accion} title='Duplicar plantilla'>
-              <HiOutlineDocumentDuplicate className='h-4 w-4' /> Duplicar
-            </Link>
-            <Buttons size='sm' variant='outline' onClick={() => setPrevisualizando(row.original)}>
-              Vista previa
-            </Buttons>
-            <Buttons
-              size='sm'
-              variant='ghost'
-              loading={procesando === row.original.codigo}
-              className={row.original.eliminado ? '' : 'text-destructive hover:text-destructive/80'}
-              onClick={() => cambiarEstado(row.original)}>
-              {row.original.eliminado ? 'Activar' : 'Desactivar'}
-            </Buttons>
-          </div>
+          <AccionesFila
+            cargando={procesando === row.original.codigo}
+            principal={{ label: 'Editar', icon: <HiOutlinePencilSquare className='h-4 w-4' aria-hidden='true' />, href: `/administre/email/plantillas/${encodeURIComponent(row.original.codigo)}/editar` }}
+            acciones={[
+              { label: 'Seguimiento', href: `/administre/email/plantillas/${encodeURIComponent(row.original.codigo)}/estadisticas` },
+              { label: 'Versiones', href: `/administre/email/plantillas/${encodeURIComponent(row.original.codigo)}/versiones` },
+              { label: 'Duplicar', href: `/administre/email/plantillas/nueva?desde=${encodeURIComponent(row.original.codigo)}` },
+              { label: 'Vista previa', onSelect: () => setPrevisualizando(row.original) },
+              { label: row.original.eliminado ? 'Activar' : 'Desactivar', onSelect: () => cambiarEstado(row.original), peligro: !row.original.eliminado, disabled: procesando === row.original.codigo },
+            ]}
+          />
         ),
       },
     ],
@@ -148,7 +131,7 @@ export function PlantillaEmailManager({ initialData, estadisticas = [] }: { init
         <EmptyState title='No hay plantillas' description='Crea una para enviar con "plantilla" y "variables" en el request.' />
       ) : (
         <TablaAdmin minWidth={1380}>
-          <DataTable data={plantillas} columns={columns} className='py-2' labels={ETIQUETAS_TABLA} />
+          <DataTable data={plantillas} columns={columns} className='py-2' {...PROPS_TABLA} />
         </TablaAdmin>
       )}
 

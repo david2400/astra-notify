@@ -17,10 +17,10 @@ export function NuevaCampana({ plantillas, tipos, listas }: { plantillas: IPlant
         <HiOutlineArrowLeft className='h-4 w-4' /> Volver a campañas
       </Link>
       <header className='space-y-1 border-b border-border pb-4'>
-        <h1 className='text-2xl font-bold tracking-tight'>Nueva campaña</h1>
+        <h2 className='text-xl font-semibold tracking-tight'>Nueva campaña</h2>
         <p className='text-sm text-muted-foreground'>Se guarda como borrador: después revisas la audiencia, envías una prueba y la programas.</p>
       </header>
-      <div className='rounded-2xl border border-border bg-card p-4 sm:p-6'>
+      <div>
         <FormCampana plantillas={plantillas} tipos={tipos} listas={listas} onGuardado={(c) => router.replace(`/administre/email/campanas/${c.id}`)} />
       </div>
     </section>

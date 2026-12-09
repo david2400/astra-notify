@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { HiOutlineArrowUpTray, HiOutlineMagnifyingGlass, HiOutlinePencilSquare, HiOutlinePlus, HiOutlineTrash, HiOutlineUserGroup } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
-import { Badge } from '@repo/ui/badges/scenes/badge';
+import { TonoBadge, CLASE_CAMPO } from '@/modules/administre/shared';
 import { Modal } from '@repo/ui/modals/scenes';
 import {
   actualizarContactoServerAction,
@@ -23,7 +23,7 @@ import { FormContacto } from './form-contacto';
 import { ImportarContactos } from './importar-contactos';
 
 const TAM = 50;
-const claseInput = 'h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30';
+const claseInput = CLASE_CAMPO;
 
 export function ContactosManager({ listasIniciales, listaInicial }: { listasIniciales: ILista[]; listaInicial?: number }) {
   const [listas, setListas] = useState(listasIniciales);
@@ -178,9 +178,9 @@ export function ContactosManager({ listasIniciales, listaInicial }: { listasInic
       </div>
       {error ? <p className='rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive'>{error}</p> : null}
 
-      <div className='overflow-x-auto rounded-2xl border border-border bg-card'>
+      <div className='overflow-x-auto rounded-lg border border-border bg-card shadow-[var(--shadow-xs)]'>
         <table className='w-full min-w-[900px] text-sm'>
-          <thead className='bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground'>
+          <thead className='border-b border-border bg-muted/60 text-left text-xs font-medium text-muted-foreground'>
             <tr>
               <th className='w-10 px-3 py-2'>
                 <input
@@ -250,7 +250,7 @@ export function ContactosManager({ listasIniciales, listaInicial }: { listasInic
                     </div>
                   </td>
                   <td className='px-3 py-2.5'>
-                    {c.suscrito_email ? <Badge variant='default'>Suscrito</Badge> : <Badge variant='destructive'>Baja</Badge>}
+                    {c.suscrito_email ? <TonoBadge tono='success'>Suscrito</TonoBadge> : <TonoBadge tono='danger'>Baja</TonoBadge>}
                   </td>
                   <td className='px-3 py-2.5 text-xs text-muted-foreground'>{c.origen === 'IMPORTACION' ? 'Importado' : c.origen === 'API' ? 'API' : 'Manual'}</td>
                   <td className='px-3 py-2.5'>

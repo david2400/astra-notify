@@ -22,10 +22,12 @@ import {
   Bloque,
   CamposVariables,
   CargaDestinatarios,
+  ColumnasEnvio,
   leerBase64,
   localAIso,
   nuevaClave,
   OpcionRadio,
+  ResumenEnvio,
   SeccionPlegable,
   SelectorModo,
   soloConValor,
@@ -319,6 +321,34 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
         </p>
       </div>
 
+      <ColumnasEnvio
+        lateral={
+          <ResumenEnvio
+            filas={[
+              { etiqueta: 'Modo', valor: modo === 'individual' ? 'Individual' : 'Masivo' },
+              {
+                etiqueta: 'Destinatarios',
+                valor:
+                  modo === 'individual'
+                    ? (() => {
+                        const n = [para, cc, cco].join(',').split(',').filter((d) => d.trim()).length;
+                        return n ? `${n} ${n === 1 ? 'dirección' : 'direcciones'}` : '—';
+                      })()
+                    : `${validas.length} válidos`,
+              },
+              { etiqueta: 'Tipo de mensaje', valor: tipo || '—' },
+              { etiqueta: 'Contenido', valor: contenido === 'plantilla' ? (plantilla ? `Plantilla ${plantilla.codigo}` : 'Plantilla sin elegir') : 'Directo' },
+              { etiqueta: 'Asunto', valor: (contenido === 'plantilla' ? plantilla?.asunto : asunto) || '—' },
+              { etiqueta: 'Adjuntos', valor: archivos.length || 'Ninguno' },
+              { etiqueta: 'Prioridad', valor: prioridad || 'La del tipo' },
+              {
+                etiqueta: 'Envío',
+                valor: programar ? (fechaProgramada ? new Date(fechaProgramada).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : 'Programado (sin fecha)') : 'Inmediato',
+                destacado: true,
+              },
+            ]}
+          />
+        }>
       <Bloque titulo='Destinatarios'>
         {modo === 'individual' ? (
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
@@ -516,6 +546,7 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
       </Bloque>
 
       <AvisoError mensaje={error} />
+      </ColumnasEnvio>
 
       <div className='sticky bottom-0 -mx-4 -mb-4 flex justify-end rounded-b-xl border-t border-border bg-card/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:-mb-6 sm:px-6'>
         <Buttons type='button' className='inline-flex items-center gap-2' loading={enviando} disabled={enviando} onClick={enviar}>

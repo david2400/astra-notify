@@ -7,9 +7,9 @@ import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
 import { HiOutlineArrowsRightLeft } from 'react-icons/hi2';
 import { DataTable } from '@repo/ui/table/scenes';
-import { TonoBadge, ETIQUETAS_TABLA } from '@/modules/administre/shared';
+import { TonoBadge, PROPS_TABLA, AccionesFila } from '@/modules/administre/shared';
 import { Modal } from '@repo/ui/modals/scenes';
-import { Buttons } from '@repo/ui/buttons/scenes';
+import { HiOutlinePencilSquare } from 'react-icons/hi2';
 import { Badge } from '@repo/ui/badges/scenes/badge';
 import Swal from 'sweetalert2';
 import { cambiarCodigoRutaEmailServerAction, cambiarEstadoRutaEmailServerAction } from '@/app/[locale]/(protected)/administre/email/rutas/actions';
@@ -166,28 +166,18 @@ export function RutaEmailManager({ initialData, cuentas, proveedores, tipos }: P
       },
       {
         id: 'acciones',
-        header: 'Acciones',
+        header: () => <span className='sr-only'>Acciones</span>,
         enableSorting: false,
         cell: ({ row }) => (
-          <div className='flex flex-wrap gap-2'>
-            <Buttons size='sm' variant='outline' onClick={() => setEditando(row.original)}>
-              Pasos
-            </Buttons>
-            <Buttons size='sm' variant='outline' disabled={procesandoId === row.original.id} onClick={() => cambiarCodigo(row.original)}>
-              Código
-            </Buttons>
-            <Buttons size='sm' variant='outline' onClick={() => setViendo(row.original)}>
-              Simular
-            </Buttons>
-            <Buttons
-              size='sm'
-              variant='ghost'
-              loading={procesandoId === row.original.id}
-              className={row.original.eliminado ? '' : 'text-destructive hover:text-destructive/80'}
-              onClick={() => cambiarEstado(row.original)}>
-              {row.original.eliminado ? 'Activar' : 'Desactivar'}
-            </Buttons>
-          </div>
+          <AccionesFila
+            cargando={procesandoId === row.original.id}
+            principal={{ label: 'Editar pasos', icon: <HiOutlinePencilSquare className='h-4 w-4' aria-hidden='true' />, onSelect: () => setEditando(row.original) }}
+            acciones={[
+              { label: 'Código', onSelect: () => cambiarCodigo(row.original), disabled: procesandoId === row.original.id },
+              { label: 'Simular', onSelect: () => setViendo(row.original) },
+              { label: row.original.eliminado ? 'Activar' : 'Desactivar', onSelect: () => cambiarEstado(row.original), peligro: !row.original.eliminado, disabled: procesandoId === row.original.id },
+            ]}
+          />
         ),
       },
     ],
@@ -220,7 +210,7 @@ export function RutaEmailManager({ initialData, cuentas, proveedores, tipos }: P
         <EmptyState title='No hay rutas' description='Sin rutas el motor responde 422 RUTA_NO_CONFIGURADA a todos los envíos.' />
       ) : (
         <TablaAdmin minWidth={1050}>
-          <DataTable data={filtradas} columns={columns} className='py-2' labels={ETIQUETAS_TABLA} />
+          <DataTable data={filtradas} columns={columns} className='py-2' {...PROPS_TABLA} />
         </TablaAdmin>
       )}
 

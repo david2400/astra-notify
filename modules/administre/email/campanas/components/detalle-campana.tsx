@@ -33,12 +33,13 @@ import { confirmar, ejecutarAccion } from '../../shared/utils/feedback';
 import { PanelEstadisticas } from '../../seguimiento';
 import { EstadoCampanaBadge, fechaHora } from './estado-campana';
 import { FormCampana } from './form-campana';
+import { CLASE_CAMPO } from '@/modules/administre/shared';
 
-const claseInput = 'h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30';
+const claseInput = CLASE_CAMPO;
 
 function Tarjeta({ titulo, children, accion }: { titulo: string; children: React.ReactNode; accion?: React.ReactNode }) {
   return (
-    <section className='space-y-3 rounded-2xl border border-border bg-card p-4 sm:p-5'>
+    <section className='space-y-3 rounded-lg border border-border bg-card shadow-[var(--shadow-xs)] p-4 sm:p-5'>
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <h2 className='text-base font-semibold'>{titulo}</h2>
         {accion}
@@ -51,11 +52,11 @@ function Tarjeta({ titulo, children, accion }: { titulo: string; children: React
 /** Embudo de audiencia: contactos de las listas → excluidos → recibirán. */
 function Embudo({ total, sinDestino, noSuscritos, suprimidos, enviables }: { total: number; sinDestino: number; noSuscritos: number; suprimidos: number; enviables: number }) {
   const filas = [
-    { t: 'Contactos en las listas', n: total, c: 'bg-slate-400' },
-    { t: 'Sin email', n: sinDestino, c: 'bg-slate-300', menos: true },
-    { t: 'Dados de baja', n: noSuscritos, c: 'bg-amber-400', menos: true },
+    { t: 'Contactos en las listas', n: total, c: 'bg-muted-foreground/60' },
+    { t: 'Sin email', n: sinDestino, c: 'bg-muted-foreground/30', menos: true },
+    { t: 'Dados de baja', n: noSuscritos, c: 'bg-warning', menos: true },
     { t: 'Suprimidos (rebote, queja, manual)', n: suprimidos, c: 'bg-destructive/70', menos: true },
-    { t: 'Recibirán la campaña', n: enviables, c: 'bg-emerald-600' },
+    { t: 'Recibirán la campaña', n: enviables, c: 'bg-success' },
   ];
   return (
     <ul className='space-y-1.5 text-sm'>
@@ -200,7 +201,7 @@ export function DetalleCampana({
       <header className='flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5'>
         <div className='space-y-2'>
           <div className='flex items-center gap-2'>
-            <h1 className='text-2xl font-bold tracking-tight'>{c.nombre}</h1>
+            <h2 className='text-xl font-semibold tracking-tight'>{c.nombre}</h2>
             <EstadoCampanaBadge estado={c.estado} />
           </div>
           <p className='text-sm text-muted-foreground'>
@@ -251,8 +252,8 @@ export function DetalleCampana({
       ) : null}
 
       {c.estado === 'PROGRAMADA' ? (
-        <div className='flex items-center gap-3 rounded-2xl border border-sky-500/40 bg-sky-500/5 p-4 text-sm'>
-          <HiOutlineCalendarDays className='h-6 w-6 text-sky-700' />
+        <div className='flex items-center gap-3 rounded-lg border border-info/30 bg-info/5 p-4 text-sm'>
+          <HiOutlineCalendarDays className='h-6 w-6 text-info' />
           <div>
             <p className='font-semibold'>Se enviará el {fechaHora(c.programada_para)}</p>
             <p className='text-muted-foreground'>Para cambiarla, desprograma (vuelve a borrador), edita y programa de nuevo.</p>
@@ -289,14 +290,14 @@ export function DetalleCampana({
                     ))}
                   </ul>
                 ) : (
-                  <p className='flex items-center gap-2 text-sm font-medium text-emerald-700'>
+                  <p className='flex items-center gap-2 text-sm font-medium text-success'>
                     <HiCheck className='h-4 w-4' /> Lista para enviar
                   </p>
                 )}
                 {v.advertencias.length ? (
                   <ul className='space-y-1.5'>
                     {v.advertencias.map((a) => (
-                      <li key={a} className='flex gap-2 rounded-lg bg-amber-500/10 p-2 text-sm text-amber-900 dark:text-amber-200'>
+                      <li key={a} className='flex gap-2 rounded-lg border border-warning/35 bg-warning/5 p-2 text-sm text-foreground'>
                         <HiOutlineExclamationTriangle className='h-4 w-4 shrink-0' /> {a}
                       </li>
                     ))}
@@ -349,8 +350,8 @@ export function DetalleCampana({
                 ['Sin email', c.excluidos_sin_destino],
               ] as const
             ).map(([t, n]) => (
-              <div key={t} className='rounded-2xl border border-border bg-card p-4'>
-                <p className='text-xs uppercase tracking-wider text-muted-foreground'>{t}</p>
+              <div key={t} className='rounded-lg border border-border bg-card shadow-[var(--shadow-xs)] p-4'>
+                <p className='text-xs font-medium text-muted-foreground'>{t}</p>
                 <p className='text-2xl font-bold tabular-nums'>{n != null ? n.toLocaleString('es-CO') : '—'}</p>
               </div>
             ))}

@@ -15,7 +15,7 @@ import { Avatar, AvatarFallback } from "@repo/ui/avatar/scenes/avatar";
 import { Link } from "@/shared/i18n/routing";
 import { ContextoMenu } from "./contexto-menu";
 import { cerrarSesion, usuarioActual, type IUsuarioActual } from "@/server/domains/auth/contexto";
-import { Breadcrumbs, Logo, SidebarContent } from "@/modules/navegacion";
+import { Breadcrumbs, Buscador, Logo, SidebarContent } from "@/modules/navegacion";
 
 // El menu (rutas, iconos y textos) vive en shared/navegacion.ts: lo usan la barra lateral,
 // las migas de pan y la pagina de inicio.
@@ -140,6 +140,7 @@ export function Nav() {
           <Breadcrumbs />
         </div>
         <div className='flex-1 sm:hidden' />
+        <Buscador className='hidden md:block md:w-72 lg:w-80' />
 
         <ProfileMenu />
       </div>

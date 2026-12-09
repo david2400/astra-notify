@@ -12,6 +12,7 @@ import type { ILista } from '@/server/domains/administre/audiencias/types';
 import type { IPlantilla, IPlantillaVariable } from '@/server/domains/administre/email/plantillas/types';
 import type { OpcionSelect } from '../../shared/components/native-select';
 import { ejecutarAccion } from '../../shared/utils/feedback';
+import { CLASE_CAMPO } from '@/modules/administre/shared';
 
 /** Variables que se llenan solas desde el contacto o el sistema. */
 export const VARIABLES_CONTACTO: Record<string, string> = {
@@ -24,7 +25,7 @@ export const VARIABLES_CONTACTO: Record<string, string> = {
   url_baja: 'Enlace para darse de baja (automático)',
 };
 
-const claseInput = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30';
+const claseInput = `${CLASE_CAMPO} w-full`;
 
 export function FormCampana({
   campana,
@@ -165,7 +166,7 @@ export function FormCampana({
             </div>
           ) : null}
           {!variables.some((v) => v.nombre === 'url_baja') ? (
-            <p className='rounded-lg bg-amber-500/10 p-2 text-xs text-amber-800 dark:text-amber-200'>
+            <p className='rounded-lg border border-warning/35 bg-warning/5 p-2 text-xs text-foreground'>
               La plantilla no tiene {'{{url_baja}}'}: agrega un enlace «Darme de baja» en el pie (variable url_baja, tipo URL).
             </p>
           ) : null}

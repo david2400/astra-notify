@@ -34,6 +34,7 @@ import {
 import type { EstadoImagen, IConteo, IImagen, IUsosImagen } from '@/server/domains/administre/imagenes/types';
 import { confirmar, ejecutarAccion } from '../../email/shared/utils/feedback';
 import { formatoBytes, optimizarImagen } from '../utils/optimizar';
+import { CLASE_CAMPO } from '@/modules/administre/shared';
 
 /** Arrastre de una imagen de la biblioteca al editor de correo. */
 export const MIME_IMAGEN = 'application/x-astra-imagen';
@@ -41,8 +42,7 @@ export const MIME_IMAGEN = 'application/x-astra-imagen';
 const TAM_PAGINA = 48;
 /** Carpeta raíz en los filtros (el backend la normaliza a ""). */
 const RAIZ = '/';
-const claseInput =
-  'w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const claseInput = `${CLASE_CAMPO} h-auto w-full py-2`;
 
 type EstadoCola = 'optimizando' | 'subiendo' | 'listo' | 'duplicada' | 'error';
 interface ItemCola {

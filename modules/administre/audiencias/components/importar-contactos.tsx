@@ -96,9 +96,9 @@ export function ImportarContactos({ listas, onTerminado }: { listas: ILista[]; o
         <div className='grid grid-cols-3 gap-2 text-center'>
           {(
             [
-              ['Creados', resultado.creados, 'text-emerald-700'],
-              ['Actualizados', resultado.actualizados, 'text-sky-700'],
-              ['Omitidos / con error', resultado.omitidos + resultado.errores.length, 'text-amber-700'],
+              ['Creados', resultado.creados, 'text-success'],
+              ['Actualizados', resultado.actualizados, 'text-info'],
+              ['Omitidos / con error', resultado.omitidos + resultado.errores.length, 'text-[hsl(30_80%_32%)] dark:text-warning'],
             ] as const
           ).map(([t, n, c]) => (
             <div key={t} className='rounded-xl border border-border p-3'>

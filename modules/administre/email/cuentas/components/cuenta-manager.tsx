@@ -8,9 +8,9 @@ import type { ColumnDef } from '@tanstack/react-table';
 import Swal from 'sweetalert2';
 import { HiOutlineKey } from 'react-icons/hi2';
 import { DataTable } from '@repo/ui/table/scenes';
-import { TonoBadge, ETIQUETAS_TABLA } from '@/modules/administre/shared';
+import { TonoBadge, PROPS_TABLA, AccionesFila } from '@/modules/administre/shared';
 import { Modal } from '@repo/ui/modals/scenes';
-import { Buttons } from '@repo/ui/buttons/scenes';
+import { HiOutlinePencilSquare } from 'react-icons/hi2';
 import { cambiarEstadoCuentaEmailServerAction, probarCuentaEmailServerAction } from '@/app/[locale]/(protected)/administre/email/cuentas/actions';
 import { EmptyState } from '@/components/feedback/empty-state';
 import type { IProveedor } from '@/server/domains/administre/email/proveedores/types';
@@ -150,25 +150,17 @@ export function CuentaEmailManager({ initialData, proveedores, proveedor }: Prop
       },
       {
         id: 'acciones',
-        header: 'Acciones',
+        header: () => <span className='sr-only'>Acciones</span>,
         enableSorting: false,
         cell: ({ row }) => (
-          <div className='flex flex-wrap gap-2'>
-            <Buttons size='sm' variant='outline' onClick={() => setEditando(row.original)}>
-              Editar
-            </Buttons>
-            <Buttons size='sm' variant='outline' loading={procesando === row.original.codigo} onClick={() => probar(row.original)}>
-              Probar conexión
-            </Buttons>
-            <Buttons
-              size='sm'
-              variant='ghost'
-              disabled={procesando === row.original.codigo}
-              className={row.original.eliminado ? '' : 'text-destructive hover:text-destructive/80'}
-              onClick={() => cambiarEstado(row.original)}>
-              {row.original.eliminado ? 'Activar' : 'Desactivar'}
-            </Buttons>
-          </div>
+          <AccionesFila
+            cargando={procesando === row.original.codigo}
+            principal={{ label: 'Editar', icon: <HiOutlinePencilSquare className='h-4 w-4' aria-hidden='true' />, onSelect: () => setEditando(row.original) }}
+            acciones={[
+              { label: 'Probar conexión', onSelect: () => probar(row.original), disabled: procesando === row.original.codigo },
+              { label: row.original.eliminado ? 'Activar' : 'Desactivar', onSelect: () => cambiarEstado(row.original), peligro: !row.original.eliminado, disabled: procesando === row.original.codigo },
+            ]}
+          />
         ),
       },
     ],
@@ -201,7 +193,7 @@ export function CuentaEmailManager({ initialData, proveedores, proveedor }: Prop
         <EmptyState title='No hay cuentas' description='Registra una cuenta para poder usarla en las rutas.' />
       ) : (
         <TablaAdmin minWidth={1200}>
-          <DataTable data={cuentas} columns={columns} className='py-2' labels={ETIQUETAS_TABLA} />
+          <DataTable data={cuentas} columns={columns} className='py-2' {...PROPS_TABLA} />
         </TablaAdmin>
       )}
 

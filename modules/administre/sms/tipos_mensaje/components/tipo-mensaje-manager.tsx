@@ -7,9 +7,9 @@ import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
 import { HiOutlineTag } from 'react-icons/hi2';
 import { DataTable } from '@repo/ui/table/scenes';
-import { TonoBadge, ETIQUETAS_TABLA } from '@/modules/administre/shared';
+import { TonoBadge, PROPS_TABLA, AccionesFila } from '@/modules/administre/shared';
 import { Modal } from '@repo/ui/modals/scenes';
-import { Buttons } from '@repo/ui/buttons/scenes';
+import { HiOutlinePencilSquare } from 'react-icons/hi2';
 import {
   cambiarEstadoTipoMensajeServerAction,
   eliminarTipoMensajeServerAction,
@@ -84,29 +84,17 @@ export function TipoMensajeManager({ initialData }: { initialData: ITipoMensaje[
       },
       {
         id: 'acciones',
-        header: 'Acciones',
+        header: () => <span className='sr-only'>Acciones</span>,
         enableSorting: false,
         cell: ({ row }) => (
-          <div className='flex flex-wrap gap-2'>
-            <Buttons size='sm' variant='outline' onClick={() => setEditando(row.original)}>
-              Editar
-            </Buttons>
-            <Buttons
-              size='sm'
-              variant='ghost'
-              loading={procesandoId === row.original.id}
-              onClick={() => cambiarEstado(row.original)}>
-              {row.original.eliminado ? 'Activar' : 'Desactivar'}
-            </Buttons>
-            <Buttons
-              size='sm'
-              variant='ghost'
-              className='text-destructive hover:text-destructive/80'
-              disabled={procesandoId === row.original.id}
-              onClick={() => eliminar(row.original)}>
-              Eliminar
-            </Buttons>
-          </div>
+          <AccionesFila
+            cargando={procesandoId === row.original.id}
+            principal={{ label: 'Editar', icon: <HiOutlinePencilSquare className='h-4 w-4' aria-hidden='true' />, onSelect: () => setEditando(row.original) }}
+            acciones={[
+              { label: row.original.eliminado ? 'Activar' : 'Desactivar', onSelect: () => cambiarEstado(row.original), peligro: !row.original.eliminado, disabled: procesandoId === row.original.id },
+              { label: 'Eliminar', onSelect: () => eliminar(row.original), peligro: true, disabled: procesandoId === row.original.id },
+            ]}
+          />
         ),
       },
     ],
@@ -128,7 +116,7 @@ export function TipoMensajeManager({ initialData }: { initialData: ITipoMensaje[
         <EmptyState title='No hay tipos de mensaje' description='Crea al menos OTP y NORMAL para empezar.' />
       ) : (
         <TablaAdmin minWidth={1000}>
-          <DataTable data={tipos} columns={columns} className='py-2' labels={ETIQUETAS_TABLA} />
+          <DataTable data={tipos} columns={columns} className='py-2' {...PROPS_TABLA} />
         </TablaAdmin>
       )}
 

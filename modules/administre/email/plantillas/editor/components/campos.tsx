@@ -6,9 +6,9 @@ import { useId, useRef, type ReactNode } from 'react';
 import { HiOutlineBars3BottomLeft, HiOutlineBars3, HiOutlineBars3BottomRight } from 'react-icons/hi2';
 import type { Alineacion } from '../models/diseno';
 import { SelectorVariables } from './selector-variables';
+import { CLASE_CAMPO } from '@/modules/administre/shared';
 
-const claseInput =
-  'h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50';
+const claseInput = `${CLASE_CAMPO} w-full`;
 
 export function Campo({ etiqueta, children, ayuda, htmlFor }: { etiqueta: string; children: ReactNode; ayuda?: string; htmlFor?: string }) {
   return (

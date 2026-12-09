@@ -66,13 +66,13 @@ export function ListasManager({ inicial }: { inicial: ILista[] }) {
         </Buttons>
       </div>
       {!listas.length ? (
-        <div className='rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground'>
+        <div className='rounded-lg border border-dashed border-border bg-muted/30 p-8 text-center text-sm text-muted-foreground'>
           Crea listas (p. ej. «Afiliados Cali», «Boletín mensual») y agrega contactos desde Contactos o al importar un CSV.
         </div>
       ) : (
         <div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-3'>
           {listas.map((l) => (
-            <article key={l.id} className='flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-4'>
+            <article key={l.id} className='flex flex-col justify-between gap-3 rounded-lg border border-border bg-card shadow-[var(--shadow-xs)] p-4'>
               <div className='space-y-1'>
                 <h3 className='font-semibold'>{l.nombre}</h3>
                 {l.descripcion ? <p className='text-sm text-muted-foreground'>{l.descripcion}</p> : null}

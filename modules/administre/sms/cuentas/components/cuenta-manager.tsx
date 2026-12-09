@@ -7,9 +7,9 @@ import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
 import { HiOutlineKey } from 'react-icons/hi2';
 import { DataTable } from '@repo/ui/table/scenes';
-import { TonoBadge, ETIQUETAS_TABLA } from '@/modules/administre/shared';
+import { TonoBadge, PROPS_TABLA, AccionesFila } from '@/modules/administre/shared';
 import { Modal } from '@repo/ui/modals/scenes';
-import { Buttons } from '@repo/ui/buttons/scenes';
+import { HiOutlinePencilSquare } from 'react-icons/hi2';
 import { cambiarEstadoCuentaServerAction } from '@/app/[locale]/(protected)/administre/sms/cuentas/actions';
 import { EmptyState } from '@/components/feedback/empty-state';
 import type { IProveedor } from '@/server/domains/administre/sms/proveedores/types';
@@ -112,22 +112,16 @@ export function CuentaManager({ initialData, proveedores, proveedorId }: Props) 
       },
       {
         id: 'acciones',
-        header: 'Acciones',
+        header: () => <span className='sr-only'>Acciones</span>,
         enableSorting: false,
         cell: ({ row }) => (
-          <div className='flex gap-2'>
-            <Buttons size='sm' variant='outline' onClick={() => setEditando(row.original)}>
-              Editar
-            </Buttons>
-            <Buttons
-              size='sm'
-              variant='ghost'
-              loading={procesandoId === row.original.id}
-              className={row.original.eliminado ? '' : 'text-destructive hover:text-destructive/80'}
-              onClick={() => cambiarEstado(row.original)}>
-              {row.original.eliminado ? 'Activar' : 'Desactivar'}
-            </Buttons>
-          </div>
+          <AccionesFila
+            cargando={procesandoId === row.original.id}
+            principal={{ label: 'Editar', icon: <HiOutlinePencilSquare className='h-4 w-4' aria-hidden='true' />, onSelect: () => setEditando(row.original) }}
+            acciones={[
+              { label: row.original.eliminado ? 'Activar' : 'Desactivar', onSelect: () => cambiarEstado(row.original), peligro: !row.original.eliminado, disabled: procesandoId === row.original.id },
+            ]}
+          />
         ),
       },
     ],
@@ -162,7 +156,7 @@ export function CuentaManager({ initialData, proveedores, proveedorId }: Props) 
         <EmptyState title='No hay cuentas' description='Registra una cuenta para poder usarla en las rutas.' />
       ) : (
         <TablaAdmin minWidth={1150}>
-          <DataTable data={cuentas} columns={columns} className='py-2' labels={ETIQUETAS_TABLA} />
+          <DataTable data={cuentas} columns={columns} className='py-2' {...PROPS_TABLA} />
         </TablaAdmin>
       )}
 

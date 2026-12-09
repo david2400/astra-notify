@@ -38,13 +38,13 @@ export function CampanasManager({ campanas, listas }: { campanas: ICampana[]; li
         ))}
       </div>
       {!visibles.length ? (
-        <div className='rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground'>
+        <div className='rounded-lg border border-dashed border-border bg-muted/30 p-10 text-center text-sm text-muted-foreground'>
           {campanas.length ? 'No hay campañas en este estado.' : 'Aún no hay campañas. Necesitas una plantilla publicada y una lista de contactos.'}
         </div>
       ) : (
-        <div className='overflow-x-auto rounded-2xl border border-border bg-card'>
+        <div className='overflow-x-auto rounded-lg border border-border bg-card shadow-[var(--shadow-xs)]'>
           <table className='w-full min-w-[900px] text-sm'>
-            <thead className='bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground'>
+            <thead className='border-b border-border bg-muted/60 text-left text-xs font-medium text-muted-foreground'>
               <tr>
                 <th className='px-4 py-2'>Campaña</th>
                 <th className='px-4 py-2'>Estado</th>

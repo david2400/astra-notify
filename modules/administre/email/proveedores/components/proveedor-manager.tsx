@@ -7,11 +7,10 @@ import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
 import { HiOutlineServerStack } from 'react-icons/hi2';
 import { DataTable } from '@repo/ui/table/scenes';
-import { ETIQUETAS_TABLA } from '@/modules/administre/shared';
+import { PROPS_TABLA, AccionesFila } from '@/modules/administre/shared';
 import { Modal } from '@repo/ui/modals/scenes';
-import { Buttons } from '@repo/ui/buttons/scenes';
+import { HiOutlinePencilSquare } from 'react-icons/hi2';
 import { Badge } from '@repo/ui/badges/scenes/badge';
-import { Link } from '@/shared/i18n/routing';
 import { cambiarEstadoProveedorEmailServerAction } from '@/app/[locale]/(protected)/administre/email/proveedores/actions';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { EstadoBadge, SiNoBadge } from '../../shared/components/estado-badge';
@@ -104,28 +103,18 @@ export function ProveedorEmailManager({ initialData, implementados }: Props) {
       },
       {
         id: 'acciones',
-        header: 'Acciones',
+        header: () => <span className='sr-only'>Acciones</span>,
         enableSorting: false,
         cell: ({ row }) => (
-          <div className='flex flex-wrap gap-2'>
-            <Buttons size='sm' variant='outline' onClick={() => setEditando(row.original)}>
-              Editar
-            </Buttons>
-            <Buttons size='sm' variant='outline' asChild>
-              <Link href={`/administre/email/servicios?proveedor=${row.original.codigo}`}>Servicios</Link>
-            </Buttons>
-            <Buttons size='sm' variant='outline' asChild>
-              <Link href={`/administre/email/cuentas?proveedor=${row.original.codigo}`}>Cuentas</Link>
-            </Buttons>
-            <Buttons
-              size='sm'
-              variant='ghost'
-              loading={procesando === row.original.codigo}
-              className={row.original.eliminado ? '' : 'text-destructive hover:text-destructive/80'}
-              onClick={() => cambiarEstado(row.original)}>
-              {row.original.eliminado ? 'Activar' : 'Desactivar'}
-            </Buttons>
-          </div>
+          <AccionesFila
+            cargando={procesando === row.original.codigo}
+            principal={{ label: 'Editar', icon: <HiOutlinePencilSquare className='h-4 w-4' aria-hidden='true' />, onSelect: () => setEditando(row.original) }}
+            acciones={[
+              { label: 'Servicios', href: `/administre/email/servicios?proveedor=${row.original.codigo}` },
+              { label: 'Cuentas', href: `/administre/email/cuentas?proveedor=${row.original.codigo}` },
+              { label: row.original.eliminado ? 'Activar' : 'Desactivar', onSelect: () => cambiarEstado(row.original), peligro: !row.original.eliminado, disabled: procesando === row.original.codigo },
+            ]}
+          />
         ),
       },
     ],
@@ -147,7 +136,7 @@ export function ProveedorEmailManager({ initialData, implementados }: Props) {
         <EmptyState title='No hay proveedores' description='Ejecuta admin_canales_datos.sql de notificacion o crea el primero.' />
       ) : (
         <TablaAdmin minWidth={1150}>
-          <DataTable data={proveedores} columns={columns} className='py-2' labels={ETIQUETAS_TABLA} />
+          <DataTable data={proveedores} columns={columns} className='py-2' {...PROPS_TABLA} />
         </TablaAdmin>
       )}
 

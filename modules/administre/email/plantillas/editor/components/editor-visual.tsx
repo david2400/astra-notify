@@ -91,7 +91,7 @@ function bloqueDeImagen(img: IImagen): Bloque {
 
 function Riel({ actual, onChange, conVariables }: { actual: Pestana; onChange: (p: Pestana) => void; conVariables: boolean }) {
   return (
-    <div role='tablist' aria-label='Biblioteca del editor' aria-orientation='vertical' className='flex gap-1 overflow-x-auto border-b border-border bg-muted/40 p-1.5 lg:flex-col lg:border-b-0 lg:border-r'>
+    <div role='tablist' aria-label='Biblioteca del editor' aria-orientation='vertical' className='flex gap-1 overflow-x-auto border-b border-border bg-muted/40 p-1.5 @[40rem]:flex-col @[40rem]:border-b-0 @[40rem]:border-r'>
       {PESTANAS.filter((p) => conVariables || p.id !== 'variables').map((p) => (
         <button
           key={p.id}
@@ -275,7 +275,9 @@ export function EditorVisual({ diseno, onChange, variables, onCrearVariable, pan
   const setAjustes = (cambios: Partial<AjustesDiseno>) => aplicar((x) => ({ ...x, ajustes: { ...x.ajustes, ...cambios } }));
 
   return (
-    <div className='overflow-hidden rounded-lg border border-border bg-card shadow-[var(--shadow-xs)]'>
+    // @container: las columnas dependen del ancho real del editor (con la barra lateral de la app,
+    // el viewport no sirve para decidirlo: a 1024 px el lienzo quedaba casi sin espacio).
+    <div className='@container overflow-hidden rounded-lg border border-border bg-card shadow-[var(--shadow-xs)]'>
       {/* Barra superior */}
       <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-3 py-2'>
         <div className='flex items-center gap-1 rounded-xl bg-muted p-1'>
@@ -312,10 +314,10 @@ export function EditorVisual({ diseno, onChange, variables, onCrearVariable, pan
         </div>
       </div>
 
-      <div className='grid min-h-[680px] lg:grid-cols-[72px_270px_minmax(0,1fr)_300px]'>
+      <div className='grid min-h-[680px] @[40rem]:grid-cols-[72px_240px_minmax(0,1fr)] @[64rem]:grid-cols-[72px_260px_minmax(0,1fr)_300px]'>
         <Riel actual={pestana} onChange={setPestana} conVariables={Boolean(panelVariables)} />
         {/* Panel izquierdo: biblioteca */}
-        <aside className='space-y-4 border-b border-border p-3 lg:max-h-[calc(100vh-12rem)] lg:overflow-y-auto lg:border-b-0 lg:border-r'>
+        <aside className='space-y-4 border-b border-border p-3 @[40rem]:max-h-[calc(100vh-12rem)] @[40rem]:overflow-y-auto @[40rem]:border-b-0 @[40rem]:border-r'>
           <h3 className='text-sm font-semibold text-foreground'>{PESTANAS.find((p) => p.id === pestana)?.titulo}</h3>
           {pestana === 'secciones' ? <PanelSecciones marca={marca} onArrastre={setArrastre} onInsertar={(b) => agregarVarios(b)} /> : null}
           {pestana === 'guardados' ? <PanelGuardados marca={marca} version={versionGuardados} onArrastre={setArrastre} onInsertar={(b) => agregarVarios(b)} /> : null}
@@ -334,7 +336,7 @@ export function EditorVisual({ diseno, onChange, variables, onCrearVariable, pan
           {pestana === 'bloques' ? (
             <div>
               <p className='mb-2 text-xs text-muted-foreground'>Arrastra un bloque al correo o haz clic para agregarlo debajo del seleccionado.</p>
-              <div className='grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-2'>
+              <div className='grid grid-cols-3 gap-2 sm:grid-cols-5 @[40rem]:grid-cols-2'>
                 {PALETA.map((p) => (
                   <button
                     key={p.tipo}
@@ -397,7 +399,7 @@ export function EditorVisual({ diseno, onChange, variables, onCrearVariable, pan
         </div>
 
         {/* Panel derecho */}
-        <aside className='border-t border-border p-4 lg:border-l lg:border-t-0'>
+        <aside className='border-t border-border p-4 @[40rem]:col-span-3 @[64rem]:col-span-1 @[64rem]:border-l @[64rem]:border-t-0'>
           {bloqueSel ? (
             <PanelPropiedades
               key={bloqueSel.id}

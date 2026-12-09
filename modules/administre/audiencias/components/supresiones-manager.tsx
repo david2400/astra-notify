@@ -5,13 +5,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { HiOutlineMagnifyingGlass, HiOutlineNoSymbol } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
-import { Badge } from '@repo/ui/badges/scenes/badge';
+import { TonoBadge, CLASE_CAMPO } from '@/modules/administre/shared';
 import { quitarSupresionServerAction, supresionesServerAction, suprimirServerAction } from '@/app/[locale]/(protected)/administre/audiencias/actions';
 import type { CanalAudiencia, IPagina, ISupresion, MotivoSupresion } from '@/server/domains/administre/audiencias/types';
 import { confirmar, ejecutarAccion } from '../../email/shared/utils/feedback';
 
 const MOTIVOS: Record<MotivoSupresion, string> = { BAJA: 'Se dio de baja', REBOTE: 'Rebote', QUEJA: 'Marcó como spam', MANUAL: 'Manual' };
-const claseInput = 'h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30';
+const claseInput = CLASE_CAMPO;
 const fecha = (f?: string) => (f ? new Date(f).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota' }) : '—');
 
 /** Destinos que nunca reciben campañas (bajas, rebotes, quejas o bloqueos manuales), estén en las listas que estén. */
@@ -68,7 +68,7 @@ export function SupresionesManager() {
 
   return (
     <section className='space-y-4'>
-      <div className='rounded-2xl border border-border bg-card p-4'>
+      <div className='rounded-lg border border-border bg-card shadow-[var(--shadow-xs)] p-4'>
         <h3 className='mb-2 text-sm font-semibold'>Bloquear un destino</h3>
         <div className='flex flex-wrap gap-2'>
           <select aria-label='Canal' className={claseInput} value={nuevo.canal} onChange={(e) => setNuevo((n) => ({ ...n, canal: e.target.value as CanalAudiencia }))}>
@@ -94,9 +94,9 @@ export function SupresionesManager() {
         </select>
         <span className='text-sm text-muted-foreground'>{total.toLocaleString('es-CO')} destino(s)</span>
       </div>
-      <div className='overflow-x-auto rounded-2xl border border-border bg-card'>
+      <div className='overflow-x-auto rounded-lg border border-border bg-card shadow-[var(--shadow-xs)]'>
         <table className='w-full min-w-[760px] text-sm'>
-          <thead className='bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground'>
+          <thead className='border-b border-border bg-muted/60 text-left text-xs font-medium text-muted-foreground'>
             <tr>
               <th className='px-3 py-2'>Destino</th>
               <th className='px-3 py-2'>Canal</th>
@@ -111,7 +111,7 @@ export function SupresionesManager() {
                 <td className='px-3 py-2.5 font-medium'>{s.destino}</td>
                 <td className='px-3 py-2.5'>{s.canal}</td>
                 <td className='px-3 py-2.5'>
-                  <Badge variant={s.motivo === 'MANUAL' ? 'outline' : 'destructive'}>{MOTIVOS[s.motivo] ?? s.motivo}</Badge>
+                  <TonoBadge tono={s.motivo === 'MANUAL' ? 'neutral' : 'danger'}>{MOTIVOS[s.motivo] ?? s.motivo}</TonoBadge>
                   {s.detalle ? <p className='mt-1 text-xs text-muted-foreground'>{s.detalle}</p> : null}
                   {s.campana_id ? <p className='text-xs text-muted-foreground'>Campaña #{s.campana_id}</p> : null}
                 </td>

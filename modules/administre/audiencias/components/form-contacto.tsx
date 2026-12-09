@@ -6,9 +6,9 @@ import { useState } from 'react';
 import { HiOutlinePlus, HiOutlineTrash } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
 import type { IContacto, IGuardarContacto, ILista } from '@/server/domains/administre/audiencias/types';
+import { CLASE_CAMPO } from '@/modules/administre/shared';
 
-const claseInput =
-  'h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30';
+const claseInput = `${CLASE_CAMPO} w-full`;
 const ATRIBUTO = /^[a-zA-Z][a-zA-Z0-9_]{0,49}$/;
 const RESERVADOS = ['email', 'telefono', 'nombre', 'apellido', 'documento', 'url_baja', 'nombre_completo'];
 
@@ -92,7 +92,7 @@ export function FormContacto({
         </label>
       </div>
       {contacto && !contacto.suscrito_email && v.suscrito_email ? (
-        <p className='rounded-lg bg-amber-500/10 p-2 text-xs text-amber-800 dark:text-amber-200'>
+        <p className='rounded-lg border border-warning/35 bg-warning/5 p-2 text-xs text-foreground'>
           Este contacto se había dado de baja. Vuelve a suscribirlo solo si te lo pidió: si además está en Bajas y supresiones, tampoco recibirá campañas
           hasta que lo quites de allí.
         </p>

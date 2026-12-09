@@ -33,7 +33,8 @@ const ACCESOS = [
   },
 ];
 
-export function MenuInicio({ nombre }: { nombre: string | null }) {
+/** `dashboard`: resumen con datos (componente de servidor en Suspense) que va bajo el saludo. */
+export function MenuInicio({ nombre, dashboard }: { nombre: string | null; dashboard?: React.ReactNode }) {
   const [busqueda, setBusqueda] = React.useState("");
   const q = normalizar(busqueda.trim());
 
@@ -53,10 +54,13 @@ export function MenuInicio({ nombre }: { nombre: string | null }) {
           {nombre ? `Hola, ${nombre.split(" ")[0]}` : "Bienvenido"}
         </h1>
         <p className='max-w-xl text-sm text-muted-foreground'>
-          ¿Qué quieres hacer hoy? Tienes {MODULOS.length} módulos y {total} opciones disponibles.
+          Actividad de notificaciones de hoy y de los últimos 7 días. Tienes {MODULOS.length} módulos y {total} opciones disponibles.
         </p>
       </header>
 
+      {dashboard}
+
+      <h2 className='-mb-4 text-base font-semibold text-foreground'>Accesos rápidos</h2>
       <ul className='grid gap-3 sm:grid-cols-3'>
         {ACCESOS.map(({ href, titulo, texto, icon: Icono }) => (
           <li key={href}>

@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { HiOutlineArchiveBox, HiOutlineArrowUturnLeft, HiOutlinePencilSquare, HiOutlinePlus, HiOutlineSwatch, HiOutlineTrash } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
-import { TonoBadge } from '@/modules/administre/shared';
+import { TonoBadge, CLASE_CAMPO } from '@/modules/administre/shared';
 import { Modal } from '@repo/ui/modals/scenes';
 import {
   actualizarComponenteEmailServerAction,
@@ -28,7 +28,7 @@ import { BotonElegirImagen } from '../../../imagenes/components/selector-imagen'
 const COLOR = /^#[0-9a-fA-F]{6}$/;
 const URL_HTTPS = /^https:\/\/\S+$/;
 const URL_HTTP = /^https?:\/\/\S+$/;
-const claseInput = 'h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const claseInput = `${CLASE_CAMPO} h-10 w-full`;
 
 /** Secciones con las que se muestra la marca en la vista previa. */
 const MUESTRA = ['enc-logo', 'ban-hero', 'con-saludo', 'dat-detalle', 'acc-boton', 'pie-completo'];
