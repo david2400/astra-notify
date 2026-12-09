@@ -41,6 +41,8 @@ export function FiltrosEnvios({ filtro, tipos, plantillas = [], plantillaFija }:
     const valores = { ...v, desde: aIso(v.desde), hasta: aIso(v.hasta) };
     for (const [k, val] of Object.entries(valores)) if (val.trim()) q.set(k, val.trim());
     if (filtro.size && filtro.size !== 20) q.set('size', String(filtro.size));
+    // La etiqueta (p. ej. de una campaña) no tiene campo propio: se conserva
+    if (filtro.etiqueta) q.set('etiqueta', filtro.etiqueta);
     router.push(`?${q.toString()}`, { scroll: false });
   };
 

@@ -23,6 +23,7 @@ export default async function EnviosEmailPage({ searchParams }: { searchParams: 
     proveedor: p.proveedor || undefined,
     lote_id: p.lote_id || undefined,
     plantilla: p.plantilla || undefined,
+    etiqueta: p.etiqueta || undefined,
     desde: p.desde || undefined,
     hasta: p.hasta || undefined,
     page: Math.max(0, Number(p.page) || 0),

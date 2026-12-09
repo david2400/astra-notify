@@ -68,6 +68,8 @@ export interface IFiltroEnvios {
   lote_id?: string;
   /** Código de plantilla. */
   plantilla?: string;
+  /** Etiqueta de los envíos (p. ej. campana-12). */
+  etiqueta?: string;
   desde?: string;
   hasta?: string;
   page?: number;
@@ -77,6 +79,8 @@ export interface IFiltroEnvios {
 /** Filtro de /v1/email/envios/estadisticas (sin periodo: últimos 30 días; máximo 366). */
 export interface IFiltroEstadisticas {
   plantilla?: string;
+  /** Etiqueta de los envíos (p. ej. campana-12). */
+  etiqueta?: string;
   tipo_mensaje?: string;
   desde?: string;
   hasta?: string;

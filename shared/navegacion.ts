@@ -1,7 +1,7 @@
 /** @format */
 
 import type { IconType } from "react-icons";
-import { BiCog, BiEnvelope, BiHome, BiMessageSquareDetail } from "react-icons/bi";
+import { BiCog, BiEnvelope, BiGroup, BiHome, BiMessageSquareDetail } from "react-icons/bi";
 
 /**
  * Menu principal de astra-notify: una sola definicion para la barra de navegacion y la pagina de
@@ -62,8 +62,19 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Servicios por proveedor", href: "/administre/email/servicios" },
       { label: "Rutas", href: "/administre/email/rutas" },
       { label: "Plantillas", href: "/administre/email/plantillas" },
+      { label: "Campañas", href: "/administre/email/campanas" },
       { label: "Marca y componentes", href: "/administre/email/marca" },
       { label: "Imágenes", href: "/administre/email/imagenes" },
+    ],
+  },
+  {
+    label: "Audiencias",
+    icon: BiGroup,
+    descripcion: "Contactos, listas y bajas para las campañas.",
+    options: [
+      { label: "Contactos", href: "/administre/audiencias/contactos" },
+      { label: "Listas", href: "/administre/audiencias/listas" },
+      { label: "Bajas y supresiones", href: "/administre/audiencias/supresiones" },
     ],
   },
 ];
