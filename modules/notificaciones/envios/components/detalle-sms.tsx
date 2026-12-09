@@ -3,7 +3,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Badge } from '@repo/ui/badges/scenes/badge';
+import { TonoBadge } from '@/modules/administre/shared';
 import { obtenerEnvioSmsServerAction } from '@/app/[locale]/(protected)/notificaciones/envios/actions';
 import { EstadoEnvioBadge } from '@/modules/administre/email/shared';
 import { fechaSms, type ISmsEnvio } from '../models/envio.interface';
@@ -43,26 +43,26 @@ export function DetalleSms({ envioId }: { envioId: string }) {
       </dl>
       <div>
         <p className='mb-1 text-xs text-muted-foreground'>Mensaje</p>
-        <p className='whitespace-pre-wrap rounded-lg bg-muted/40 p-3'>{envio.mensaje}</p>
+        <p className='whitespace-pre-wrap rounded-lg border border-border bg-muted/40 p-3'>{envio.mensaje}</p>
       </div>
       {envio.codigo_error || envio.detalle_error ? (
-        <p className='rounded-lg border border-destructive/40 bg-destructive/5 p-3'>
+        <p className='rounded-lg border border-destructive/25 bg-destructive/5 p-3 text-foreground'>
           {envio.codigo_error ? <span className='font-medium'>{envio.codigo_error}: </span> : null}
           {envio.detalle_error}
         </p>
       ) : null}
       {envio.intentos?.length ? (
-        <div className='overflow-x-auto rounded-xl border border-border'>
+        <div className='overflow-x-auto rounded-lg border border-border'>
           <table className='w-full text-xs'>
-            <thead className='bg-muted/40 text-left uppercase tracking-wider text-muted-foreground'>
+            <thead className='bg-muted/60 text-left font-medium text-muted-foreground'>
               <tr>
-                <th className='px-3 py-2'>Paso</th>
-                <th className='px-3 py-2'>Intento</th>
-                <th className='px-3 py-2'>Proveedor / cuenta</th>
-                <th className='px-3 py-2'>Resultado</th>
-                <th className='px-3 py-2'>HTTP</th>
-                <th className='px-3 py-2'>Duración</th>
-                <th className='px-3 py-2'>Detalle</th>
+                <th className='h-9 px-3 py-2 font-medium'>Paso</th>
+                <th className='h-9 px-3 py-2 font-medium'>Intento</th>
+                <th className='h-9 px-3 py-2 font-medium'>Proveedor / cuenta</th>
+                <th className='h-9 px-3 py-2 font-medium'>Resultado</th>
+                <th className='h-9 px-3 py-2 font-medium'>HTTP</th>
+                <th className='h-9 px-3 py-2 font-medium'>Duración</th>
+                <th className='h-9 px-3 py-2 font-medium'>Detalle</th>
               </tr>
             </thead>
             <tbody className='divide-y divide-border'>
@@ -71,7 +71,7 @@ export function DetalleSms({ envioId }: { envioId: string }) {
                   <td className='px-3 py-2'>{i.paso_orden}</td>
                   <td className='px-3 py-2'>{i.nro_intento}</td>
                   <td className='px-3 py-2'>{i.proveedor ?? '--'} / {i.cuenta ?? '--'}</td>
-                  <td className='px-3 py-2'>{i.exitoso ? <Badge variant='default'>Éxito</Badge> : <Badge variant='destructive'>Falló</Badge>}</td>
+                  <td className='px-3 py-2'>{i.exitoso ? <TonoBadge tono='success'>Éxito</TonoBadge> : <TonoBadge tono='danger'>Falló</TonoBadge>}</td>
                   <td className='px-3 py-2'>{i.http_status ?? '--'}</td>
                   <td className='px-3 py-2'>{i.duracion_ms} ms</td>
                   <td className='max-w-xs px-3 py-2 text-muted-foreground'>{i.detalle ?? ''}</td>

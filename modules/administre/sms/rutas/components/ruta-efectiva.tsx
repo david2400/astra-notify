@@ -3,7 +3,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Badge } from '@repo/ui/badges/scenes/badge';
+import { TonoBadge } from '@/modules/administre/shared';
 import { obtenerRutaEfectivaServerAction } from '@/app/[locale]/(protected)/administre/sms/rutas/actions';
 import { CENTRAL, type IRuta, type IRutaEfectiva } from '../models/ruta.interface';
 
@@ -34,9 +34,9 @@ export function RutaEfectiva({ ruta }: { ruta: IRuta }) {
     <div className='space-y-4'>
       <div className='flex items-center gap-2'>
         {efectiva.configurada ? (
-          <Badge variant='default'>Configurada</Badge>
+          <TonoBadge tono='success'>Configurada</TonoBadge>
         ) : (
-          <Badge variant='destructive'>Sin ruta activa: respondería 422</Badge>
+          <TonoBadge tono='danger'>Sin ruta activa: respondería 422</TonoBadge>
         )}
         <span className='text-sm text-muted-foreground'>
           {efectiva.proveedor} · {efectiva.tipo_mensaje}
@@ -54,8 +54,8 @@ export function RutaEfectiva({ ruta }: { ruta: IRuta }) {
               </span>
             </span>
             <span className='flex gap-2'>
-              {paso.credenciales_ok ? <Badge variant='secondary'>Credenciales OK</Badge> : <Badge variant='destructive'>Sin credenciales</Badge>}
-              {paso.implementado ? null : <Badge variant='destructive'>Sin módulo</Badge>}
+              {paso.credenciales_ok ? <TonoBadge tono='success'>Credenciales OK</TonoBadge> : <TonoBadge tono='danger'>Sin credenciales</TonoBadge>}
+              {paso.implementado ? null : <TonoBadge tono='danger'>Sin módulo</TonoBadge>}
             </span>
           </li>
         ))}

@@ -7,9 +7,9 @@ import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
 import { HiOutlineTag } from 'react-icons/hi2';
 import { DataTable } from '@repo/ui/table/scenes';
+import { TonoBadge, ETIQUETAS_TABLA } from '@/modules/administre/shared';
 import { Modal } from '@repo/ui/modals/scenes';
 import { Buttons } from '@repo/ui/buttons/scenes';
-import { Badge } from '@repo/ui/badges/scenes/badge';
 import {
   cambiarEstadoTipoMensajeServerAction,
   eliminarTipoMensajeServerAction,
@@ -73,7 +73,7 @@ export function TipoMensajeManager({ initialData }: { initialData: ITipoMensaje[
       {
         accessorKey: 'canal',
         header: 'Canal',
-        cell: ({ row }) => <Badge variant='outline'>{row.original.canal}</Badge>,
+        cell: ({ row }) => <TonoBadge tono='neutral' dot={false}>{row.original.canal}</TonoBadge>,
       },
       { accessorKey: 'otp', header: 'OTP', cell: ({ row }) => <SiNoBadge valor={row.original.otp} /> },
       { accessorKey: 'masivo', header: 'Masivo', cell: ({ row }) => <SiNoBadge valor={row.original.masivo} /> },
@@ -128,7 +128,7 @@ export function TipoMensajeManager({ initialData }: { initialData: ITipoMensaje[
         <EmptyState title='No hay tipos de mensaje' description='Crea al menos OTP y NORMAL para empezar.' />
       ) : (
         <TablaAdmin minWidth={1000}>
-          <DataTable data={tipos} columns={columns} className='py-2' />
+          <DataTable data={tipos} columns={columns} className='py-2' labels={ETIQUETAS_TABLA} />
         </TablaAdmin>
       )}
 

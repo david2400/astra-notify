@@ -4,8 +4,10 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { HiOutlineArrowDownTray, HiOutlineArrowUpTray } from 'react-icons/hi2';
-import { Badge } from '@repo/ui/badges/scenes/badge';
 import { Buttons } from '@repo/ui/buttons/scenes';
+import { Textarea } from '@repo/ui/inputs/scenes/textarea';
+import { TonoBadge } from '@/modules/administre/shared';
+import { AvisoAdvertencia } from './campo';
 import { descargarCsv, leerDestinatarios, type LecturaDestinatarios } from '../utils/csv';
 
 interface Props {
@@ -70,30 +72,30 @@ export function CargaDestinatarios(props: Props) {
         </Buttons>
         {archivo ? <span className='text-xs text-muted-foreground'>Archivo: {archivo}</span> : null}
       </div>
-      <textarea
+      <Textarea
         id='destinatarios'
         aria-label='Destinatarios'
         rows={8}
         value={texto}
         placeholder={placeholder}
         onChange={(e) => actualizar(e.target.value)}
-        className='w-full resize-y rounded-xl border border-input bg-background p-3 font-mono text-xs leading-6 outline-none focus-visible:ring-2 focus-visible:ring-ring'
+        className='resize-y font-mono text-xs leading-6'
       />
       {lectura.filas.length ? (
-        <div className='space-y-2 rounded-xl border border-border p-3 text-sm'>
+        <div className='space-y-3 rounded-lg border border-border bg-muted/30 p-3 text-sm'>
           <div className='flex flex-wrap items-center gap-2'>
-            <Badge variant='default'>{validas.length} válidos</Badge>
-            {invalidas.length ? <Badge variant='destructive'>{invalidas.length} con error (se omiten)</Badge> : null}
-            {validas.length > maximo ? <Badge variant='destructive'>Máximo {maximo} por envío</Badge> : null}
+            <TonoBadge tono='success'>{validas.length} válidos</TonoBadge>
+            {invalidas.length ? <TonoBadge tono='danger'>{invalidas.length} con error (se omiten)</TonoBadge> : null}
+            {validas.length > maximo ? <TonoBadge tono='danger'>Máximo {maximo} por envío</TonoBadge> : null}
             {lectura.conEncabezado && lectura.columnasVariables.length ? (
               <span className='text-xs text-muted-foreground'>Variables por fila: {lectura.columnasVariables.join(', ')}</span>
             ) : null}
           </div>
           {faltantes.length ? (
-            <p className='rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs'>
+            <AvisoAdvertencia compacto>
               La plantilla usa {faltantes.map((f) => `{{${f}}}`).join(', ')} y no vienen como columnas: se tomarán de las variables comunes
               o del valor por defecto (si son obligatorias y faltan, el gateway rechazará el envío).
-            </p>
+            </AvisoAdvertencia>
           ) : null}
           {invalidas.length ? (
             <ul className='max-h-28 overflow-y-auto text-xs text-destructive'>
@@ -104,30 +106,30 @@ export function CargaDestinatarios(props: Props) {
               ))}
             </ul>
           ) : null}
-          <div className='overflow-x-auto'>
+          <div className='overflow-x-auto rounded-md border border-border bg-card'>
             <table className='w-full text-xs'>
-              <thead className='text-left text-muted-foreground'>
+              <thead className='bg-muted/60 text-left text-muted-foreground'>
                 <tr>
-                  <th className='py-1 pr-3'>Destino</th>
-                  <th className='py-1 pr-3'>Nombre</th>
+                  <th className='px-3 py-1.5'>Destino</th>
+                  <th className='px-3 py-1.5'>Nombre</th>
                   {lectura.columnasVariables.filter((c) => c !== 'nombre').map((c) => (
-                    <th key={c} className='py-1 pr-3'>{c}</th>
+                    <th key={c} className='px-3 py-1.5'>{c}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {validas.slice(0, 5).map((f) => (
                   <tr key={f.linea} className='border-t border-border'>
-                    <td className='py-1 pr-3 font-mono'>{f.destino}</td>
-                    <td className='py-1 pr-3'>{f.nombre ?? ''}</td>
+                    <td className='px-3 py-1.5 font-mono'>{f.destino}</td>
+                    <td className='px-3 py-1.5'>{f.nombre ?? ''}</td>
                     {lectura.columnasVariables.filter((c) => c !== 'nombre').map((c) => (
-                      <td key={c} className='py-1 pr-3'>{f.variables[c] ?? ''}</td>
+                      <td key={c} className='px-3 py-1.5'>{f.variables[c] ?? ''}</td>
                     ))}
                   </tr>
                 ))}
               </tbody>
             </table>
-            {validas.length > 5 ? <p className='mt-1 text-xs text-muted-foreground'>… y {validas.length - 5} más</p> : null}
+            {validas.length > 5 ? <p className='px-3 py-1.5 text-xs text-muted-foreground'>… y {validas.length - 5} más</p> : null}
           </div>
         </div>
       ) : null}

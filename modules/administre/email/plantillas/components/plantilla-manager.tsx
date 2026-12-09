@@ -7,9 +7,9 @@ import { Link, useRouter } from '@/shared/i18n/routing';
 import type { ColumnDef } from '@tanstack/react-table';
 import { HiOutlineChartBar, HiOutlineClock, HiOutlineDocumentDuplicate, HiOutlineEnvelope, HiOutlinePencilSquare } from 'react-icons/hi2';
 import { DataTable } from '@repo/ui/table/scenes';
+import { TonoBadge, ETIQUETAS_TABLA } from '@/modules/administre/shared';
 import { Modal } from '@repo/ui/modals/scenes';
 import { Buttons } from '@repo/ui/buttons/scenes';
-import { Badge } from '@repo/ui/badges/scenes/badge';
 import { cambiarEstadoPlantillaEmailServerAction } from '@/app/[locale]/(protected)/administre/email/plantillas/actions';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { EstadoBadge } from '../../shared/components/estado-badge';
@@ -67,7 +67,7 @@ export function PlantillaEmailManager({ initialData, estadisticas = [] }: { init
         accessorKey: 'tipo_mensaje',
         header: 'Tipo',
         cell: ({ row }) =>
-          row.original.tipo_mensaje ? <Badge variant='outline'>{row.original.tipo_mensaje}</Badge> : <span className='text-xs text-muted-foreground'>Del request</span>,
+          row.original.tipo_mensaje ? <TonoBadge tono='neutral' dot={false}>{row.original.tipo_mensaje}</TonoBadge> : <span className='text-xs text-muted-foreground'>Del request</span>,
       },
       {
         id: 'envios',
@@ -148,7 +148,7 @@ export function PlantillaEmailManager({ initialData, estadisticas = [] }: { init
         <EmptyState title='No hay plantillas' description='Crea una para enviar con "plantilla" y "variables" en el request.' />
       ) : (
         <TablaAdmin minWidth={1380}>
-          <DataTable data={plantillas} columns={columns} className='py-2' />
+          <DataTable data={plantillas} columns={columns} className='py-2' labels={ETIQUETAS_TABLA} />
         </TablaAdmin>
       )}
 

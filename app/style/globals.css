@@ -40,63 +40,74 @@
  */
 :root {
   color-scheme: light;
-  --background: 220 35% 97%;
-  --foreground: 224 21% 18%;
-  --muted: 215 31% 92%;
-  --muted-foreground: 223 13% 40%;
+  /* Neutros fríos con poco croma: el color queda reservado para acciones y estados. */
+  --background: 220 23% 97.5%;
+  --foreground: 222 24% 14%;
+  --muted: 220 18% 94.5%;
+  --muted-foreground: 220 10% 40%;
   --card: 0 0% 100%;
-  --card-foreground: 225 20% 16%;
+  --card-foreground: 222 24% 14%;
   --popover: 0 0% 100%;
-  --popover-foreground: 225 20% 16%;
-  --border: 214 31% 90%;
-  --input: 214 31% 90%;
-  --ring: 221 44% 46%;
-  --accent: 221 65% 97%;
-  --accent-foreground: 225 25% 20%;
-  --primary: 221 74% 58%;
+  --popover-foreground: 222 24% 14%;
+  --border: 220 16% 89%;
+  --input: 220 14% 84%;
+  --ring: 222 72% 52%;
+  --accent: 222 70% 96.5%;
+  --accent-foreground: 222 60% 36%;
+  /* 222 72% 52% da contraste AA (≈4.6:1) con texto blanco; el 58% anterior quedaba en ≈3.9:1. */
+  --primary: 222 72% 52%;
   --primary-foreground: 0 0% 100%;
-  --primary-border: 221 74% 40%;
-  --secondary: 220 18% 95%;
-  --secondary-foreground: 223 15% 32%;
-  --secondary-border: 220 18% 70%;
-  --destructive: 0 84% 60%;
+  --primary-border: 222 72% 46%;
+  --secondary: 220 16% 95%;
+  --secondary-foreground: 222 18% 28%;
+  --secondary-border: 220 14% 86%;
+  --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
-  --destructive-border: 0 84% 42%;
-  --success: 152 62% 38%;
+  --destructive-border: 0 72% 44%;
+  --success: 152 60% 34%;
   --success-foreground: 0 0% 100%;
-  --warning: 38 92% 50%;
-  --warning-foreground: 30 45% 16%;
-  --radius: 0.9rem;
+  --warning: 36 92% 45%;
+  --warning-foreground: 30 45% 14%;
+  --info: 199 80% 42%;
+  --radius: 0.625rem;
+  --sidebar-width: 16rem;
+  --shadow-xs: 0 1px 2px 0 hsl(222 24% 14% / 0.05);
+  --shadow-sm: 0 1px 3px 0 hsl(222 24% 14% / 0.06), 0 1px 2px -1px hsl(222 24% 14% / 0.06);
+  --shadow-md: 0 8px 24px -8px hsl(222 24% 14% / 0.12), 0 2px 6px -2px hsl(222 24% 14% / 0.06);
 }
 
 .dark {
   color-scheme: dark;
-  --background: 220 15% 10%;
-  --foreground: 216 15% 88%;
-  --muted: 218 15% 17%;
-  --muted-foreground: 222 12% 66%;
-  --card: 220 15% 12%;
-  --card-foreground: 216 15% 88%;
-  --popover: 220 15% 14%;
-  --popover-foreground: 216 15% 88%;
-  --border: 220 15% 18%;
-  --input: 220 15% 18%;
-  --ring: 221 60% 60%;
-  --accent: 220 15% 18%;
-  --accent-foreground: 0 0% 100%;
-  --primary: 221 68% 58%;
+  --background: 222 18% 8%;
+  --foreground: 220 16% 90%;
+  --muted: 222 14% 15%;
+  --muted-foreground: 220 10% 64%;
+  --card: 222 16% 11%;
+  --card-foreground: 220 16% 90%;
+  --popover: 222 16% 12%;
+  --popover-foreground: 220 16% 90%;
+  --border: 222 12% 19%;
+  --input: 222 12% 24%;
+  --ring: 222 80% 64%;
+  --accent: 222 30% 18%;
+  --accent-foreground: 222 90% 84%;
+  --primary: 222 76% 60%;
   --primary-foreground: 0 0% 100%;
-  --primary-border: 221 68% 42%;
-  --secondary: 218 18% 20%;
-  --secondary-foreground: 218 15% 82%;
-  --secondary-border: 218 18% 12%;
-  --destructive: 0 62% 40%;
+  --primary-border: 222 70% 52%;
+  --secondary: 222 14% 17%;
+  --secondary-foreground: 220 14% 84%;
+  --secondary-border: 222 12% 24%;
+  --destructive: 0 66% 52%;
   --destructive-foreground: 0 0% 100%;
-  --destructive-border: 0 62% 26%;
-  --success: 152 45% 42%;
+  --destructive-border: 0 62% 42%;
+  --success: 152 50% 44%;
   --success-foreground: 0 0% 100%;
-  --warning: 38 80% 55%;
+  --warning: 38 86% 56%;
   --warning-foreground: 30 45% 12%;
+  --info: 199 80% 58%;
+  --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.3);
+  --shadow-sm: 0 1px 3px 0 hsl(0 0% 0% / 0.35);
+  --shadow-md: 0 8px 24px -8px hsl(0 0% 0% / 0.5);
 }
 
 /**
@@ -147,6 +158,8 @@
   --color-warning: hsl(var(--warning));
   --color-warning-foreground: hsl(var(--warning-foreground));
 
+  --color-info: hsl(var(--info));
+
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
@@ -161,7 +174,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
+  --font-sans: var(--font-geist-sans), 'Inter', ui-sans-serif, system-ui, -apple-system,
     'Segoe UI', sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
     monospace;
@@ -172,30 +185,29 @@
 }
 
 body {
-  /*
-   * `hsla(var(--primary), 0.12)` era sintaxis inválida: las variables guardan
-   * el color separado por espacios ("221 74% 58%"), así que la coma antes del
-   * alpha invalidaba el gradiente y, con él, TODA la declaración `background`.
-   * El resultado era un `body` transparente que dejaba ver el lienzo del
-   * navegador (blanco o negro según el tema del sistema).
-   */
-  background: radial-gradient(
-      circle at top left,
-      hsl(var(--primary) / 0.12),
-      transparent 55%
-    ),
-    hsl(var(--background));
+  /* Fondo plano: el degradado radial anterior competía con el contenido. */
+  background: hsl(var(--background));
   color: hsl(var(--foreground));
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
+  font-family: var(--font-geist-sans), 'Inter', ui-sans-serif, system-ui, -apple-system,
     'Segoe UI', sans-serif;
-  font-feature-settings: 'cv03', 'cv04', 'ss01';
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: hsl(var(--primary) / 0.18);
+}
+
+.tabular-nums,
+td {
+  font-variant-numeric: tabular-nums;
 }
 
 .main-content {
-  padding-top: 1rem;
-  min-height: calc(100vh - 5rem);
+  min-height: calc(100vh - 3.5rem);
 }
 
 .menu-content {
@@ -220,4 +232,263 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/**
+ * ============================================================================
+ * AJUSTES DE LAS PRIMITIVAS DE @repo/ui PARA ASTRA NOTIFY
+ * ============================================================================
+ * @repo/ui se comparte con centauro_essenza, así que no se modifica el paquete:
+ * se refinan aquí, por `data-slot`, sólo las propiedades que le daban un aire
+ * recargado (saltos al pasar el mouse, sombras de color, badges en mayúsculas
+ * con tracking amplio, radios de 14px). Este CSS no está en una capa, por lo
+ * que gana a las utilidades del paquete; por eso cada regla se limita a
+ * propiedades que las pantallas no personalizan y respeta `rounded-full`.
+ * ============================================================================
+ */
+
+/* ---- Botones ---------------------------------------------------------- */
+[data-slot='button'] {
+  box-shadow: var(--shadow-xs);
+  letter-spacing: -0.005em;
+  transition-property: color, background-color, border-color, box-shadow, opacity;
+}
+[data-slot='button']:hover {
+  translate: none;
+}
+/* Buttons envuelve los children en un <span class="flex">: sin gap, el icono queda pegado al texto. */
+[data-slot='button'] > span.flex {
+  gap: 0.5rem;
+}
+[data-slot='button']:not([class*='rounded-full']):not([class*='rounded-none']) {
+  border-radius: var(--radius-md);
+}
+[data-slot='button']:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--ring) / 0.55);
+}
+/* Variante primaria: sin halo de color, hover más oscuro. */
+[data-slot='button'][class*='bg-[hsl(var(--primary))]']:hover {
+  background-color: hsl(var(--primary-border));
+  box-shadow: var(--shadow-sm);
+}
+/* Outline: superficie de tarjeta y borde neutro. */
+[data-slot='button'][class*='bg-[hsl(var(--background)/0.6)]'] {
+  background-color: hsl(var(--card));
+  border-color: hsl(var(--input));
+}
+[data-slot='button'][class*='bg-[hsl(var(--background)/0.6)]']:hover {
+  background-color: hsl(var(--muted));
+  border-color: hsl(var(--input));
+  color: hsl(var(--foreground));
+}
+/* Ghost: realmente "fantasma" (sin borde, fondo ni sombra). */
+[data-slot='button'][class*='bg-[hsl(var(--background)/0.7)]'] {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+[data-slot='button'][class*='bg-[hsl(var(--background)/0.7)]']:hover {
+  background-color: hsl(var(--muted));
+  border-color: transparent;
+}
+[data-slot='button'][class*='underline-offset-4'] {
+  box-shadow: none;
+}
+
+/* ---- Badges ----------------------------------------------------------- */
+[data-slot='badge'] {
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  border-radius: 9999px;
+}
+
+/* La variante "secondary" quedaba casi invisible (gris al 15 % sobre blanco). */
+[data-slot='badge'][class*='bg-secondary/15'] {
+  background-color: hsl(var(--muted));
+  border-color: hsl(var(--border));
+  color: hsl(var(--secondary-foreground));
+}
+[data-slot='badge'][class*='bg-primary/15'] {
+  background-color: hsl(var(--primary) / 0.1);
+  border-color: hsl(var(--primary) / 0.25);
+}
+
+/* ---- SweetAlert2 (confirmaciones y resultados de acciones) ----------- */
+.swal2-popup {
+  border-radius: calc(var(--radius) + 4px) !important;
+  padding: 1.75rem 1.5rem 1.5rem !important;
+  font-family: inherit !important;
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground)) !important;
+  box-shadow: 0 24px 64px -16px hsl(222 30% 8% / 0.35) !important;
+}
+.swal2-title {
+  font-size: 1.125rem !important;
+  font-weight: 600 !important;
+  color: hsl(var(--foreground)) !important;
+}
+.swal2-html-container {
+  font-size: 0.875rem !important;
+  color: hsl(var(--muted-foreground)) !important;
+}
+.swal2-actions {
+  gap: 0.5rem;
+}
+.swal2-styled {
+  margin: 0 !important;
+  border-radius: var(--radius-md) !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  padding: 0.5rem 1rem !important;
+  box-shadow: var(--shadow-xs) !important;
+}
+.swal2-styled.swal2-cancel {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--foreground)) !important;
+  border: 1px solid hsl(var(--input)) !important;
+}
+.swal2-styled:focus-visible {
+  box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--ring) / 0.55) !important;
+}
+.swal2-container.swal2-backdrop-show {
+  background: hsl(222 30% 8% / 0.45) !important;
+}
+
+/* ---- Campos de formulario -------------------------------------------- */
+[data-slot='input'],
+[data-slot='textarea'],
+[data-slot='select-trigger'] {
+  border-color: hsl(var(--input));
+  background-color: hsl(var(--card));
+  box-shadow: var(--shadow-xs);
+  border-radius: var(--radius-md);
+  transition-property: color, border-color, box-shadow;
+}
+[data-slot='input']:not([class*='px-']) {
+  padding-inline: 0.75rem;
+}
+[data-slot='input']:hover:not(:disabled),
+[data-slot='textarea']:hover:not(:disabled),
+[data-slot='select-trigger']:hover {
+  border-color: hsl(var(--muted-foreground) / 0.45);
+}
+[data-slot='input']:focus-visible,
+[data-slot='textarea']:focus-visible,
+[data-slot='select-trigger']:focus-visible,
+[data-slot='select-trigger'][data-state='open'] {
+  translate: none;
+  border-color: hsl(var(--ring));
+  box-shadow: 0 0 0 3px hsl(var(--ring) / 0.16);
+}
+[data-slot='input'][aria-invalid='true'],
+[data-slot='textarea'][aria-invalid='true'] {
+  border-color: hsl(var(--destructive));
+  box-shadow: 0 0 0 3px hsl(var(--destructive) / 0.12);
+}
+[data-slot='label'] {
+  font-weight: 500;
+  color: hsl(var(--foreground));
+}
+
+/* ---- DataTable de @repo/ui (ganchos data-slot) ---------------------- */
+[data-slot='data-table'] {
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  margin-block: 0.75rem;
+  background-color: hsl(var(--card));
+}
+[data-slot='data-table'] thead {
+  background-color: hsl(var(--muted) / 0.6);
+  border-color: hsl(var(--border));
+}
+[data-slot='data-table'] th {
+  height: 2.5rem;
+  padding-inline: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+}
+[data-slot='data-table'] tbody {
+  color: hsl(var(--foreground));
+}
+[data-slot='data-table'] tbody tr {
+  border-color: hsl(var(--border));
+  transition: background-color 150ms;
+}
+[data-slot='data-table'] tbody tr:hover {
+  background-color: hsl(var(--muted) / 0.4);
+}
+[data-slot='data-table'] td {
+  padding: 0.75rem;
+  vertical-align: middle;
+}
+[data-slot='data-table-search'] {
+  width: 100%;
+  max-width: 20rem;
+}
+[data-slot='data-table-footer'] {
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ---- Diálogos y menús ------------------------------------------------- */
+[data-slot='dialog-overlay'],
+[data-slot='alert-dialog-overlay'] {
+  background-color: hsl(222 30% 8% / 0.45);
+  backdrop-filter: blur(2px);
+}
+[data-slot='dialog-content'],
+[data-slot='alert-dialog-content'] {
+  border-radius: calc(var(--radius) + 4px);
+  border-color: hsl(var(--border));
+  /* El Modal de @repo/ui fija bg-white, lo que rompía el modo oscuro. */
+  background-color: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  box-shadow: 0 24px 64px -16px hsl(222 30% 8% / 0.35), 0 2px 8px -2px hsl(222 30% 8% / 0.12);
+}
+[data-slot='dialog-title'],
+[data-slot='alert-dialog-title'] {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+[data-slot='dialog-footer'] {
+  padding-top: 1rem;
+}
+[data-slot='dropdown-menu-content'],
+[data-slot='select-content'] {
+  border-radius: var(--radius);
+  border-color: hsl(var(--border));
+  box-shadow: var(--shadow-md);
+}
+[data-slot='dropdown-menu-item'] {
+  border-radius: calc(var(--radius) - 4px);
+}
+
+/* ---- Utilidades propias ---------------------------------------------- */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}
+/* Desplazamiento horizontal sin barra visible (pestañas): se sigue pudiendo desplazar con rueda, touch o teclado. */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.focus-ring {
+  outline: none;
+}
+.focus-ring:focus-visible {
+  box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--ring) / 0.55);
 }

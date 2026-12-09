@@ -8,14 +8,16 @@ import { HiOutlineEye, HiOutlinePaperAirplane } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
 import { Input } from '@repo/ui/inputs/scenes/input';
 import { Label } from '@repo/ui/label/scenes/label';
+import { Textarea } from '@repo/ui/inputs/scenes/textarea';
 import {
   enviarEmailLoteServerAction,
   enviarEmailServerAction,
   obtenerPlantillaCorreoServerAction,
   previsualizarPlantillaCorreoServerAction,
 } from '@/app/[locale]/(protected)/notificaciones/correo/actions';
-import { NativeSelect } from '@/modules/administre/email/shared';
+import { CheckField, NativeSelect } from '@/modules/administre/email/shared';
 import {
+  AvisoAdvertencia,
   AvisoError,
   Bloque,
   CamposVariables,
@@ -24,8 +26,10 @@ import {
   localAIso,
   nuevaClave,
   OpcionRadio,
+  SeccionPlegable,
   SelectorModo,
   soloConValor,
+  Subtitulo,
   variablesFaltantes,
   type LecturaDestinatarios,
   type ModoEnvio,
@@ -303,12 +307,12 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
   return (
     <div className='flex flex-col gap-5'>
       {errorCatalogos ? (
-        <p role='alert' className='rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm'>
+        <AvisoAdvertencia>
           No se pudieron cargar todos los catálogos de email_gateway ({errorCatalogos}). Puedes enviar con lo disponible.
-        </p>
+        </AvisoAdvertencia>
       ) : null}
 
-      <div className='flex flex-wrap items-center justify-between gap-3'>
+      <div className='flex flex-col gap-3 sm:flex-row sm:items-center'>
         <SelectorModo modo={modo} onChange={(m) => { setModo(m); setError(null); setVista(null); }} />
         <p className='text-sm text-muted-foreground'>
           {modo === 'individual' ? `Hasta ${LIMITES_CORREO.destinatariosPorCorreo} direcciones en un mismo correo.` : `Un correo por destinatario, hasta ${LIMITES_CORREO.lote} por lote.`}
@@ -345,10 +349,13 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
               placeholder={'Un correo por línea, o CSV con encabezado:\nemail,nombre,referencia,numero_factura\nana@correo.com,Ana Pérez,CLI-001,FE-1001'}
               onChange={setLectura}
             />
-            <label className='flex items-center gap-2 text-sm'>
-              <input type='checkbox' checked={rechazarSiErrores} onChange={(e) => setRechazarSiErrores(e.target.checked)} className='accent-primary' />
-              Si algún destinatario tiene errores (ej. variables), no enviar ninguno
-            </label>
+            <CheckField
+              id='correo-rechazar-errores'
+              label='No enviar ninguno si algún destinatario tiene errores'
+              description='Por ejemplo, variables faltantes en alguna fila del CSV.'
+              checked={rechazarSiErrores}
+              onChange={(e) => setRechazarSiErrores(e.target.checked)}
+            />
           </>
         )}
         <div className='space-y-1.5 md:max-w-md'>
@@ -389,24 +396,24 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
                   <HiOutlineEye className='h-4 w-4' /> {verHtml ? 'Ocultar vista previa' : 'Vista previa'}
                 </Buttons>
               </div>
-              <textarea
+              <Textarea
                 id='correo-html'
                 rows={8}
                 value={html}
                 onChange={(e) => setHtml(e.target.value)}
-                className='w-full resize-y rounded-xl border border-input bg-background p-3 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                className='resize-y font-mono text-xs'
               />
               {verHtml ? <VistaHtml html={html} asunto={asunto} /> : null}
             </div>
             <div className='space-y-1.5'>
               <Label htmlFor='correo-texto'>Texto alternativo</Label>
-              <textarea
+              <Textarea
                 id='correo-texto'
                 rows={3}
                 value={texto}
                 placeholder='Opcional: versión en texto plano para clientes sin HTML'
                 onChange={(e) => setTexto(e.target.value)}
-                className='w-full resize-y rounded-xl border border-input bg-background p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                className='resize-y'
               />
             </div>
           </div>
@@ -422,14 +429,14 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
             />
             {plantilla ? (
               <>
-                <p className='text-sm text-muted-foreground'>Asunto: <span className='text-foreground'>{plantilla.asunto}</span></p>
+                <p className='rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground'>Asunto: <span className='font-medium text-foreground'>{plantilla.asunto}</span></p>
                 {cargandoPlantilla ? (
                   <p className='text-sm text-muted-foreground'>Cargando variables...</p>
                 ) : (
                   <>
-                    <p className='text-xs font-medium uppercase tracking-wider text-muted-foreground'>
+                    <Subtitulo>
                       {modo === 'masivo' ? 'Variables comunes (las columnas del CSV con el mismo nombre las reemplazan por fila)' : 'Variables'}
-                    </p>
+                    </Subtitulo>
                     <CamposVariables variables={variablesPlantilla} valores={variables} onChange={setVariables} comunes={modo === 'masivo'} prefijoId='correo-var' />
                   </>
                 )}
@@ -437,7 +444,7 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
                   <HiOutlineEye className='h-4 w-4' /> Vista previa{modo === 'masivo' && validas.length ? ' (primer destinatario)' : ''}
                 </Buttons>
                 {vista?.errores?.length ? (
-                  <p className='rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs'>{vista.errores.join(' · ')}</p>
+                  <AvisoAdvertencia compacto>{vista.errores.join(' · ')}</AvisoAdvertencia>
                 ) : null}
                 {vista?.html || vista?.asunto ? <VistaHtml html={vista.html ?? `<pre>${vista.texto ?? ''}</pre>`} asunto={vista.asunto} /> : null}
               </>
@@ -452,19 +459,17 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
 
       <Bloque titulo='Programación y opciones'>
         <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
-          <div className='space-y-2'>
-            <label className='flex items-center gap-2 text-sm font-medium'>
-              <input
-                type='checkbox'
-                checked={programar}
-                onChange={(e) => {
-                  setProgramar(e.target.checked);
-                  if (e.target.checked && !fechaProgramada) setFechaProgramada(ahoraLocal());
-                }}
-                className='accent-primary'
-              />
-              Programar envío
-            </label>
+          {/* md:pt alinea la casilla con los campos vecinos, que llevan etiqueta encima. */}
+          <div className='space-y-2 md:pt-[1.625rem]'>
+            <CheckField
+              id='correo-programar'
+              label='Programar envío'
+              checked={programar}
+              onChange={(e) => {
+                setProgramar(e.target.checked);
+                if (e.target.checked && !fechaProgramada) setFechaProgramada(ahoraLocal());
+              }}
+            />
             {programar ? (
               <Input id='correo-programado' aria-label='Fecha y hora programada' type='datetime-local' min={ahoraLocal()} value={fechaProgramada} onChange={(e) => setFechaProgramada(e.target.value)} />
             ) : (
@@ -478,14 +483,18 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
           </div>
         </div>
         {modo === 'individual' ? (
-          <label className={`flex items-center gap-2 text-sm ${programar ? 'opacity-50' : ''}`}>
-            <input type='checkbox' disabled={programar} checked={esperar && !programar} onChange={(e) => setEsperar(e.target.checked)} className='accent-primary' />
-            Esperar el resultado del proveedor (hasta 20 s)
-          </label>
+          <CheckField
+            id='correo-esperar'
+            label='Esperar el resultado del proveedor (hasta 20 s)'
+            description={programar ? 'No aplica a envíos programados.' : undefined}
+            disabled={programar}
+            checked={esperar && !programar}
+            onChange={(e) => setEsperar(e.target.checked)}
+            className='md:max-w-md'
+          />
         ) : null}
-        <details>
-          <summary className='cursor-pointer text-sm font-medium text-foreground'>Proveedor y cuenta</summary>
-          <div className='mt-3 grid grid-cols-1 gap-4 md:grid-cols-2'>
+        <SeccionPlegable titulo='Proveedor y cuenta' descripcion='Si no eliges, se usa la ruta del tipo de mensaje.' enTarjeta={false}>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
             <NativeSelect
               id='correo-proveedor'
               label='Proveedor preferido'
@@ -503,12 +512,12 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
               onChange={(e) => setCuenta(e.target.value)}
             />
           </div>
-        </details>
+        </SeccionPlegable>
       </Bloque>
 
       <AvisoError mensaje={error} />
 
-      <div className='flex justify-end'>
+      <div className='sticky bottom-0 -mx-4 -mb-4 flex justify-end rounded-b-xl border-t border-border bg-card/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:-mb-6 sm:px-6'>
         <Buttons type='button' className='inline-flex items-center gap-2' loading={enviando} disabled={enviando} onClick={enviar}>
           <HiOutlinePaperAirplane className='h-4 w-4' />
           {modo === 'individual' ? (programar ? 'Programar correo' : 'Enviar correo') : `${programar ? 'Programar' : 'Enviar'} ${validas.length ? `${validas.length} ` : ''}correos`}

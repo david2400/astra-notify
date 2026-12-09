@@ -43,7 +43,7 @@ export function PanelPropiedades({ bloque: b, onChange, onCerrar, onEliminar, va
     <div className='space-y-4'>
       <div className='flex items-center justify-between gap-2'>
         <div>
-          <p className='text-[11px] font-semibold uppercase tracking-wider text-muted-foreground'>Bloque</p>
+          <p className='text-xs font-medium text-muted-foreground'>Bloque</p>
           <h3 className='text-base font-semibold text-foreground'>{nombre}</h3>
         </div>
         <button type='button' onClick={onCerrar} aria-label='Cerrar propiedades' className='rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground'>

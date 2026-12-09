@@ -11,18 +11,18 @@ import type { IEnlaceVerificado, ResultadoEnlace } from '../models/plantilla.int
 import { analizarCalidad, type NivelCalidad } from '../editor/utils/calidad';
 
 const ICONO: Record<NivelCalidad, { clase: string; icono: React.ReactNode }> = {
-  ok: { clase: 'bg-emerald-600 text-white', icono: <HiCheck className='h-3 w-3' /> },
-  info: { clase: 'bg-sky-600 text-white', icono: <HiOutlineInformationCircle className='h-3 w-3' /> },
-  aviso: { clase: 'bg-amber-500 text-white', icono: <HiOutlineExclamationTriangle className='h-3 w-3' /> },
+  ok: { clase: 'bg-success text-success-foreground', icono: <HiCheck className='h-3 w-3' /> },
+  info: { clase: 'bg-info text-white', icono: <HiOutlineInformationCircle className='h-3 w-3' /> },
+  aviso: { clase: 'bg-warning text-warning-foreground', icono: <HiOutlineExclamationTriangle className='h-3 w-3' /> },
   error: { clase: 'bg-destructive text-white', icono: <HiOutlineXMark className='h-3 w-3' /> },
 };
 
 const ENLACE: Record<ResultadoEnlace, { texto: string; clase: string }> = {
-  OK: { texto: 'OK', clase: 'text-emerald-700 dark:text-emerald-400' },
-  REDIRECCION: { texto: 'Redirige', clase: 'text-sky-700 dark:text-sky-400' },
+  OK: { texto: 'OK', clase: 'text-success' },
+  REDIRECCION: { texto: 'Redirige', clase: 'text-info' },
   ROTO: { texto: 'Roto', clase: 'text-destructive' },
   NO_VERIFICABLE: { texto: 'No verificable', clase: 'text-muted-foreground' },
-  BLOQUEADO: { texto: 'Bloqueado', clase: 'text-amber-700' },
+  BLOQUEADO: { texto: 'Bloqueado', clase: 'text-[hsl(30_80%_32%)] dark:text-warning' },
   ERROR: { texto: 'Error', clase: 'text-destructive' },
 };
 
@@ -46,11 +46,11 @@ export function PanelCalidad({ asunto, html, texto, tipoMensaje }: { asunto: str
   const [verificando, setVerificando] = useState(false);
   const [enlaces, setEnlaces] = useState<IEnlaceVerificado[] | null>(null);
 
-  if (!r) return <div className='rounded-2xl border border-border bg-background p-4 text-sm text-muted-foreground'>Analizando calidad…</div>;
+  if (!r) return <div className='rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground'>Analizando calidad…</div>;
   const errores = r.items.filter((i) => i.nivel === 'error').length;
   const avisos = r.items.filter((i) => i.nivel === 'aviso').length;
   const visibles = verOk ? r.items : r.items.filter((i) => i.nivel !== 'ok');
-  const tono = errores ? 'text-destructive' : avisos ? 'text-amber-600' : 'text-emerald-600';
+  const tono = errores ? 'text-destructive' : avisos ? 'text-[hsl(30_80%_38%)] dark:text-warning' : 'text-success';
 
   const verificar = async () => {
     setVerificando(true);
@@ -61,7 +61,7 @@ export function PanelCalidad({ asunto, html, texto, tipoMensaje }: { asunto: str
   const rotos = enlaces?.filter((e) => e.resultado === 'ROTO' || e.resultado === 'ERROR').length ?? 0;
 
   return (
-    <div className='space-y-3 rounded-2xl border border-border bg-background p-4'>
+    <div className='space-y-3 rounded-lg border border-border bg-card p-4'>
       <div className='flex items-center justify-between gap-3'>
         <div>
           <h3 className='text-sm font-semibold'>Calidad del correo</h3>
@@ -79,7 +79,7 @@ export function PanelCalidad({ asunto, html, texto, tipoMensaje }: { asunto: str
             <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${ICONO[i.nivel].clase}`}>{ICONO[i.nivel].icono}</span>
             <div className='min-w-0'>
               <p className='leading-5'>
-                <span className='mr-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground'>{i.categoria}</span>
+                <span className='mr-1 text-[11px] font-medium text-muted-foreground'>{i.categoria}</span>
                 {i.titulo}
               </p>
               {i.detalle ? <p className='text-xs text-muted-foreground'>{i.detalle}</p> : null}
@@ -95,7 +95,7 @@ export function PanelCalidad({ asunto, html, texto, tipoMensaje }: { asunto: str
             </div>
           </li>
         ))}
-        {!visibles.length ? <li className='text-sm text-emerald-700'>Todo en orden.</li> : null}
+        {!visibles.length ? <li className='text-sm text-success'>Todo en orden.</li> : null}
       </ul>
       <button type='button' className='text-xs font-medium text-muted-foreground underline' onClick={() => setVerOk((v) => !v)}>
         {verOk ? 'Ocultar comprobaciones correctas' : `Ver comprobaciones correctas (${r.items.filter((i) => i.nivel === 'ok').length})`}

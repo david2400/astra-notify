@@ -66,13 +66,13 @@ export function Adjuntos({ archivos, onChange, onError }: Props) {
         </span>
       </div>
       {archivos.length ? (
-        <ul className='divide-y divide-border rounded-xl border border-border text-sm'>
+        <ul className='divide-y divide-border overflow-hidden rounded-lg border border-border bg-card text-sm'>
           {archivos.map((a, i) => (
             <li key={`${a.name}-${i}`} className='flex items-center gap-3 px-3 py-2'>
               <HiOutlinePaperClip className='h-4 w-4 shrink-0 text-muted-foreground' />
               <span className='min-w-0 flex-1 truncate'>{a.name}</span>
-              <span className='text-xs text-muted-foreground'>{tamano(a.size)}</span>
-              <button type='button' aria-label={`Quitar ${a.name}`} className='rounded p-1 text-muted-foreground hover:text-destructive' onClick={() => onChange(archivos.filter((_, j) => j !== i))}>
+              <span className='text-xs tabular-nums text-muted-foreground'>{tamano(a.size)}</span>
+              <button type='button' aria-label={`Quitar ${a.name}`} className='focus-ring grid h-7 w-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive' onClick={() => onChange(archivos.filter((_, j) => j !== i))}>
                 <HiOutlineXMark className='h-4 w-4' />
               </button>
             </li>

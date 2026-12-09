@@ -4,6 +4,7 @@
 
 import { useState } from 'react';
 import { Buttons } from '@repo/ui/buttons/scenes';
+import { TonoBadge } from '@/modules/administre/shared';
 import { Input } from '@repo/ui/inputs/scenes/input';
 import { Badge } from '@repo/ui/badges/scenes/badge';
 import { previsualizarPlantillaServerAction } from '@/app/[locale]/(protected)/administre/sms/plantillas/actions';
@@ -60,8 +61,8 @@ export function PlantillaPreview({ plantilla }: { plantilla: IPlantilla }) {
         <div className='space-y-2 rounded-xl border border-border p-4'>
           <p className='whitespace-pre-wrap text-sm text-foreground'>{resultado.texto}</p>
           <div className='flex flex-wrap gap-2'>
-            <Badge variant='outline'>{resultado.codificacion}</Badge>
-            <Badge variant='outline'>{resultado.longitud} caracteres</Badge>
+            <TonoBadge tono='neutral' dot={false}>{resultado.codificacion}</TonoBadge>
+            <TonoBadge tono='neutral' dot={false}>{resultado.longitud} caracteres</TonoBadge>
             <Badge variant={resultado.partes > 1 ? 'secondary' : 'default'}>
               {resultado.partes} SMS
             </Badge>

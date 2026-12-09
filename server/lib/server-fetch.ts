@@ -202,6 +202,24 @@ function extractErrorMessage(body: unknown, status: number): string {
 
 // ─── Core fetch wrapper ─────────────────────────────────────────────────────
 
+/**
+ * Tiempo máximo de las lecturas (GET) hacia los backends. Sin este límite, si
+ * notificacion o un gateway tardaban en responder, la página se quedaba
+ * cargando minutos. Solo aplica a GET: los envíos (masivos de hasta 5000
+ * destinatarios, adjuntos, "esperar resultado") pueden tardar legítimamente más.
+ * Configurable con SERVER_FETCH_TIMEOUT_MS; 0 lo desactiva.
+ */
+const GET_TIMEOUT_MS = (() => {
+  const v = Number(process.env.SERVER_FETCH_TIMEOUT_MS);
+  return Number.isFinite(v) && v >= 0 ? v : 15_000;
+})();
+
+function senalConTimeout(method: string, signal?: AbortSignal | null): AbortSignal | undefined {
+  if (method !== 'GET' || GET_TIMEOUT_MS === 0) return signal ?? undefined;
+  const timeout = AbortSignal.timeout(GET_TIMEOUT_MS);
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
 async function serverRequest<T>(
   method: string,
   path: string,
@@ -230,7 +248,7 @@ async function serverRequest<T>(
         ...fwdHeaders,
         ...extraHeaders,
       },
-      signal,
+      signal: senalConTimeout(method, signal),
       next: {},
     };
 
@@ -259,6 +277,13 @@ async function serverRequest<T>(
     const response = await fetch(url, fetchOptions);
     return handleResponse<T>(response);
   } catch (error) {
+    // AbortSignal.timeout rechaza con TimeoutError: mensaje entendible para el estado de error de la pantalla.
+    if (error instanceof Error && error.name === 'TimeoutError') {
+      const segundos = Math.round(GET_TIMEOUT_MS / 1000);
+      const err = new Error(`El servicio no respondió en ${segundos} s (${method} ${path}).`);
+      console.error(err.message);
+      throw err;
+    }
     console.error(error);
     throw error;
   }

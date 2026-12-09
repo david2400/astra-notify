@@ -77,7 +77,7 @@ function Aviso({ tono, children }: { tono: 'info' | 'alerta' | 'error'; children
     tono === 'error'
       ? 'border-destructive/40 bg-destructive/5 text-destructive'
       : tono === 'alerta'
-        ? 'border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200'
+        ? 'border-warning/35 bg-warning/5 text-foreground'
         : 'border-border bg-muted/40 text-foreground';
   return (
     <p role='status' className={`rounded-lg border p-3 text-sm ${clase}`}>
@@ -339,7 +339,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
           nombresValidos.map((n) => (
             <span
               key={n}
-              className={`rounded-md border px-2 py-1 font-mono text-[11px] ${sinUsar.includes(n) ? 'border-dashed border-amber-500/60 bg-amber-500/10 text-amber-800 dark:text-amber-200' : 'border-primary/25 bg-primary/5 text-primary'}`}
+              className={`rounded-md border px-2 py-1 font-mono text-[11px] ${sinUsar.includes(n) ? 'border-dashed border-warning/60 bg-warning/10 text-[hsl(30_80%_32%)] dark:text-warning' : 'border-primary/25 bg-primary/5 text-primary'}`}
               title={sinUsar.includes(n) ? 'Obligatoria y aún no se usa' : undefined}>
               {`{{${n}}}`}
             </span>
@@ -396,7 +396,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
                   }`}>
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-                      conError ? 'bg-destructive text-white' : hecho ? 'bg-emerald-600 text-white' : actual ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+                      conError ? 'bg-destructive text-white' : hecho ? 'bg-success text-success-foreground' : actual ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
                     }`}>
                     {conError ? '!' : hecho ? <HiCheck className='h-4 w-4' /> : i + 1}
                   </span>
@@ -419,7 +419,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
           <NativeSelect id='tipo_mensaje' label='Tipo por defecto' placeholder='Lo define el request' opciones={tipos} className='col-span-12 md:col-span-3' {...register('tipo_mensaje')} />
           <FormField id='descripcion' label='Descripción interna' placeholder='Para qué se usa esta plantilla' className='col-span-12' error={errors.descripcion?.message} {...register('descripcion')} />
         </div>
-        <div className='space-y-4 rounded-2xl border border-border bg-background p-4'>
+        <div className='space-y-4 rounded-lg border border-border bg-card p-4'>
           <div className='space-y-1.5'>
             <label htmlFor='asunto' className='text-sm font-semibold'>
               Asunto
@@ -447,7 +447,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
           ) : null}
           {/* Vista de bandeja de entrada */}
           <div className='rounded-xl border border-border bg-muted/30 p-3'>
-            <p className='mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground'>Así se verá en la bandeja de entrada</p>
+            <p className='mb-2 text-xs font-medium text-muted-foreground'>Así se verá en la bandeja de entrada</p>
             <div className='flex items-start gap-3 rounded-lg bg-background p-3 shadow-sm'>
               <span className='flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary'>
                 {(getValues('nombre') || 'A').trim().charAt(0).toUpperCase()}
@@ -492,7 +492,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
           <EditorVisual diseno={diseno} onChange={setDiseno} variables={nombresValidos} onCrearVariable={(n) => declarar(n)} panelVariables={panelVariables} marca={marca} />
         ) : (
           <div className='grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]'>
-            <section className='space-y-4 rounded-2xl border border-border bg-background p-4'>
+            <section className='space-y-4 rounded-lg border border-border bg-card p-4'>
               <div className='space-y-1.5'>
                 <div className='flex items-center justify-between'>
                   <label htmlFor='cuerpo_html' className='text-sm font-semibold'>
@@ -523,7 +523,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
                 )}
               </div>
             </section>
-            <aside className='space-y-4 rounded-2xl border border-border bg-muted/20 p-4'>
+            <aside className='space-y-4 rounded-lg border border-border bg-muted/30 p-4'>
               <div>
                 <h3 className='font-semibold'>Variables</h3>
                 <p className='mt-1 text-xs text-muted-foreground'>
@@ -543,7 +543,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
                       aria-label={`Insertar variable ${nombre}`}
                       className={`rounded-lg border px-3 py-2 font-mono text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         libre
-                          ? 'border-dashed border-amber-500/60 bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 dark:text-amber-300'
+                          ? 'border-dashed border-warning/60 bg-warning/10 text-[hsl(30_80%_32%)] hover:bg-warning/20 dark:text-warning'
                           : 'border-primary/25 bg-primary/5 text-primary hover:bg-primary/15'
                       }`}>
                       {`{{${nombre}}}`}
@@ -627,7 +627,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
                 <Input id={`variables.${index}.nombre`} {...register(`variables.${index}.nombre`)} />
                 {e?.nombre?.message ? <p className='text-xs text-destructive'>{e.nombre.message}</p> : null}
                 {!e?.nombre?.message && sinUsar.includes(variables[index]?.nombre.trim() ?? '') ? (
-                  <p className='text-xs text-amber-700 dark:text-amber-300'>Obligatoria y no se usa en el contenido</p>
+                  <p className='text-xs text-[hsl(30_80%_32%)] dark:text-warning'>Obligatoria y no se usa en el contenido</p>
                 ) : null}
                 {!e?.nombre?.message && opcionalesSinUsar.includes(variables[index]?.nombre.trim() ?? '') ? (
                   <p className='text-xs text-muted-foreground'>Opcional: se guarda aunque no esté en el contenido</p>
@@ -675,7 +675,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
       <section hidden={paso !== 'revision'} className='space-y-5'>
         <div className='grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]'>
           <div className='space-y-4'>
-            <div className='rounded-2xl border border-border bg-background p-4'>
+            <div className='rounded-lg border border-border bg-card p-4'>
               <h3 className='mb-3 text-sm font-semibold'>Lista de verificación</h3>
               <ul className='space-y-2 text-sm'>
                 {[
@@ -687,7 +687,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
                   { ok: Boolean(texto.trim()), texto: texto.trim() ? 'Versión de texto plano' : 'Sin texto plano (recomendado)', paso: 'revision' as const, aviso: true },
                 ].map((c) => (
                   <li key={c.texto} className='flex items-start gap-2'>
-                    <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${c.ok ? 'bg-emerald-600 text-white' : c.aviso ? 'bg-amber-500 text-white' : 'bg-destructive text-white'}`}>
+                    <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${c.ok ? 'bg-success text-success-foreground' : c.aviso ? 'bg-warning text-warning-foreground' : 'bg-destructive text-white'}`}>
                       {c.ok ? <HiCheck className='h-3 w-3' /> : <HiOutlineExclamationTriangle className='h-3 w-3' />}
                     </span>
                     <button type='button' onClick={() => ir(c.paso)} className='text-left hover:underline'>
@@ -698,7 +698,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
               </ul>
             </div>
             <PanelCalidad asunto={asunto} html={html} texto={texto} tipoMensaje={watch('tipo_mensaje')} />
-            <div className='space-y-2 rounded-2xl border border-border bg-background p-4'>
+            <div className='space-y-2 rounded-lg border border-border bg-card p-4'>
               <h3 className='text-sm font-semibold'>Probar</h3>
               <Buttons type='button' variant='outline' className='w-full' onClick={() => setPreview(toPayload(getValues()))}>
                 <HiOutlineEye className='h-4 w-4' /> Validar en el gateway
@@ -716,14 +716,14 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
             </div>
           </div>
           <div className='space-y-4'>
-            <div className='rounded-2xl border border-border bg-background p-4'>
-              <p className='text-xs uppercase tracking-wider text-muted-foreground'>Asunto</p>
+            <div className='rounded-lg border border-border bg-card p-4'>
+              <p className='text-xs font-medium text-muted-foreground'>Asunto</p>
               <p className='font-semibold text-foreground'>{aplicarVariables(asunto, valoresMuestra) || '—'}</p>
             </div>
             <VistaDispositivos html={htmlMuestra || '<p style="font-family:sans-serif;color:#888;padding:24px">Sin contenido HTML</p>'} alto={520} />
           </div>
         </div>
-        <div className='space-y-2 rounded-2xl border border-border bg-background p-4'>
+        <div className='space-y-2 rounded-lg border border-border bg-card p-4'>
           <div className='flex flex-wrap items-center justify-between gap-2'>
             <label htmlFor='cuerpo_texto' className='text-sm font-semibold'>
               Versión de texto plano
@@ -738,7 +738,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
           <p className='text-xs text-muted-foreground'>Se muestra en clientes que no leen HTML y mejora la entrega (filtros antispam).</p>
           <textarea id='cuerpo_texto' rows={7} placeholder='Hola {{nombre}}...' readOnly={modo === 'bloques' && textoAuto} className={`${claseArea} ${modo === 'bloques' && textoAuto ? 'bg-muted/40' : ''}`} {...enlazar('cuerpo_texto')} />
         </div>
-        <div className='space-y-2 rounded-2xl border border-border bg-background p-4'>
+        <div className='space-y-2 rounded-lg border border-border bg-card p-4'>
           <label htmlFor='comentario_cambio' className='text-sm font-semibold'>
             Nota de esta versión <span className='font-normal text-muted-foreground'>(opcional)</span>
           </label>

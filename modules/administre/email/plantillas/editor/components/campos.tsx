@@ -173,7 +173,7 @@ export function CampoInterruptor({ etiqueta, valor, onChange }: { etiqueta: stri
 export function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className='space-y-3 border-b border-border/70 pb-4 last:border-0'>
-      <h4 className='text-[11px] font-semibold uppercase tracking-wider text-muted-foreground'>{titulo}</h4>
+      <h4 className='text-xs font-medium text-muted-foreground'>{titulo}</h4>
       {children}
     </section>
   );

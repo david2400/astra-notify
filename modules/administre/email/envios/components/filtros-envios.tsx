@@ -45,7 +45,7 @@ export function FiltrosEnvios({ filtro, tipos, plantillas = [], plantillaFija }:
   };
 
   return (
-    <form onSubmit={aplicar} className='grid grid-cols-12 gap-3 rounded-2xl border border-border/60 bg-card p-4'>
+    <form onSubmit={aplicar} className='grid grid-cols-12 gap-3 rounded-lg border border-border bg-muted/40 p-4'>
       <div className='col-span-12 space-y-1.5 md:col-span-4'>
         <Label htmlFor='f-destino'>Destinatario</Label>
         <Input id='f-destino' type='email' placeholder='cliente@correo.com' value={v.destino} onChange={set('destino')} />

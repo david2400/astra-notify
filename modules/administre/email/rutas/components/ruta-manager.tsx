@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
 import { HiOutlineArrowsRightLeft } from 'react-icons/hi2';
 import { DataTable } from '@repo/ui/table/scenes';
+import { TonoBadge, ETIQUETAS_TABLA } from '@/modules/administre/shared';
 import { Modal } from '@repo/ui/modals/scenes';
 import { Buttons } from '@repo/ui/buttons/scenes';
 import { Badge } from '@repo/ui/badges/scenes/badge';
@@ -130,7 +131,7 @@ export function RutaEmailManager({ initialData, cuentas, proveedores, tipos }: P
       {
         accessorKey: 'tipo_mensaje',
         header: 'Tipo',
-        cell: ({ row }) => <Badge variant='outline'>{row.original.tipo_mensaje}</Badge>,
+        cell: ({ row }) => <TonoBadge tono='neutral' dot={false}>{row.original.tipo_mensaje}</TonoBadge>,
       },
       {
         id: 'pasos',
@@ -219,7 +220,7 @@ export function RutaEmailManager({ initialData, cuentas, proveedores, tipos }: P
         <EmptyState title='No hay rutas' description='Sin rutas el motor responde 422 RUTA_NO_CONFIGURADA a todos los envíos.' />
       ) : (
         <TablaAdmin minWidth={1050}>
-          <DataTable data={filtradas} columns={columns} className='py-2' />
+          <DataTable data={filtradas} columns={columns} className='py-2' labels={ETIQUETAS_TABLA} />
         </TablaAdmin>
       )}
 

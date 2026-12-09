@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { HiOutlineAdjustmentsHorizontal } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
-import { Badge } from '@repo/ui/badges/scenes/badge';
+import { TonoBadge } from '@/modules/administre/shared';
 import { reemplazarServiciosServerAction } from '@/app/[locale]/(protected)/administre/sms/servicios/actions';
 import { EmptyState } from '@/components/feedback/empty-state';
 import type { IProveedor } from '@/server/domains/administre/sms/proveedores/types';
@@ -77,13 +77,13 @@ export function ServiciosManager({ proveedores, tipos, servicios }: Props) {
       {!servicios ? (
         <EmptyState title='No hay proveedores' description='Crea un proveedor para configurar sus servicios.' />
       ) : (
-        <div className='rounded-2xl border border-border/60 bg-card p-6'>
+        <div className='rounded-lg border border-border bg-card p-5 shadow-[var(--shadow-xs)]'>
           <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
             <p className='text-sm text-muted-foreground'>
               <span className='font-semibold text-foreground'>{servicios.proveedor_codigo}</span> atiende{' '}
               {seleccion.size} de {tipos.length} tipos.
             </p>
-            {cambiado ? <Badge variant='secondary'>Cambios sin guardar</Badge> : null}
+            {cambiado ? <TonoBadge tono='primary' dot={false}>Cambios sin guardar</TonoBadge> : null}
           </div>
           <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>
             {tipos.map((tipo) => {
@@ -91,8 +91,8 @@ export function ServiciosManager({ proveedores, tipos, servicios }: Props) {
               return (
                 <label
                   key={tipo.id}
-                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${
-                    marcado ? 'border-primary/60 bg-primary/5' : 'border-border hover:bg-muted/40'
+                  className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors has-[:focus-visible]:shadow-[0_0_0_3px_hsl(var(--ring)/0.2)] ${
+                    marcado ? 'border-primary/40 bg-accent/60' : 'border-border bg-card hover:bg-muted/40'
                   }`}>
                   <input
                     type='checkbox'
@@ -104,8 +104,8 @@ export function ServiciosManager({ proveedores, tipos, servicios }: Props) {
                   <span className='space-y-1'>
                     <span className='flex items-center gap-2'>
                       <span className='text-sm font-semibold text-foreground'>{tipo.codigo}</span>
-                      <Badge variant='outline'>{tipo.canal}</Badge>
-                      {tipo.eliminado ? <Badge variant='destructive'>Inactivo</Badge> : null}
+                      <TonoBadge tono='neutral' dot={false}>{tipo.canal}</TonoBadge>
+                      {tipo.eliminado ? <TonoBadge tono='neutral'>Inactivo</TonoBadge> : null}
                     </span>
                     <span className='block text-xs text-muted-foreground'>{tipo.descripcion || '--'}</span>
                   </span>
@@ -113,7 +113,7 @@ export function ServiciosManager({ proveedores, tipos, servicios }: Props) {
               );
             })}
           </div>
-          <div className='mt-6 flex justify-end gap-3'>
+          <div className='mt-5 flex justify-end gap-2 border-t border-border pt-4'>
             <Buttons
               variant='outline'
               disabled={!cambiado || guardando}

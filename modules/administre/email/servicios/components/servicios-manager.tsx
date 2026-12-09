@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { HiOutlineAdjustmentsHorizontal } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
-import { Badge } from '@repo/ui/badges/scenes/badge';
+import { TonoBadge } from '@/modules/administre/shared';
 import { reemplazarServiciosEmailServerAction } from '@/app/[locale]/(protected)/administre/email/servicios/actions';
 import { EmptyState } from '@/components/feedback/empty-state';
 import type { IProveedor } from '@/server/domains/administre/email/proveedores/types';
@@ -76,15 +76,15 @@ export function ServiciosEmailManager({ proveedores, tipos, proveedor }: Props) 
       {!proveedor ? (
         <EmptyState title='No hay proveedores' description='Crea un proveedor para configurar sus servicios.' />
       ) : (
-        <div className='rounded-2xl border border-border/60 bg-card p-6'>
+        <div className='rounded-lg border border-border bg-card p-5 shadow-[var(--shadow-xs)]'>
           <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
             <p className='text-sm text-muted-foreground'>
               <span className='font-semibold text-foreground'>{proveedor.codigo}</span> atiende {seleccion.size} de {tipos.length} tipos.
             </p>
-            {cambiado ? <Badge variant='secondary'>Cambios sin guardar</Badge> : null}
+            {cambiado ? <TonoBadge tono='primary' dot={false}>Cambios sin guardar</TonoBadge> : null}
           </div>
           {proveedor.codigo === 'GMAIL' && seleccion.has('MASIVO') ? (
-            <p className='mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm'>
+            <p role='status' className='mb-4 rounded-lg border border-warning/35 bg-warning/5 p-3 text-sm text-foreground'>
               Gmail no es apto para masivos: ~500 destinatarios/día (cuenta personal) o 2000 (Workspace).
             </p>
           ) : null}
@@ -94,8 +94,8 @@ export function ServiciosEmailManager({ proveedores, tipos, proveedor }: Props) 
               return (
                 <label
                   key={tipo.id}
-                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${
-                    marcado ? 'border-primary/60 bg-primary/5' : 'border-border hover:bg-muted/40'
+                  className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors has-[:focus-visible]:shadow-[0_0_0_3px_hsl(var(--ring)/0.2)] ${
+                    marcado ? 'border-primary/40 bg-accent/60' : 'border-border bg-card hover:bg-muted/40'
                   }`}>
                   <input
                     type='checkbox'
@@ -107,9 +107,9 @@ export function ServiciosEmailManager({ proveedores, tipos, proveedor }: Props) 
                   <span className='space-y-1'>
                     <span className='flex items-center gap-2'>
                       <span className='text-sm font-semibold text-foreground'>{tipo.codigo}</span>
-                      <Badge variant='outline'>Prioridad {tipo.prioridad}</Badge>
-                      {tipo.masivo ? <Badge variant='secondary'>Masivo</Badge> : null}
-                      {tipo.eliminado ? <Badge variant='destructive'>Inactivo</Badge> : null}
+                      <TonoBadge tono='neutral' dot={false}>Prioridad {tipo.prioridad}</TonoBadge>
+                      {tipo.masivo ? <TonoBadge tono='primary' dot={false}>Masivo</TonoBadge> : null}
+                      {tipo.eliminado ? <TonoBadge tono='neutral'>Inactivo</TonoBadge> : null}
                     </span>
                     <span className='block text-xs text-muted-foreground'>{tipo.descripcion || '--'}</span>
                   </span>
@@ -117,7 +117,7 @@ export function ServiciosEmailManager({ proveedores, tipos, proveedor }: Props) 
               );
             })}
           </div>
-          <div className='mt-6 flex justify-end gap-3'>
+          <div className='mt-5 flex justify-end gap-2 border-t border-border pt-4'>
             <Buttons variant='outline' disabled={!cambiado || guardando} onClick={() => setSeleccion(new Set(proveedor.servicios ?? []))}>
               Descartar
             </Buttons>

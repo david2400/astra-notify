@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
 import { HiOutlineServerStack } from 'react-icons/hi2';
 import { DataTable } from '@repo/ui/table/scenes';
+import { ETIQUETAS_TABLA } from '@/modules/administre/shared';
 import { Modal } from '@repo/ui/modals/scenes';
 import { Buttons } from '@repo/ui/buttons/scenes';
 import { Link } from '@/shared/i18n/routing';
@@ -132,7 +133,7 @@ export function ProveedorManager({ initialData, implementados }: Props) {
         <EmptyState title='No hay proveedores' description='Crea el primero para poder registrar cuentas y rutas.' />
       ) : (
         <TablaAdmin minWidth={1100}>
-          <DataTable data={proveedores} columns={columns} className='py-2' />
+          <DataTable data={proveedores} columns={columns} className='py-2' labels={ETIQUETAS_TABLA} />
         </TablaAdmin>
       )}
 

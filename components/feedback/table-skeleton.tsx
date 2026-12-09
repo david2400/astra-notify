@@ -21,14 +21,14 @@ export function TableSkeleton({ rows = 6 }: { rows?: number }) {
           <div className='h-5 w-56 rounded-md bg-muted' />
           <div className='h-4 w-80 max-w-full rounded-md bg-muted' />
         </div>
-        <div className='h-10 w-36 rounded-xl bg-muted' />
+        <div className='h-10 w-36 rounded-md bg-muted' />
       </div>
 
       <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
         {Array.from({ length: 3 }).map((_, index) => (
           <div
             key={index}
-            className='h-24 rounded-2xl border border-border bg-muted/50'
+            className='h-24 rounded-lg border border-border bg-muted/50'
           />
         ))}
       </div>

@@ -8,10 +8,12 @@ import { HiOutlinePaperAirplane } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
 import { Input } from '@repo/ui/inputs/scenes/input';
 import { Label } from '@repo/ui/label/scenes/label';
+import { Textarea } from '@repo/ui/inputs/scenes/textarea';
 import { enviarSmsLoteServerAction, enviarSmsServerAction } from '@/app/[locale]/(protected)/notificaciones/sms/actions';
 import { NativeSelect } from '@/modules/administre/email/shared';
 import {
   aplicarVariables,
+  AvisoAdvertencia,
   AvisoError,
   Bloque,
   calcularSegmentos,
@@ -20,8 +22,10 @@ import {
   normalizarTelefono,
   nuevaClave,
   OpcionRadio,
+  SeccionPlegable,
   SelectorModo,
   soloConValor,
+  Subtitulo,
   TELEFONO,
   variablesFaltantes,
   type LecturaDestinatarios,
@@ -213,12 +217,12 @@ export function EnviarSmsScene({ tipos, plantillas, proveedores, cuentas, rutas 
   return (
     <div className='flex flex-col gap-5'>
       {errorCatalogos ? (
-        <p role='alert' className='rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm'>
+        <AvisoAdvertencia>
           No se pudieron cargar todos los catálogos de sms_gateway ({errorCatalogos}). Puedes enviar con lo disponible.
-        </p>
+        </AvisoAdvertencia>
       ) : null}
 
-      <div className='flex flex-wrap items-center justify-between gap-3'>
+      <div className='flex flex-col gap-3 sm:flex-row sm:items-center'>
         <SelectorModo modo={modo} onChange={(m) => { setModo(m); setError(null); }} />
         <p className='text-sm text-muted-foreground'>
           {modo === 'individual'
@@ -249,14 +253,14 @@ export function EnviarSmsScene({ tipos, plantillas, proveedores, cuentas, rutas 
         {contenido === 'texto' ? (
           <div className='space-y-1.5'>
             <Label htmlFor='sms-mensaje'>Mensaje</Label>
-            <textarea
+            <Textarea
               id='sms-mensaje'
               rows={4}
               maxLength={1600}
               value={mensaje}
               onChange={(e) => setMensaje(e.target.value)}
               placeholder='Escribe el texto del SMS'
-              className='w-full resize-y rounded-xl border border-input bg-background p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
+              className='resize-y'
             />
           </div>
         ) : (
@@ -271,9 +275,9 @@ export function EnviarSmsScene({ tipos, plantillas, proveedores, cuentas, rutas 
             />
             {plantilla ? (
               <>
-                <p className='text-xs font-medium uppercase tracking-wider text-muted-foreground'>
+                <Subtitulo>
                   {modo === 'masivo' ? 'Variables comunes (las columnas del CSV con el mismo nombre las reemplazan por fila)' : 'Variables'}
-                </p>
+                </Subtitulo>
                 <CamposVariables variables={plantilla.variables} valores={variables} onChange={setVariables} comunes={modo === 'masivo'} prefijoId='sms-var' />
               </>
             ) : null}
@@ -281,10 +285,10 @@ export function EnviarSmsScene({ tipos, plantillas, proveedores, cuentas, rutas 
         )}
 
         {vistaPrevia ? (
-          <div className='rounded-xl border border-dashed border-border bg-muted/30 p-3'>
-            <p className='mb-1 text-xs font-medium text-muted-foreground'>Vista previa{modo === 'masivo' && contenido === 'plantilla' ? ' (con las variables comunes)' : ''}</p>
-            <p className='whitespace-pre-wrap break-words text-sm text-foreground'>{vistaPrevia}</p>
-            <p className='mt-2 text-xs text-muted-foreground' data-testid='sms-segmentos'>
+          <div className='rounded-lg border border-border bg-muted/40 p-4'>
+            <p className='mb-2 text-xs font-medium text-muted-foreground'>Vista previa{modo === 'masivo' && contenido === 'plantilla' ? ' (con las variables comunes)' : ''}</p>
+            <p className='w-fit max-w-full whitespace-pre-wrap break-words rounded-2xl rounded-bl-sm bg-card px-3.5 py-2.5 text-sm text-foreground shadow-[var(--shadow-xs)] ring-1 ring-border'>{vistaPrevia}</p>
+            <p className='mt-2 text-xs tabular-nums text-muted-foreground' data-testid='sms-segmentos'>
               {segmentos.longitud} caracteres · {segmentos.codificacion} · {segmentos.partes} SMS ({segmentos.porParte} por parte)
               {segmentos.codificacion === 'UCS2' ? ' — tildes o emojis reducen el tamaño por SMS' : ''}
             </p>
@@ -320,9 +324,8 @@ export function EnviarSmsScene({ tipos, plantillas, proveedores, cuentas, rutas 
         )}
       </Bloque>
 
-      <details className='rounded-2xl border border-border/60 bg-card p-5'>
-        <summary className='cursor-pointer text-sm font-semibold text-foreground'>Opciones avanzadas</summary>
-        <div className='mt-4 grid grid-cols-1 gap-4 md:grid-cols-3'>
+      <SeccionPlegable titulo='Opciones avanzadas' descripcion='Ruta, proveedor, cuenta y remitente.'>
+        <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
           <div className='md:col-span-3'>{rutaSelect}</div>
           <NativeSelect
             id='sms-proveedor'
@@ -347,18 +350,18 @@ export function EnviarSmsScene({ tipos, plantillas, proveedores, cuentas, rutas 
             <Input id='sms-sender' maxLength={20} placeholder='El de la cuenta' value={sender} onChange={(e) => setSender(e.target.value)} />
           </div>
         </div>
-        <p className='mt-3 text-xs text-muted-foreground'>
+        <p className='mt-4 text-xs text-muted-foreground'>
           {rutaElegida
             ? `Se ejecutan los pasos de la ruta ${rutaElegida.valor} en orden (reintentos por paso y fallback al siguiente); proveedor y cuenta no aplican.`
             : modo === 'individual'
               ? 'Si no eliges nada, sms_gateway usa la ruta configurada para el tipo de mensaje, con fallback entre proveedores.'
               : 'El masivo usa la ruta del tipo de mensaje (la ruta por código solo aplica al envío individual).'}
         </p>
-      </details>
+      </SeccionPlegable>
 
       <AvisoError mensaje={error} />
 
-      <div className='flex justify-end'>
+      <div className='sticky bottom-0 -mx-4 -mb-4 flex justify-end rounded-b-xl border-t border-border bg-card/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:-mb-6 sm:px-6'>
         <Buttons type='button' className='inline-flex items-center gap-2' loading={enviando} disabled={enviando} onClick={enviar}>
           <HiOutlinePaperAirplane className='h-4 w-4' />
           {modo === 'individual' ? 'Enviar SMS' : `Enviar ${validas.length || ''} SMS`.replace('  ', ' ')}

@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormField } from '@repo/ui/form/scenes/form-field';
 import { Buttons } from '@repo/ui/buttons/scenes';
+import { PieFormulario } from '@/modules/administre/shared';
 import { CheckField } from '../../shared/components/check-field';
 import { NativeSelect } from '../../shared/components/native-select';
 import { PRIORIDADES } from '../models/tipo-mensaje.interface';
@@ -59,9 +60,11 @@ export function FormTipoMensaje({ initialValues, bloquearCodigo, onSubmit }: Pro
           {...register('masivo')}
         />
       </div>
-      <Buttons type='submit' loading={isSubmitting} className='w-full'>
-        Guardar
-      </Buttons>
+      <PieFormulario>
+        <Buttons type='submit' loading={isSubmitting} className='sm:min-w-32'>
+          Guardar
+        </Buttons>
+      </PieFormulario>
     </form>
   );
 }

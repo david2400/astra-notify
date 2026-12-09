@@ -1,16 +1,17 @@
 /** @format */
 
 import { Badge } from '@repo/ui/badges/scenes/badge';
+import { TONO_BADGE } from '@/modules/administre/shared';
 import type { EstadoAprobacion } from '../models/plantilla.interface';
 
 export const ESTADOS_APROBACION: Record<EstadoAprobacion, { etiqueta: string; clase: string }> = {
-  BORRADOR: { etiqueta: 'Borrador', clase: 'border-slate-400/50 bg-slate-500/10 text-slate-700 dark:text-slate-300' },
-  EN_REVISION: { etiqueta: 'En revisión', clase: 'border-amber-500/50 bg-amber-500/15 text-amber-800 dark:text-amber-300' },
-  APROBADA: { etiqueta: 'Aprobada', clase: 'border-sky-500/50 bg-sky-500/15 text-sky-800 dark:text-sky-300' },
-  RECHAZADA: { etiqueta: 'Rechazada', clase: 'border-destructive/40 bg-destructive/15 text-destructive' },
-  PUBLICADA: { etiqueta: 'Publicada', clase: 'border-emerald-600/50 bg-emerald-600/15 text-emerald-800 dark:text-emerald-300' },
-  REEMPLAZADA: { etiqueta: 'Reemplazada', clase: 'border-border/70 bg-transparent text-muted-foreground' },
-  DESCARTADA: { etiqueta: 'Descartada', clase: 'border-border/70 bg-transparent text-muted-foreground line-through' },
+  BORRADOR: { etiqueta: 'Borrador', clase: TONO_BADGE.neutral },
+  EN_REVISION: { etiqueta: 'En revisión', clase: TONO_BADGE.warning },
+  APROBADA: { etiqueta: 'Aprobada', clase: TONO_BADGE.info },
+  RECHAZADA: { etiqueta: 'Rechazada', clase: TONO_BADGE.danger },
+  PUBLICADA: { etiqueta: 'Publicada', clase: TONO_BADGE.success },
+  REEMPLAZADA: { etiqueta: 'Reemplazada', clase: TONO_BADGE.neutral },
+  DESCARTADA: { etiqueta: 'Descartada', clase: `${TONO_BADGE.neutral} line-through` },
 };
 
 /** Estado de aprobación de una versión de plantilla (solo la PUBLICADA se envía). */

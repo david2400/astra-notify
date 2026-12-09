@@ -163,7 +163,7 @@ export function PanelSecciones({ marca, onArrastre, onInsertar }: { marca: Marca
       <Chips opciones={CATEGORIAS_SECCION.map((c) => ({ value: c.id, label: c.etiqueta }))} valor={cat} onChange={setCat} />
       {CATEGORIAS_SECCION.filter((c) => visibles.some((v) => v.s.categoria === c.id)).map((c) => (
         <section key={c.id} className='space-y-2'>
-          <h4 className='text-[11px] font-semibold uppercase tracking-wider text-muted-foreground'>{c.etiqueta}</h4>
+          <h4 className='text-xs font-medium text-muted-foreground'>{c.etiqueta}</h4>
           <div className='grid gap-2'>
             {visibles
               .filter((v) => v.s.categoria === c.id)

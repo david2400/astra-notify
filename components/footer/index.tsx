@@ -3,12 +3,8 @@
 import { Link } from "@/shared/i18n/routing";
 
 /**
- * Pie de página de la aplicación.
- *
- * Sustituye al pie heredado de una plantilla de comercio electrónico
- * ("TiendaVirtual": newsletter, métodos de pago, envíos y una decena de
- * enlaces a rutas que no existen en la app). Ahora sólo apunta a secciones
- * reales del producto.
+ * Pie de página discreto: la navegación completa ya vive en la barra lateral,
+ * así que aquí sólo quedan accesos rápidos y el crédito.
  */
 const SECTIONS = [
   { label: "Envíos", href: "/notificaciones/envios" },
@@ -17,29 +13,19 @@ const SECTIONS = [
 ];
 
 export const Footer = () => (
-  <footer className='mt-10 border-t border-border bg-card/60'>
-    <div className='mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8'>
-      <div className='space-y-1'>
-        <p className='text-sm font-semibold text-foreground'>Astra Notify</p>
-        <p className='text-xs text-muted-foreground'>
-          Plataforma de notificaciones: SMS, WhatsApp y correo.
-        </p>
-      </div>
-
-      <nav aria-label='Secciones' className='flex flex-wrap gap-x-5 gap-y-2'>
+  <footer className='border-t border-border'>
+    <div className='mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8'>
+      <p>© {new Date().getFullYear()} Astra Notify · Plataforma de notificaciones</p>
+      <nav aria-label='Accesos rápidos' className='flex flex-wrap gap-x-5 gap-y-2'>
         {SECTIONS.map((section) => (
           <Link
             key={section.href}
             href={section.href}
-            className='text-xs text-muted-foreground transition-colors hover:text-foreground'>
+            className='focus-ring rounded transition-colors hover:text-foreground'>
             {section.label}
           </Link>
         ))}
       </nav>
-
-      <p className='text-xs text-muted-foreground'>
-        © {new Date().getFullYear()} Astra Notify
-      </p>
     </div>
   </footer>
 );

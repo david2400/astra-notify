@@ -2,6 +2,7 @@
 
 'use client';
 
+import { Tabs, TabsList, TabsTrigger } from '@repo/ui/tabs/scenes/tabs';
 import { Link, usePathname } from '@/shared/i18n/routing';
 
 const SMS = '/notificaciones/envios';
@@ -11,22 +12,23 @@ const TABS = [
   { label: 'Correo', href: CORREO },
 ];
 
-/** Pestañas del historial: cada canal es una ruta (sus filtros viven en la URL). */
+/** Pestañas del historial (Tabs de @repo/ui): cada canal es una ruta (sus filtros viven en la URL). */
 export function HistorialTabs() {
   const pathname = usePathname();
   const activo = pathname.endsWith('/correo') ? CORREO : SMS;
   return (
-    <div role='tablist' aria-label='Canal' className='inline-flex rounded-xl border border-border bg-muted/40 p-1'>
-      {TABS.map((t) => (
-        <Link
-          key={t.href}
-          href={t.href}
-          role='tab'
-          aria-selected={activo === t.href}
-          className={`rounded-lg px-4 py-1.5 text-sm font-medium transition ${activo === t.href ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}>
-          {t.label}
-        </Link>
-      ))}
-    </div>
+    <Tabs value={activo} className='gap-0'>
+      <TabsList aria-label='Canal' className='gap-0.5 rounded-lg border-border bg-muted p-0.5 shadow-none backdrop-blur-none'>
+        {TABS.map((t) => (
+          <TabsTrigger
+            key={t.href}
+            value={t.href}
+            asChild
+            className='h-8 min-w-0 rounded-md px-3.5 data-[state=active]:translate-y-0 data-[state=active]:border-transparent data-[state=active]:bg-card data-[state=active]:shadow-[var(--shadow-xs)]'>
+            <Link href={t.href}>{t.label}</Link>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   );
 }

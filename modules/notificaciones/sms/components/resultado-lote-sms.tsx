@@ -3,8 +3,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Badge } from '@repo/ui/badges/scenes/badge';
 import { Buttons } from '@repo/ui/buttons/scenes';
+import { TonoBadge } from '@/modules/administre/shared';
 import { consultarSmsLoteServerAction } from '@/app/[locale]/(protected)/notificaciones/sms/actions';
 import { EstadoEnvioBadge } from '@/modules/administre/email/shared';
 import { descargarCsv } from '../../shared';
@@ -47,13 +47,13 @@ export function ResultadoLoteSms({ resultado: inicial, destinos, onNuevo }: { re
     );
 
   return (
-    <div role='status' className='space-y-4 rounded-2xl border border-border p-5'>
+    <div role='status' className='space-y-5 rounded-xl border border-border bg-card p-5 shadow-[var(--shadow-xs)]'>
       <div className='flex flex-wrap items-center gap-3'>
-        <p className='text-lg font-semibold text-foreground'>{resultado.finalizado ? 'Envío masivo procesado' : 'Envío masivo en curso'}</p>
-        <Badge variant='outline'>{resultado.total} total</Badge>
-        <Badge variant='default'>{resultado.enviados} enviados</Badge>
-        {resultado.fallidos ? <Badge variant='destructive'>{resultado.fallidos} fallidos</Badge> : null}
-        {resultado.pendientes ? <Badge variant='outline'>{resultado.pendientes} en cola</Badge> : null}
+        <p className='text-base font-semibold text-foreground'>{resultado.finalizado ? 'Envío masivo procesado' : 'Envío masivo en curso'}</p>
+        <TonoBadge tono='neutral' dot={false}>{resultado.total} total</TonoBadge>
+        <TonoBadge tono='success'>{resultado.enviados} enviados</TonoBadge>
+        {resultado.fallidos ? <TonoBadge tono='danger'>{resultado.fallidos} fallidos</TonoBadge> : null}
+        {resultado.pendientes ? <TonoBadge tono='info'>{resultado.pendientes} en cola</TonoBadge> : null}
         {resultado.lote_id ? <span className='font-mono text-xs text-muted-foreground'>Lote {resultado.lote_id}</span> : null}
       </div>
       <div className='flex flex-wrap items-center gap-3'>
@@ -69,11 +69,11 @@ export function ResultadoLoteSms({ resultado: inicial, destinos, onNuevo }: { re
         ) : null}
         <Buttons type='button' size='sm' onClick={onNuevo}>Nuevo envío</Buttons>
       </div>
-      {error ? <p className='text-sm text-destructive'>{error}</p> : null}
+      {error ? <p role='alert' className='text-sm text-destructive'>{error}</p> : null}
       {visibles.length ? (
-        <div className='max-h-96 overflow-auto rounded-xl border border-border'>
+        <div className='max-h-96 overflow-auto rounded-lg border border-border bg-card'>
           <table className='w-full text-sm'>
-            <thead className='sticky top-0 bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground'>
+            <thead className='sticky top-0 bg-muted text-left text-xs font-medium text-muted-foreground'>
               <tr>
                 <th className='px-3 py-2'>Destino</th>
                 <th className='px-3 py-2'>Estado</th>

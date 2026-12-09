@@ -38,7 +38,7 @@ function Diff({ a, b }: { a: string[]; b: string[] }) {
   return (
     <div className='space-y-2'>
       <p className='text-xs text-muted-foreground'>
-        <span className='font-semibold text-emerald-700 dark:text-emerald-400'>+{agregadas}</span> ·{' '}
+        <span className='font-semibold text-success'>+{agregadas}</span> ·{' '}
         <span className='font-semibold text-destructive'>−{cambios.length - agregadas}</span> líneas
       </p>
       <div className='max-h-[520px] overflow-auto rounded-xl border border-border bg-background font-mono text-[12px] leading-5'>
@@ -50,10 +50,10 @@ function Diff({ a, b }: { a: string[]; b: string[] }) {
           ) : (
             <div
               key={i}
-              className={`grid grid-cols-[3rem_3rem_1rem_minmax(0,1fr)] ${l.tipo === 'agregada' ? 'bg-emerald-500/10' : l.tipo === 'eliminada' ? 'bg-destructive/10' : ''}`}>
+              className={`grid grid-cols-[3rem_3rem_1rem_minmax(0,1fr)] ${l.tipo === 'agregada' ? 'bg-success/10' : l.tipo === 'eliminada' ? 'bg-destructive/10' : ''}`}>
               <span className='select-none pr-2 text-right text-muted-foreground/70'>{l.a ?? ''}</span>
               <span className='select-none pr-2 text-right text-muted-foreground/70'>{l.b ?? ''}</span>
-              <span className={`select-none ${l.tipo === 'agregada' ? 'text-emerald-700' : l.tipo === 'eliminada' ? 'text-destructive' : ''}`}>
+              <span className={`select-none ${l.tipo === 'agregada' ? 'text-success' : l.tipo === 'eliminada' ? 'text-destructive' : ''}`}>
                 {l.tipo === 'agregada' ? '+' : l.tipo === 'eliminada' ? '−' : ''}
               </span>
               <span className='whitespace-pre-wrap break-all pr-3'>{l.texto}</span>
@@ -83,7 +83,7 @@ function DiffDatos({ a, b }: { a: IPlantillaVersion; b: IPlantillaVersion }) {
   return (
     <div className='overflow-x-auto rounded-xl border border-border'>
       <table className='w-full text-sm'>
-        <thead className='bg-muted/50 text-left text-xs uppercase tracking-wider text-muted-foreground'>
+        <thead className='bg-muted/50 text-left text-xs font-medium text-muted-foreground'>
           <tr>
             <th className='px-3 py-2'>Campo</th>
             <th className='px-3 py-2'>v{a.version}</th>
@@ -95,7 +95,7 @@ function DiffDatos({ a, b }: { a: IPlantillaVersion; b: IPlantillaVersion }) {
             <tr key={f.campo} className='border-t border-border align-top'>
               <td className='px-3 py-2 font-medium'>{f.campo}</td>
               <td className='bg-destructive/5 px-3 py-2 font-mono text-xs'>{f.antes}</td>
-              <td className='bg-emerald-500/5 px-3 py-2 font-mono text-xs'>{f.despues}</td>
+              <td className='bg-success/5 px-3 py-2 font-mono text-xs'>{f.despues}</td>
             </tr>
           ))}
         </tbody>

@@ -1,48 +1,26 @@
 /** @format */
 
 import type { ReactNode } from "react";
-import {
-  HiOutlineAcademicCap,
-  HiOutlineBuildingOffice2,
-  HiOutlineUserGroup,
-} from "react-icons/hi2";
+import { HiOutlineChartBar, HiOutlineChatBubbleLeftRight, HiOutlineEnvelope } from "react-icons/hi2";
+import { Logo } from "@/modules/navegacion";
 
 const PUNTOS = [
   {
-    icon: HiOutlineAcademicCap,
-    titulo: "Control académico",
-    texto: "Clases, actividades, exámenes y seguimiento en un solo lugar.",
+    icon: HiOutlineChatBubbleLeftRight,
+    titulo: "SMS y WhatsApp",
+    texto: "Envíos individuales, masivos y OTP con varios proveedores y respaldo automático.",
   },
   {
-    icon: HiOutlineBuildingOffice2,
-    titulo: "Estructura institucional",
-    texto: "Sedes, grados y grupos de cada colegio que administras.",
+    icon: HiOutlineEnvelope,
+    titulo: "Correo transaccional",
+    texto: "Plantillas con editor visual, adjuntos, marca propia y envío programado.",
   },
   {
-    icon: HiOutlineUserGroup,
-    titulo: "Comunidad educativa",
-    texto: "Alumnos, acudientes, admisiones y PQRS conectados.",
+    icon: HiOutlineChartBar,
+    titulo: "Trazabilidad",
+    texto: "Estado, intentos y entrega de cada mensaje en un solo historial.",
   },
 ];
-
-function Marca({ claro = false }: { claro?: boolean }) {
-  return (
-    <div className='flex items-center gap-3'>
-      <span
-        className={
-          claro
-            ? "grid h-10 w-10 place-items-center rounded-xl bg-white/15 text-lg font-bold text-white ring-1 ring-white/30"
-            : "grid h-10 w-10 place-items-center rounded-xl bg-primary text-lg font-bold text-primary-foreground shadow-md shadow-primary/30"
-        }
-        aria-hidden='true'>
-        D
-      </span>
-      <span className={claro ? "text-lg font-semibold text-white" : "text-lg font-semibold text-foreground"}>
-        Astra Notify
-      </span>
-    </div>
-  );
-}
 
 /**
  * Pantalla de acceso a dos columnas: panel de marca (solo en pantallas grandes) y el
@@ -51,31 +29,30 @@ function Marca({ claro = false }: { claro?: boolean }) {
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className='grid min-h-screen lg:grid-cols-[1.1fr_1fr]'>
-      <aside className='relative hidden overflow-hidden bg-gradient-to-br from-[hsl(var(--primary))] via-[hsl(var(--primary-border))] to-[hsl(224_60%_22%)] p-12 text-white lg:flex lg:flex-col lg:justify-between'>
+      <aside className='relative hidden overflow-hidden bg-[hsl(224_45%_14%)] p-12 text-white lg:flex lg:flex-col lg:justify-between'>
         <div
           aria-hidden='true'
-          className='pointer-events-none absolute inset-0 opacity-[0.12] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:22px_22px]'
+          className='pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(white_1px,transparent_1px),linear-gradient(90deg,white_1px,transparent_1px)] [background-size:32px_32px]'
         />
-        <div aria-hidden='true' className='pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/10 blur-3xl' />
-        <div aria-hidden='true' className='pointer-events-none absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-black/20 blur-3xl' />
+        <div aria-hidden='true' className='pointer-events-none absolute -right-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-[hsl(var(--primary))] opacity-25 blur-3xl' />
 
         <div className='relative'>
-          <Marca claro />
+          <Logo inverted />
         </div>
 
         <div className='relative max-w-md space-y-8'>
           <div className='space-y-3'>
             <h2 className='text-4xl font-semibold leading-tight tracking-tight'>
-              La gestión de tu colegio, en un solo lugar.
+              Todas tus notificaciones, en un solo lugar.
             </h2>
             <p className='text-base text-white/80'>
-              Entra una vez y trabaja en cada empresa con los permisos que te corresponden.
+              SMS, WhatsApp y correo con enrutamiento entre proveedores. Entra una vez y trabaja en cada empresa con los permisos que te corresponden.
             </p>
           </div>
           <ul className='space-y-4'>
             {PUNTOS.map(({ icon: Icono, titulo, texto }) => (
               <li key={titulo} className='flex items-start gap-4'>
-                <span className='grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 ring-1 ring-white/20'>
+                <span className='grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white/10 ring-1 ring-white/15'>
                   <Icono className='h-5 w-5' aria-hidden='true' />
                 </span>
                 <div>
@@ -93,7 +70,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
       <section className='flex items-center justify-center px-4 py-12 sm:px-8'>
         <div className='w-full max-w-sm space-y-8'>
           <div className='lg:hidden'>
-            <Marca />
+            <Logo />
           </div>
           {children}
         </div>

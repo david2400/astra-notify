@@ -6,6 +6,7 @@ import { useMemo } from 'react';
 import { useForm, type Control, type UseFormRegister } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Buttons } from '@repo/ui/buttons/scenes';
+import { PieFormulario } from '@/modules/administre/shared';
 import { Input } from '@repo/ui/inputs/scenes/input';
 import { Label } from '@repo/ui/label/scenes/label';
 import type { ICuenta } from '@/server/domains/administre/sms/cuentas/types';
@@ -78,9 +79,11 @@ export function FormRuta({ proveedores, tipos, cuentas, onSubmit }: FormRutaProp
         errors={errors}
         cuentas={opciones}
       />
-      <Buttons type='submit' loading={isSubmitting} className='w-full'>
-        Crear ruta
-      </Buttons>
+      <PieFormulario>
+        <Buttons type='submit' loading={isSubmitting} className='sm:min-w-32'>
+          Crear ruta
+        </Buttons>
+      </PieFormulario>
     </form>
   );
 }
@@ -106,9 +109,11 @@ export function FormPasos({ initialValues, cuentas, proveedorId, onSubmit }: For
   return (
     <form onSubmit={handleSubmit(onSubmit)} className='space-y-6'>
       <PasosEditor control={control} register={register} errors={errors} cuentas={opciones} />
-      <Buttons type='submit' loading={isSubmitting} className='w-full'>
-        Guardar pasos
-      </Buttons>
+      <PieFormulario>
+        <Buttons type='submit' loading={isSubmitting} className='sm:min-w-32'>
+          Guardar pasos
+        </Buttons>
+      </PieFormulario>
     </form>
   );
 }

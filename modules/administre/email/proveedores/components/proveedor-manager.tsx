@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
 import { HiOutlineServerStack } from 'react-icons/hi2';
 import { DataTable } from '@repo/ui/table/scenes';
+import { ETIQUETAS_TABLA } from '@/modules/administre/shared';
 import { Modal } from '@repo/ui/modals/scenes';
 import { Buttons } from '@repo/ui/buttons/scenes';
 import { Badge } from '@repo/ui/badges/scenes/badge';
@@ -146,7 +147,7 @@ export function ProveedorEmailManager({ initialData, implementados }: Props) {
         <EmptyState title='No hay proveedores' description='Ejecuta admin_canales_datos.sql de notificacion o crea el primero.' />
       ) : (
         <TablaAdmin minWidth={1150}>
-          <DataTable data={proveedores} columns={columns} className='py-2' />
+          <DataTable data={proveedores} columns={columns} className='py-2' labels={ETIQUETAS_TABLA} />
         </TablaAdmin>
       )}
 

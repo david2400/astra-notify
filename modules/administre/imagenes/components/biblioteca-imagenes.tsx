@@ -224,7 +224,7 @@ export function BibliotecaImagenes({ modo, onSeleccionar, compacto, onArrastrar 
         </select>
       ) : (
         <div>
-          <p className='mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground'>Carpetas</p>
+          <p className='mb-1.5 text-xs font-medium text-muted-foreground'>Carpetas</p>
           <ul className='space-y-0.5 text-sm'>
             <ItemFiltro activo={carpeta === undefined} onClick={() => setCarpeta(undefined)} icono={<HiOutlinePhoto className='h-4 w-4' />} texto='Todas' />
             {carpetas.map((c) => (
@@ -242,7 +242,7 @@ export function BibliotecaImagenes({ modo, onSeleccionar, compacto, onArrastrar 
       )}
       {etiquetas.length ? (
         <div>
-          {!compacto ? <p className='mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground'>Etiquetas</p> : null}
+          {!compacto ? <p className='mb-1.5 text-xs font-medium text-muted-foreground'>Etiquetas</p> : null}
           <div className='flex flex-wrap gap-1'>
             {etiquetas.slice(0, compacto ? 12 : 40).map((t) => (
               <button
@@ -380,7 +380,7 @@ export function BibliotecaImagenes({ modo, onSeleccionar, compacto, onArrastrar 
           <li key={c.id} className='flex items-start gap-2'>
             <span
               className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                c.estado === 'listo' ? 'bg-emerald-600 text-white' : c.estado === 'duplicada' ? 'bg-sky-600 text-white' : c.estado === 'error' ? 'bg-destructive text-white' : 'animate-pulse bg-primary/40'
+                c.estado === 'listo' ? 'bg-success text-success-foreground' : c.estado === 'duplicada' ? 'bg-info text-white' : c.estado === 'error' ? 'bg-destructive text-white' : 'animate-pulse bg-primary/40'
               }`}>
               {c.estado === 'listo' || c.estado === 'duplicada' ? <HiCheck className='h-3 w-3' /> : c.estado === 'error' ? <HiOutlineXMark className='h-3 w-3' /> : null}
             </span>
@@ -422,8 +422,8 @@ export function BibliotecaImagenes({ modo, onSeleccionar, compacto, onArrastrar 
         </header>
       ) : null}
       <div className={`grid gap-4 ${administrar ? 'lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_340px]' : 'md:grid-cols-[200px_minmax(0,1fr)]'}`}>
-        <aside className='rounded-2xl border border-border bg-card p-3'>{filtros}</aside>
-        <div className='min-w-0 space-y-3 rounded-2xl border border-border bg-card p-3 sm:p-4'>
+        <aside className='rounded-lg border border-border bg-card shadow-[var(--shadow-xs)] p-3'>{filtros}</aside>
+        <div className='min-w-0 space-y-3 rounded-lg border border-border bg-card shadow-[var(--shadow-xs)] p-3 sm:p-4'>
           {barra}
           <div className='flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground'>
             <span>
@@ -447,7 +447,7 @@ export function BibliotecaImagenes({ modo, onSeleccionar, compacto, onArrastrar 
           {grilla}
         </div>
         {administrar ? (
-          <aside className='rounded-2xl border border-border bg-card p-4 lg:col-span-2 xl:col-span-1'>
+          <aside className='rounded-lg border border-border bg-card shadow-[var(--shadow-xs)] p-4 lg:col-span-2 xl:col-span-1'>
             {detalle ? (
               <DetalleImagen
                 key={detalle.id}
@@ -673,7 +673,7 @@ function DetalleImagen({
         </dd>
       </dl>
       {img.ancho && img.ancho < 600 && img.ancho > 0 ? (
-        <p className='flex gap-1.5 rounded-lg bg-amber-500/10 p-2 text-[11px] text-amber-800 dark:text-amber-200'>
+        <p className='flex gap-1.5 rounded-lg bg-warning/10 p-2 text-[11px] text-foreground'>
           <HiOutlineExclamationTriangle className='h-4 w-4 shrink-0' /> Menos de 600 px: a todo el ancho del correo se verá borrosa en pantallas retina.
         </p>
       ) : null}
@@ -719,7 +719,7 @@ function DetalleImagen({
       <div className='space-y-1.5 border-t border-border pt-3'>
         <p className='text-xs font-medium'>Dónde se usa</p>
         {usos === null ? <p className='text-xs text-muted-foreground'>Consultando…</p> : null}
-        {usos && !usos.verificado ? <p className='text-xs text-amber-700'>No se pudo verificar: {usos.mensaje}</p> : null}
+        {usos && !usos.verificado ? <p className='text-xs text-[hsl(30_80%_32%)] dark:text-warning'>No se pudo verificar: {usos.mensaje}</p> : null}
         {usos?.verificado && !usos.usos.length ? <p className='text-xs text-muted-foreground'>En ninguna plantilla, componente ni en la marca.</p> : null}
         {enUso ? (
           <ul className='space-y-1 text-xs'>

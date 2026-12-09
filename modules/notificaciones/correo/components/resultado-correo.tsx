@@ -24,11 +24,11 @@ export function ResultadoCorreo({ resultado, destino, onNuevo }: { resultado: IE
   const fallo = resultado.estado === 'FALLIDO' || resultado.estado === 'CANCELADO';
   const Icono = ok ? HiOutlineCheckCircle : fallo ? HiOutlineXCircle : HiOutlineClock;
   return (
-    <div role='status' className={`space-y-4 rounded-2xl border p-5 ${fallo ? 'border-destructive/40 bg-destructive/5' : 'border-primary/40 bg-primary/5'}`}>
+    <div role='status' className={`space-y-5 rounded-xl border p-5 shadow-[var(--shadow-xs)] ${fallo ? 'border-destructive/30 bg-destructive/5' : 'border-success/30 bg-success/5'}`}>
       <div className='flex items-center gap-3'>
-        <Icono className={`h-8 w-8 ${fallo ? 'text-destructive' : 'text-primary'}`} />
+        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${fallo ? 'bg-destructive/10 text-destructive' : 'bg-success/10 text-success'}`}><Icono className='h-6 w-6' aria-hidden='true' /></span>
         <div>
-          <p className='text-lg font-semibold text-foreground'>{resultado.programado_para && resultado.estado === 'PENDIENTE' ? 'Correo programado' : TITULOS[resultado.estado] ?? resultado.estado}</p>
+          <p className='text-base font-semibold text-foreground'>{resultado.programado_para && resultado.estado === 'PENDIENTE' ? 'Correo programado' : TITULOS[resultado.estado] ?? resultado.estado}</p>
           <p className='text-sm text-muted-foreground'>
             Para {destino}
             {resultado.duplicado ? ' · ya existía un envío con la misma clave de idempotencia (no se duplicó)' : ''}
@@ -38,7 +38,7 @@ export function ResultadoCorreo({ resultado, destino, onNuevo }: { resultado: IE
           <EstadoEnvioBadge estado={resultado.estado} />
         </span>
       </div>
-      <dl className='grid grid-cols-2 gap-3 text-sm sm:grid-cols-4'>
+      <dl className='grid grid-cols-2 gap-4 rounded-lg border border-border bg-card p-4 text-sm sm:grid-cols-4'>
         <div>
           <dt className='text-xs text-muted-foreground'>Envío (notificacion)</dt>
           <dd className='break-all font-mono text-xs'>{resultado.envio_id}</dd>
@@ -60,7 +60,7 @@ export function ResultadoCorreo({ resultado, destino, onNuevo }: { resultado: IE
         </div>
       </dl>
       {resultado.codigo_error || resultado.detalle_error ? (
-        <p className='rounded-lg bg-background/60 p-3 text-sm'>
+        <p className='rounded-lg border border-border bg-card p-3 text-sm'>
           {resultado.codigo_error ? <span className='font-medium'>{resultado.codigo_error}: </span> : null}
           {resultado.detalle_error}
         </p>
@@ -68,9 +68,9 @@ export function ResultadoCorreo({ resultado, destino, onNuevo }: { resultado: IE
       {!ok && !fallo ? <p className='text-xs text-muted-foreground'>La cola de notificacion lo entrega a email_gateway, que lo envía en segundo plano; consulta el estado y la entrega en el historial.</p> : null}
       <div className='flex flex-wrap gap-2'>
         <Buttons type='button' onClick={onNuevo}>Enviar otro</Buttons>
-        <Link href={`/notificaciones/envios/correo?destino=${encodeURIComponent(destino)}`} className='inline-flex items-center rounded-md border border-border px-3 text-sm hover:bg-muted'>
-          Ver en historial
-        </Link>
+        <Buttons variant='outline' asChild>
+          <Link href={`/notificaciones/envios/correo?destino=${encodeURIComponent(destino)}`}>Ver en historial</Link>
+        </Buttons>
       </div>
     </div>
   );

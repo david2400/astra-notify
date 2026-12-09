@@ -7,9 +7,9 @@ import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
 import { HiOutlineKey } from 'react-icons/hi2';
 import { DataTable } from '@repo/ui/table/scenes';
+import { TonoBadge, ETIQUETAS_TABLA } from '@/modules/administre/shared';
 import { Modal } from '@repo/ui/modals/scenes';
 import { Buttons } from '@repo/ui/buttons/scenes';
-import { Badge } from '@repo/ui/badges/scenes/badge';
 import { cambiarEstadoCuentaServerAction } from '@/app/[locale]/(protected)/administre/sms/cuentas/actions';
 import { EmptyState } from '@/components/feedback/empty-state';
 import type { IProveedor } from '@/server/domains/administre/sms/proveedores/types';
@@ -30,16 +30,16 @@ interface Props {
 
 /** Cómo resuelve la cuenta su contraseña: clave cifrada, variable de entorno o nada. */
 function Credenciales({ cuenta }: { cuenta: ICuenta }) {
-  if (cuenta.clave_configurada) return <Badge variant='default'>Clave cifrada</Badge>;
+  if (cuenta.clave_configurada) return <TonoBadge tono='success'>Clave cifrada</TonoBadge>;
   if (cuenta.secret_ref) {
     // secret_definido null: notificacion no ve el entorno de sms_gateway (la variable debe existir allá)
     return cuenta.secret_definido === false ? (
-      <Badge variant='destructive'>Falta env {cuenta.secret_ref}</Badge>
+      <TonoBadge tono='danger'>Falta env {cuenta.secret_ref}</TonoBadge>
     ) : (
-      <Badge variant='secondary' title='Variable de entorno de sms_gateway'>Env: {cuenta.secret_ref}</Badge>
+      <span title='Variable de entorno de sms_gateway'><TonoBadge tono='neutral' dot={false}>Env: {cuenta.secret_ref}</TonoBadge></span>
     );
   }
-  return <Badge variant='destructive'>Sin clave</Badge>;
+  return <TonoBadge tono='danger'>Sin clave</TonoBadge>;
 }
 
 export function CuentaManager({ initialData, proveedores, proveedorId }: Props) {
@@ -162,7 +162,7 @@ export function CuentaManager({ initialData, proveedores, proveedorId }: Props) 
         <EmptyState title='No hay cuentas' description='Registra una cuenta para poder usarla en las rutas.' />
       ) : (
         <TablaAdmin minWidth={1150}>
-          <DataTable data={cuentas} columns={columns} className='py-2' />
+          <DataTable data={cuentas} columns={columns} className='py-2' labels={ETIQUETAS_TABLA} />
         </TablaAdmin>
       )}
 

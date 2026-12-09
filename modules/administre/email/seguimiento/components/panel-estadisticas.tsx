@@ -31,7 +31,7 @@ const pct = (v: number | null | undefined) => (v === null || v === undefined ? '
 
 function Tarjeta({ icono, titulo, valor, detalle, ayuda }: { icono: ReactNode; titulo: string; valor: string; detalle?: string; ayuda: string }) {
   return (
-    <article className='rounded-2xl border border-border bg-card p-4' title={ayuda}>
+    <article className='rounded-lg border border-border bg-card shadow-[var(--shadow-xs)] p-4' title={ayuda}>
       <div className='flex items-center gap-2 text-sm text-muted-foreground'>
         <span className='text-muted-foreground'>{icono}</span>
         {titulo}
@@ -79,12 +79,12 @@ function Embudo({ e }: { e: IEstadisticasEnvio }) {
 function Problemas({ e }: { e: IEstadisticasEnvio }) {
   const t = e.totales;
   const filas = [
-    { icono: <HiOutlineExclamationTriangle className='h-4 w-4 text-amber-600' />, nombre: 'Rebotes suaves', valor: t.rebotes_suaves, ayuda: 'Buzón lleno o servidor no disponible: el proveedor reintenta.' },
-    { icono: <HiOutlineXCircle className='h-4 w-4 text-red-600' />, nombre: 'Rebotes duros', valor: t.rebotes_duros, ayuda: 'Dirección inexistente o inválida.' },
-    { icono: <HiOutlineNoSymbol className='h-4 w-4 text-red-600' />, nombre: 'Spam', valor: t.spam, ayuda: 'El destinatario lo marcó como spam.' },
-    { icono: <HiOutlineNoSymbol className='h-4 w-4 text-amber-600' />, nombre: 'Desuscritos', valor: t.desuscritos, ayuda: 'Se dieron de baja.' },
-    { icono: <HiOutlineXCircle className='h-4 w-4 text-red-600' />, nombre: 'Bloqueados / error', valor: t.bloqueados, ayuda: 'El proveedor bloqueó el envío.' },
-    { icono: <HiOutlineXCircle className='h-4 w-4 text-red-600' />, nombre: 'Fallidos (no enviados)', valor: t.fallidos, ayuda: 'Ningún proveedor aceptó el correo tras los reintentos.' },
+    { icono: <HiOutlineExclamationTriangle className='h-4 w-4 text-[hsl(30_80%_38%)] dark:text-warning' />, nombre: 'Rebotes suaves', valor: t.rebotes_suaves, ayuda: 'Buzón lleno o servidor no disponible: el proveedor reintenta.' },
+    { icono: <HiOutlineXCircle className='h-4 w-4 text-destructive' />, nombre: 'Rebotes duros', valor: t.rebotes_duros, ayuda: 'Dirección inexistente o inválida.' },
+    { icono: <HiOutlineNoSymbol className='h-4 w-4 text-destructive' />, nombre: 'Spam', valor: t.spam, ayuda: 'El destinatario lo marcó como spam.' },
+    { icono: <HiOutlineNoSymbol className='h-4 w-4 text-[hsl(30_80%_38%)] dark:text-warning' />, nombre: 'Desuscritos', valor: t.desuscritos, ayuda: 'Se dieron de baja.' },
+    { icono: <HiOutlineXCircle className='h-4 w-4 text-destructive' />, nombre: 'Bloqueados / error', valor: t.bloqueados, ayuda: 'El proveedor bloqueó el envío.' },
+    { icono: <HiOutlineXCircle className='h-4 w-4 text-destructive' />, nombre: 'Fallidos (no enviados)', valor: t.fallidos, ayuda: 'Ningún proveedor aceptó el correo tras los reintentos.' },
     { icono: <HiOutlineInboxArrowDown className='h-4 w-4 text-muted-foreground' />, nombre: 'En cola', valor: t.en_cola, ayuda: 'Pendientes, en proceso o esperando reintento.' },
   ];
   return (
@@ -187,7 +187,7 @@ export function PanelEstadisticas({ inicial, plantilla, diasIniciales = 30 }: { 
         </div>
 
         <div className='grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]'>
-          <article className='rounded-2xl border border-border bg-card p-4'>
+          <article className='rounded-lg border border-border bg-card shadow-[var(--shadow-xs)] p-4'>
             <h3 className='mb-3 text-sm font-semibold text-foreground'>Actividad por día</h3>
             {t.total ? (
               <GraficaSerie serie={datos.serie} desde={datos.desde} hasta={datos.hasta} tzOffset={TZ_OFFSET} />
@@ -196,11 +196,11 @@ export function PanelEstadisticas({ inicial, plantilla, diasIniciales = 30 }: { 
             )}
           </article>
           <div className='space-y-4'>
-            <article className='rounded-2xl border border-border bg-card p-4'>
+            <article className='rounded-lg border border-border bg-card shadow-[var(--shadow-xs)] p-4'>
               <h3 className='mb-3 text-sm font-semibold text-foreground'>Embudo</h3>
               <Embudo e={datos} />
             </article>
-            <article className='rounded-2xl border border-border bg-card p-4'>
+            <article className='rounded-lg border border-border bg-card shadow-[var(--shadow-xs)] p-4'>
               <h3 className='mb-1 text-sm font-semibold text-foreground'>Problemas de entrega</h3>
               <Problemas e={datos} />
             </article>

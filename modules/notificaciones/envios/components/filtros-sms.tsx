@@ -33,7 +33,7 @@ export function FiltrosSms({ filtro, tipos, proveedores }: { filtro: FiltroSms; 
   };
 
   return (
-    <form onSubmit={aplicar} className='grid grid-cols-12 gap-3 rounded-2xl border border-border/60 bg-card p-4'>
+    <form onSubmit={aplicar} className='grid grid-cols-12 gap-3 rounded-lg border border-border bg-muted/40 p-4'>
       <div className='col-span-12 space-y-1.5 md:col-span-3'>
         <Label htmlFor='fs-destino'>Celular</Label>
         <Input id='fs-destino' inputMode='tel' placeholder='3001234567' value={v.destino} onChange={set('destino')} />

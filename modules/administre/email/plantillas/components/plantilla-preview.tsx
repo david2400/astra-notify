@@ -4,8 +4,8 @@
 
 import { useEffect, useState } from 'react';
 import { Buttons } from '@repo/ui/buttons/scenes';
+import { TonoBadge } from '@/modules/administre/shared';
 import { Input } from '@repo/ui/inputs/scenes/input';
-import { Badge } from '@repo/ui/badges/scenes/badge';
 import { obtenerPlantillaEmailServerAction, previsualizarPlantillaEmailServerAction } from '@/app/[locale]/(protected)/administre/email/plantillas/actions';
 import type { ICrearPlantilla, IPlantillaPreview } from '../models/plantilla.interface';
 
@@ -97,9 +97,9 @@ export function PlantillaEmailPreview({ codigo, borrador }: Props) {
       {resultado ? (
         <div className='space-y-3'>
           <div className='flex flex-wrap gap-2'>
-            {resultado.valido ? <Badge variant='default'>Válida</Badge> : <Badge variant='destructive'>Con errores</Badge>}
+            {resultado.valido ? <TonoBadge tono='success'>Válida</TonoBadge> : <TonoBadge tono='danger'>Con errores</TonoBadge>}
             {resultado.variables_sin_usar?.length ? (
-              <Badge variant='secondary'>Sin usar: {resultado.variables_sin_usar.join(', ')}</Badge>
+              <TonoBadge tono='neutral' dot={false}>Sin usar: {resultado.variables_sin_usar.join(', ')}</TonoBadge>
             ) : null}
           </div>
           {resultado.errores?.length ? (
@@ -114,14 +114,14 @@ export function PlantillaEmailPreview({ codigo, borrador }: Props) {
           ) : null}
           {resultado.asunto ? (
             <div className='rounded-lg border border-border p-3'>
-              <p className='text-xs uppercase tracking-wider text-muted-foreground'>Asunto</p>
+              <p className='text-xs font-medium text-muted-foreground'>Asunto</p>
               <p className='text-sm font-semibold text-foreground'>{resultado.asunto}</p>
             </div>
           ) : null}
           {resultado.html ? <VistaHtml html={resultado.html} /> : null}
           {resultado.texto ? (
             <div className='rounded-lg border border-border p-3'>
-              <p className='text-xs uppercase tracking-wider text-muted-foreground'>Texto plano</p>
+              <p className='text-xs font-medium text-muted-foreground'>Texto plano</p>
               <p className='whitespace-pre-wrap text-sm text-foreground'>{resultado.texto}</p>
             </div>
           ) : null}

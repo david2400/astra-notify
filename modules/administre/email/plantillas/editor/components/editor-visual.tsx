@@ -275,7 +275,7 @@ export function EditorVisual({ diseno, onChange, variables, onCrearVariable, pan
   const setAjustes = (cambios: Partial<AjustesDiseno>) => aplicar((x) => ({ ...x, ajustes: { ...x.ajustes, ...cambios } }));
 
   return (
-    <div className='overflow-hidden rounded-2xl border border-border bg-card'>
+    <div className='overflow-hidden rounded-lg border border-border bg-card shadow-[var(--shadow-xs)]'>
       {/* Barra superior */}
       <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-3 py-2'>
         <div className='flex items-center gap-1 rounded-xl bg-muted p-1'>
@@ -409,7 +409,7 @@ export function EditorVisual({ diseno, onChange, variables, onCrearVariable, pan
             />
           ) : (
             <div className='space-y-3 text-sm text-muted-foreground'>
-              <div className='flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary'>
+              <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-accent text-primary'>
                 <MdOutlineCropSquare className='h-6 w-6' />
               </div>
               <p className='font-medium text-foreground'>Selecciona un bloque</p>

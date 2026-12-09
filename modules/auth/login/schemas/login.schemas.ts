@@ -1,7 +1,8 @@
 import {useTranslations} from 'next-intl';
 import {z} from 'zod';
 
-export const validation = () => {
+/** Esquema del login con mensajes traducidos. Es un hook (usa useTranslations): llamarlo solo desde componentes. */
+export const useLoginValidation = () => {
   const intl = useTranslations('Form');
 
   const validationSchema = z.object({

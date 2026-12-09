@@ -8,9 +8,9 @@ import type { ColumnDef } from '@tanstack/react-table';
 import Swal from 'sweetalert2';
 import { HiOutlineKey } from 'react-icons/hi2';
 import { DataTable } from '@repo/ui/table/scenes';
+import { TonoBadge, ETIQUETAS_TABLA } from '@/modules/administre/shared';
 import { Modal } from '@repo/ui/modals/scenes';
 import { Buttons } from '@repo/ui/buttons/scenes';
-import { Badge } from '@repo/ui/badges/scenes/badge';
 import { cambiarEstadoCuentaEmailServerAction, probarCuentaEmailServerAction } from '@/app/[locale]/(protected)/administre/email/cuentas/actions';
 import { EmptyState } from '@/components/feedback/empty-state';
 import type { IProveedor } from '@/server/domains/administre/email/proveedores/types';
@@ -31,18 +31,18 @@ interface Props {
 
 /** Cómo resuelve la cuenta su secreto: clave cifrada, variable de entorno o nada. */
 function Credenciales({ cuenta }: { cuenta: ICuenta }) {
-  if (cuenta.proveedor === 'MOCK') return <Badge variant='outline'>No requiere</Badge>;
+  if (cuenta.proveedor === 'MOCK') return <TonoBadge tono='neutral' dot={false}>No requiere</TonoBadge>;
   if (cuenta.tiene_clave_cifrada) {
-    return cuenta.credencial_disponible ? <Badge variant='default'>Clave cifrada</Badge> : <Badge variant='destructive'>No se puede descifrar</Badge>;
+    return cuenta.credencial_disponible ? <TonoBadge tono='success'>Clave cifrada</TonoBadge> : <TonoBadge tono='danger'>No se puede descifrar</TonoBadge>;
   }
   if (cuenta.secret_ref) {
     return cuenta.credencial_disponible ? (
-      <Badge variant='secondary'>Env: {cuenta.secret_ref}</Badge>
+      <TonoBadge tono='neutral' dot={false}>Env: {cuenta.secret_ref}</TonoBadge>
     ) : (
-      <Badge variant='destructive'>Falta env {cuenta.secret_ref}</Badge>
+      <TonoBadge tono='danger'>Falta env {cuenta.secret_ref}</TonoBadge>
     );
   }
-  return <Badge variant='destructive'>Sin clave</Badge>;
+  return <TonoBadge tono='danger'>Sin clave</TonoBadge>;
 }
 
 export function CuentaEmailManager({ initialData, proveedores, proveedor }: Props) {
@@ -118,7 +118,7 @@ export function CuentaEmailManager({ initialData, proveedores, proveedor }: Prop
         cell: ({ row }) => {
           const modo = (row.original.parametros as Record<string, unknown> | null | undefined)?.authMode;
           return row.original.proveedor === 'GMAIL' ? (
-            <Badge variant='outline'>{modo === 'OAUTH2' ? 'OAuth2' : 'App password'}</Badge>
+            <TonoBadge tono='neutral' dot={false}>{modo === 'OAUTH2' ? 'OAuth2' : 'App password'}</TonoBadge>
           ) : (
             <span className='text-xs text-muted-foreground'>{row.original.proveedor === 'BREVO' ? 'API key' : '--'}</span>
           );
@@ -201,7 +201,7 @@ export function CuentaEmailManager({ initialData, proveedores, proveedor }: Prop
         <EmptyState title='No hay cuentas' description='Registra una cuenta para poder usarla en las rutas.' />
       ) : (
         <TablaAdmin minWidth={1200}>
-          <DataTable data={cuentas} columns={columns} className='py-2' />
+          <DataTable data={cuentas} columns={columns} className='py-2' labels={ETIQUETAS_TABLA} />
         </TablaAdmin>
       )}
 

@@ -37,14 +37,14 @@ const fmt = (f?: string | null) =>
   f ? new Date(f).toLocaleString('es-CO', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Bogota' }) : '—';
 
 const ACCIONES: Record<AccionHistorial, { texto: string; color: string }> = {
-  CREADA: { texto: 'creó la plantilla', color: 'bg-slate-500' },
-  EDITADA: { texto: 'guardó una nueva versión', color: 'bg-slate-500' },
-  ENVIADA_REVISION: { texto: 'envió a revisión', color: 'bg-amber-500' },
-  APROBADA: { texto: 'aprobó', color: 'bg-sky-600' },
+  CREADA: { texto: 'creó la plantilla', color: 'bg-muted-foreground/60' },
+  EDITADA: { texto: 'guardó una nueva versión', color: 'bg-muted-foreground/60' },
+  ENVIADA_REVISION: { texto: 'envió a revisión', color: 'bg-warning' },
+  APROBADA: { texto: 'aprobó', color: 'bg-info' },
   RECHAZADA: { texto: 'rechazó', color: 'bg-destructive' },
-  PUBLICADA: { texto: 'publicó', color: 'bg-emerald-600' },
-  RESTAURADA: { texto: 'restauró una versión anterior', color: 'bg-violet-600' },
-  ACTIVADA: { texto: 'activó la plantilla', color: 'bg-emerald-600' },
+  PUBLICADA: { texto: 'publicó', color: 'bg-success' },
+  RESTAURADA: { texto: 'restauró una versión anterior', color: 'bg-primary' },
+  ACTIVADA: { texto: 'activó la plantilla', color: 'bg-success' },
   DESACTIVADA: { texto: 'desactivó la plantilla', color: 'bg-destructive' },
   COMENTARIO: { texto: 'comentó', color: 'bg-primary' },
 };
@@ -81,7 +81,7 @@ async function pedirComentario(titulo: string, texto: string, obligatorio: boole
 
 function Tarjeta({ titulo, accion, children }: { titulo: string; accion?: ReactNode; children: ReactNode }) {
   return (
-    <section className='rounded-2xl border border-border bg-card p-4 sm:p-5'>
+    <section className='rounded-lg border border-border bg-card shadow-[var(--shadow-xs)] p-4 sm:p-5'>
       <div className='mb-4 flex flex-wrap items-center justify-between gap-2'>
         <h2 className='text-base font-semibold text-foreground'>{titulo}</h2>
         {accion}
@@ -185,8 +185,8 @@ export function VersionesPlantilla({ plantilla, versiones, historial }: { planti
       </Link>
       <header className='flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5'>
         <div className='space-y-2'>
-          <p className='text-xs font-medium uppercase tracking-wider text-muted-foreground'>Administración Email / Plantillas / Versiones</p>
-          <h1 className='text-2xl font-bold tracking-tight sm:text-3xl'>{plantilla.nombre}</h1>
+          <p className='text-xs font-medium text-primary'>Administración Email / Plantillas / Versiones</p>
+          <h2 className='text-xl font-semibold tracking-tight'>{plantilla.nombre}</h2>
           <p className='text-sm text-muted-foreground'>
             Código {plantilla.codigo} · Versión actual v{plantilla.version} ·{' '}
             {publicada ? (
@@ -213,7 +213,7 @@ export function VersionesPlantilla({ plantilla, versiones, historial }: { planti
             return (
               <li key={p.estado} className='flex flex-col items-center gap-1.5 text-center'>
                 <span
-                  className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-bold ${hecho ? 'border-emerald-600 bg-emerald-600 text-white' : activo ? (estado === 'RECHAZADA' ? 'border-destructive text-destructive' : 'border-primary text-primary') : 'border-border text-muted-foreground'}`}>
+                  className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-bold ${hecho ? 'border-success bg-success text-success-foreground' : activo ? (estado === 'RECHAZADA' ? 'border-destructive text-destructive' : 'border-primary text-primary') : 'border-border text-muted-foreground'}`}>
                   {hecho ? <HiCheck className='h-4 w-4' /> : i + 1}
                 </span>
                 <span className={`text-xs ${activo || hecho ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>
@@ -253,7 +253,7 @@ export function VersionesPlantilla({ plantilla, versiones, historial }: { planti
           }>
           <div className='overflow-x-auto'>
             <table className='w-full min-w-[720px] text-sm'>
-              <thead className='text-left text-xs uppercase tracking-wider text-muted-foreground'>
+              <thead className='text-left text-xs font-medium text-muted-foreground'>
                 <tr className='border-b border-border'>
                   <th className='py-2 pr-3'>Versión</th>
                   <th className='py-2 pr-3'>Estado</th>
@@ -265,10 +265,10 @@ export function VersionesPlantilla({ plantilla, versiones, historial }: { planti
               </thead>
               <tbody>
                 {versiones.map((v) => (
-                  <tr key={v.version} className={`border-b border-border/60 align-top ${v.version === publicada ? 'bg-emerald-500/5' : ''}`}>
+                  <tr key={v.version} className={`border-b border-border/60 align-top ${v.version === publicada ? 'bg-success/5' : ''}`}>
                     <td className='whitespace-nowrap py-2.5 pr-3 font-semibold tabular-nums'>
                       v{v.version}
-                      {v.version === publicada ? <span className='ml-1.5 text-[10px] font-semibold uppercase text-emerald-700'>en uso</span> : null}
+                      {v.version === publicada ? <span className='ml-1.5 text-[10px] font-semibold uppercase text-success'>en uso</span> : null}
                     </td>
                     <td className='py-2.5 pr-3'>
                       <AprobacionBadge estado={v.estado} />
@@ -345,7 +345,7 @@ export function VersionesPlantilla({ plantilla, versiones, historial }: { planti
             <div className='max-h-[640px] overflow-y-auto pl-2'>
             <ol className='relative space-y-4 border-l border-border pl-5'>
               {historial.map((h, i) => {
-                const a = ACCIONES[h.accion] ?? { texto: h.accion.toLowerCase(), color: 'bg-slate-500' };
+                const a = ACCIONES[h.accion] ?? { texto: h.accion.toLowerCase(), color: 'bg-muted-foreground/60' };
                 return (
                   <li key={i} className='relative'>
                     <span className={`absolute -left-[26px] top-1 h-3 w-3 rounded-full ring-4 ring-card ${a.color}`} />
@@ -381,7 +381,7 @@ export function VersionesPlantilla({ plantilla, versiones, historial }: { planti
               </span>
             </div>
             <p className='rounded-lg bg-muted/50 px-3 py-2 text-sm'>
-              <span className='text-xs uppercase tracking-wider text-muted-foreground'>Asunto </span>
+              <span className='text-xs font-medium text-muted-foreground'>Asunto </span>
               {viendo.asunto}
             </p>
             <VistaHtml html={viendo.cuerpo_html ?? ''} alto={560} titulo={`Versión ${viendo.version}`} />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { HiOutlineExclamationTriangle } from "react-icons/hi2";
 import { Buttons } from "@repo/ui/buttons/scenes";
 
 interface ErrorStateProps {
@@ -31,14 +32,17 @@ export function ErrorState({
   return (
     <div
       role='alert'
-      className='mx-auto flex w-full max-w-2xl flex-col items-center gap-4 rounded-xl border border-destructive/30 bg-destructive/5 px-6 py-12 text-center'>
-      <div className='space-y-2'>
-        <h2 className='text-lg font-semibold text-foreground'>{title}</h2>
-        <p className='text-sm text-muted-foreground'>{description}</p>
+      className='mx-auto flex w-full max-w-2xl flex-col items-center gap-4 rounded-xl border border-border bg-card px-6 py-12 text-center shadow-[var(--shadow-xs)]'>
+      <span className='grid h-11 w-11 place-items-center rounded-full bg-destructive/10 text-destructive'>
+        <HiOutlineExclamationTriangle className='h-5 w-5' aria-hidden='true' />
+      </span>
+      <div className='space-y-1.5'>
+        <h2 className='text-base font-semibold text-foreground'>{title}</h2>
+        <p className='mx-auto max-w-md text-sm text-muted-foreground'>{description}</p>
       </div>
 
       {process.env.NODE_ENV !== "production" ? (
-        <pre className='max-w-full overflow-x-auto rounded-lg bg-muted px-4 py-3 text-left text-xs text-muted-foreground'>
+        <pre className='max-w-full overflow-x-auto rounded-md bg-muted px-4 py-3 text-left font-mono text-xs text-muted-foreground'>
           {error.message}
         </pre>
       ) : null}

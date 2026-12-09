@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { HiOutlineArchiveBox, HiOutlineArrowUturnLeft, HiOutlinePencilSquare, HiOutlinePlus, HiOutlineSwatch, HiOutlineTrash } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
-import { Badge } from '@repo/ui/badges/scenes/badge';
+import { TonoBadge } from '@/modules/administre/shared';
 import { Modal } from '@repo/ui/modals/scenes';
 import {
   actualizarComponenteEmailServerAction,
@@ -146,7 +146,7 @@ export function MarcaEmailManager({ marca, componentes }: { marca: IMarca; compo
 
       <div className='grid gap-6 xl:grid-cols-[minmax(0,520px)_minmax(0,1fr)]'>
         <div className='space-y-6'>
-          <section className='space-y-4 rounded-2xl border border-border bg-card p-5'>
+          <section className='space-y-4 rounded-lg border border-border bg-card shadow-[var(--shadow-xs)] p-5'>
             <h2 className='font-semibold text-foreground'>Identidad</h2>
             <Etiqueta texto='Nombre de la empresa' error={errores.nombre_empresa}>
               <input className={claseInput} value={v.nombre_empresa} maxLength={150} onChange={(e) => set('nombre_empresa')(e.target.value)} />
@@ -177,7 +177,7 @@ export function MarcaEmailManager({ marca, componentes }: { marca: IMarca; compo
             </Etiqueta>
           </section>
 
-          <section className='space-y-4 rounded-2xl border border-border bg-card p-5'>
+          <section className='space-y-4 rounded-lg border border-border bg-card shadow-[var(--shadow-xs)] p-5'>
             <h2 className='font-semibold text-foreground'>Colores</h2>
             <div className='grid gap-4 sm:grid-cols-2'>
               <Color etiqueta='Principal (encabezados, banners)' valor={v.color_primario} onChange={set('color_primario')} error={errores.color_primario} />
@@ -188,7 +188,7 @@ export function MarcaEmailManager({ marca, componentes }: { marca: IMarca; compo
             </div>
           </section>
 
-          <section className='space-y-4 rounded-2xl border border-border bg-card p-5'>
+          <section className='space-y-4 rounded-lg border border-border bg-card shadow-[var(--shadow-xs)] p-5'>
             <h2 className='font-semibold text-foreground'>Contacto y pie de página</h2>
             <div className='grid gap-4 sm:grid-cols-2'>
               <Etiqueta texto='Dirección'>
@@ -231,7 +231,7 @@ export function MarcaEmailManager({ marca, componentes }: { marca: IMarca; compo
             </div>
           </section>
 
-          <div className='sticky bottom-0 z-10 flex items-center justify-between gap-2 rounded-2xl border border-border bg-card/95 p-3 backdrop-blur'>
+          <div className='sticky bottom-0 z-10 flex items-center justify-between gap-2 rounded-lg border border-border bg-card shadow-[var(--shadow-xs)]/95 p-3 backdrop-blur'>
             <span className='text-xs text-muted-foreground'>{marca.id ? `Última actualización: ${fechaCorta(marca.updated_at ?? marca.created_at)}` : 'Aún no se ha guardado: se usan valores por defecto.'}</span>
             <Buttons type='button' loading={guardando} disabled={hayErrores} onClick={() => void guardar()}>
               Guardar marca
@@ -306,9 +306,9 @@ function ComponentesGuardados({ inicial }: { inicial: IComponente[] }) {
         </label>
       </div>
       {visibles.length ? (
-        <div className='overflow-x-auto rounded-2xl border border-border'>
+        <div className='overflow-x-auto rounded-lg border border-border bg-card'>
           <table className='w-full min-w-[720px] text-sm'>
-            <thead className='bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground'>
+            <thead className='bg-muted/40 text-left text-xs font-medium text-muted-foreground'>
               <tr>
                 <th className='px-4 py-3'>Componente</th>
                 <th className='px-4 py-3'>Categoría</th>
@@ -325,10 +325,10 @@ function ComponentesGuardados({ inicial }: { inicial: IComponente[] }) {
                     {c.descripcion ? <p className='text-xs text-muted-foreground'>{c.descripcion}</p> : null}
                   </td>
                   <td className='px-4 py-3'>
-                    <Badge variant='outline'>{etiquetaCat(c.categoria)}</Badge>
+                    <TonoBadge tono='neutral' dot={false}>{etiquetaCat(c.categoria)}</TonoBadge>
                   </td>
                   <td className='px-4 py-3 text-xs text-muted-foreground'>{fechaCorta(c.updated_at ?? c.created_at)}</td>
-                  <td className='px-4 py-3'>{c.eliminado ? <Badge variant='secondary'>Archivado</Badge> : <Badge variant='default'>Activo</Badge>}</td>
+                  <td className='px-4 py-3'>{c.eliminado ? <TonoBadge tono='neutral' dot={false}>Archivado</TonoBadge> : <TonoBadge tono='success'>Activo</TonoBadge>}</td>
                   <td className='px-4 py-3'>
                     <div className='flex flex-wrap gap-2'>
                       <Buttons
@@ -357,7 +357,7 @@ function ComponentesGuardados({ inicial }: { inicial: IComponente[] }) {
           </table>
         </div>
       ) : (
-        <p className='rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground'>Aún no hay componentes guardados.</p>
+        <p className='rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground'>Aún no hay componentes guardados.</p>
       )}
 
       <Modal size='md' title='Editar componente' open={editando !== null} onOpenChange={(o) => !o && setEditando(null)} hideDefaultFooter>

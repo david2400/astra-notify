@@ -3,7 +3,7 @@
 'use client';
 
 import { HiOutlineArrowLeft, HiOutlineDocumentDuplicate, HiOutlinePencilSquare } from 'react-icons/hi2';
-import { Badge } from '@repo/ui/badges/scenes/badge';
+import { TonoBadge } from '@/modules/administre/shared';
 import { Link } from '@/shared/i18n/routing';
 import type { IPlantilla } from '@/server/domains/administre/email/plantillas/types';
 import type { ITipoMensaje } from '@/server/domains/administre/email/tipos-mensaje/types';
@@ -36,12 +36,12 @@ export function SeguimientoPlantilla({ plantilla, estadisticas, pagina, filtro, 
       </Link>
       <header className='flex flex-col gap-4 border-b border-border pb-5 md:flex-row md:items-end md:justify-between'>
         <div className='space-y-2'>
-          <p className='text-xs font-medium uppercase tracking-wider text-muted-foreground'>Administración Email / Plantillas / Seguimiento</p>
-          <h1 className='text-2xl font-bold tracking-tight text-foreground sm:text-3xl'>{plantilla.nombre}</h1>
+          <p className='text-xs font-medium text-primary'>Administración Email / Plantillas / Seguimiento</p>
+          <h2 className='text-xl font-semibold tracking-tight text-foreground'>{plantilla.nombre}</h2>
           <div className='flex flex-wrap items-center gap-2 text-sm text-muted-foreground'>
             <span className='font-mono'>{plantilla.codigo}</span>
-            <Badge variant='outline'>Versión {plantilla.version}</Badge>
-            {plantilla.tipo_mensaje ? <Badge variant='outline'>{plantilla.tipo_mensaje}</Badge> : null}
+            <TonoBadge tono='neutral' dot={false}>Versión {plantilla.version}</TonoBadge>
+            {plantilla.tipo_mensaje ? <TonoBadge tono='neutral' dot={false}>{plantilla.tipo_mensaje}</TonoBadge> : null}
             <EstadoBadge eliminado={plantilla.eliminado} />
           </div>
           <p className='text-sm text-muted-foreground'>

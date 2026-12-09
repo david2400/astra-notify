@@ -42,23 +42,23 @@ export function HistorialSmsScene({ pagina, filtro, tipos, proveedores }: Props)
       {pagina.content.length === 0 ? (
         <EnviosVacio canal='SMS' />
       ) : (
-        <div className='overflow-x-auto rounded-2xl border border-border'>
+        <div className='overflow-x-auto rounded-lg border border-border bg-card shadow-[var(--shadow-xs)]'>
           <table className='w-full min-w-[960px] text-sm'>
-            <thead className='bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground'>
+            <thead className='border-b border-border bg-muted/60 text-left text-xs font-medium text-muted-foreground'>
               <tr>
-                <th className='px-4 py-3'>Creado</th>
-                <th className='px-4 py-3'>Destino</th>
-                <th className='px-4 py-3'>Mensaje</th>
-                <th className='px-4 py-3'>Tipo</th>
-                <th className='px-4 py-3'>Estado</th>
-                <th className='px-4 py-3'>Proveedor</th>
-                <th className='px-4 py-3'>Intentos</th>
-                <th className='px-4 py-3'></th>
+                <th className='h-10 px-4 py-2 font-medium'>Creado</th>
+                <th className='h-10 px-4 py-2 font-medium'>Destino</th>
+                <th className='h-10 px-4 py-2 font-medium'>Mensaje</th>
+                <th className='h-10 px-4 py-2 font-medium'>Tipo</th>
+                <th className='h-10 px-4 py-2 font-medium'>Estado</th>
+                <th className='h-10 px-4 py-2 font-medium'>Proveedor</th>
+                <th className='h-10 px-4 py-2 font-medium'>Intentos</th>
+                <th className='h-10 px-4 py-2 font-medium'></th>
               </tr>
             </thead>
             <tbody className='divide-y divide-border'>
               {pagina.content.map((e) => (
-                <tr key={e.envio_id} className='align-top hover:bg-muted/20'>
+                <tr key={e.envio_id} className='align-top transition-colors hover:bg-muted/40'>
                   <td className='whitespace-nowrap px-4 py-3 text-xs text-muted-foreground'>{fechaSms(e.fecha_creacion)}</td>
                   <td className='px-4 py-3 font-medium text-foreground'>{e.destino}</td>
                   <td className='max-w-sm px-4 py-3'><p className='line-clamp-2'>{e.mensaje}</p></td>
@@ -80,10 +80,10 @@ export function HistorialSmsScene({ pagina, filtro, tipos, proveedores }: Props)
       )}
 
       <div className='flex flex-wrap items-center justify-between gap-3 text-sm'>
-        <span className='text-muted-foreground'>{desde}–{hasta} de {pagina.total_elements}</span>
+        <span className='tabular-nums text-muted-foreground'>Mostrando {desde}–{hasta} de {pagina.total_elements}</span>
         <div className='flex gap-2'>
           <Buttons size='sm' variant='outline' disabled={pagina.page <= 0} onClick={() => irAPagina(pagina.page - 1)}>Anterior</Buttons>
-          <span className='px-2 py-1 text-muted-foreground'>Página {pagina.page + 1} de {Math.max(1, pagina.total_pages)}</span>
+          <span className='px-2 py-1 tabular-nums text-muted-foreground'>Página {pagina.page + 1} de {Math.max(1, pagina.total_pages)}</span>
           <Buttons size='sm' variant='outline' disabled={pagina.page + 1 >= pagina.total_pages} onClick={() => irAPagina(pagina.page + 1)}>Siguiente</Buttons>
           <Buttons size='sm' variant='ghost' onClick={() => router.refresh()}>Actualizar</Buttons>
         </div>

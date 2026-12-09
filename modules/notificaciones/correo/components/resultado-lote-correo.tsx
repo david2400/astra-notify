@@ -2,8 +2,8 @@
 
 'use client';
 
-import { Badge } from '@repo/ui/badges/scenes/badge';
 import { Buttons } from '@repo/ui/buttons/scenes';
+import { TonoBadge } from '@/modules/administre/shared';
 import { Link } from '@/shared/i18n/routing';
 import type { IEmailLoteResultado } from '../models/correo.interface';
 
@@ -12,13 +12,13 @@ export function ResultadoLoteCorreo({ resultado, lineas, onNuevo, onCorregir }: 
   const rechazadoTodo = resultado.aceptados === 0 && resultado.rechazados > 0;
   const errores = resultado.errores ?? [];
   return (
-    <div role='status' className={`space-y-4 rounded-2xl border p-5 ${rechazadoTodo ? 'border-destructive/40 bg-destructive/5' : 'border-primary/40 bg-primary/5'}`}>
+    <div role='status' className={`space-y-5 rounded-xl border p-5 shadow-[var(--shadow-xs)] ${rechazadoTodo ? 'border-destructive/30 bg-destructive/5' : 'border-success/30 bg-success/5'}`}>
       <div className='flex flex-wrap items-center gap-3'>
-        <p className='text-lg font-semibold text-foreground'>{rechazadoTodo ? 'El lote fue rechazado' : resultado.duplicado ? 'Lote ya registrado (idempotencia)' : 'Lote encolado'}</p>
-        <Badge variant='outline'>{resultado.total} total</Badge>
-        <Badge variant='default'>{resultado.aceptados} aceptados</Badge>
-        {resultado.rechazados ? <Badge variant='destructive'>{resultado.rechazados} con error</Badge> : null}
-        {resultado.en_cola ? <Badge variant='outline'>{resultado.en_cola} aún en la cola</Badge> : null}
+        <p className='text-base font-semibold text-foreground'>{rechazadoTodo ? 'El lote fue rechazado' : resultado.duplicado ? 'Lote ya registrado (idempotencia)' : 'Lote encolado'}</p>
+        <TonoBadge tono='neutral' dot={false}>{resultado.total} total</TonoBadge>
+        <TonoBadge tono='success'>{resultado.aceptados} aceptados</TonoBadge>
+        {resultado.rechazados ? <TonoBadge tono='danger'>{resultado.rechazados} con error</TonoBadge> : null}
+        {resultado.en_cola ? <TonoBadge tono='info'>{resultado.en_cola} aún en la cola</TonoBadge> : null}
       </div>
       {resultado.lote_id ? (
         <p className='text-sm text-muted-foreground'>
@@ -26,9 +26,9 @@ export function ResultadoLoteCorreo({ resultado, lineas, onNuevo, onCorregir }: 
         </p>
       ) : null}
       {errores.length ? (
-        <div className='max-h-80 overflow-auto rounded-xl border border-border bg-background'>
+        <div className='max-h-80 overflow-auto rounded-lg border border-border bg-card'>
           <table className='w-full text-sm'>
-            <thead className='sticky top-0 bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground'>
+            <thead className='sticky top-0 bg-muted text-left text-xs font-medium text-muted-foreground'>
               <tr>
                 <th className='px-3 py-2'>Fila</th>
                 <th className='px-3 py-2'>Email</th>
@@ -54,9 +54,9 @@ export function ResultadoLoteCorreo({ resultado, lineas, onNuevo, onCorregir }: 
         {rechazadoTodo ? <Buttons type='button' onClick={onCorregir}>Corregir y reintentar</Buttons> : null}
         <Buttons type='button' variant={rechazadoTodo ? 'outline' : 'default'} onClick={onNuevo}>Nuevo envío</Buttons>
         {resultado.lote_id && resultado.aceptados > 0 ? (
-          <Link href={`/notificaciones/envios/correo?lote_id=${encodeURIComponent(resultado.lote_id)}`} className='inline-flex items-center rounded-md border border-border px-3 text-sm hover:bg-muted'>
-            Ver lote en historial
-          </Link>
+          <Buttons variant='outline' asChild>
+          <Link href={`/notificaciones/envios/correo?lote_id=${encodeURIComponent(resultado.lote_id)}`}>Ver lote en historial</Link>
+        </Buttons>
         ) : null}
       </div>
     </div>

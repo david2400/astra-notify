@@ -3,8 +3,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Badge } from '@repo/ui/badges/scenes/badge';
 import { Buttons } from '@repo/ui/buttons/scenes';
+import { TonoBadge } from '@/modules/administre/shared';
 import { obtenerRutaEfectivaEmailServerAction } from '@/app/[locale]/(protected)/administre/email/rutas/actions';
 import { NativeSelect, type OpcionSelect } from '../../shared/components/native-select';
 import type { IRuta, IRutaEfectiva } from '../models/ruta.interface';
@@ -80,9 +80,9 @@ export function RutaEfectiva({ ruta, proveedores, cuentas }: Props) {
         <>
           <div className='flex flex-wrap items-center gap-2'>
             {efectiva.ok ? (
-              <Badge variant='default'>Envío posible</Badge>
+              <TonoBadge tono='success'>Envío posible</TonoBadge>
             ) : (
-              <Badge variant='destructive'>422 {efectiva.codigo_error}</Badge>
+              <TonoBadge tono='danger'>422 {efectiva.codigo_error}</TonoBadge>
             )}
             <span className='text-sm text-muted-foreground'>
               {efectiva.proveedor ?? 'CENTRAL'} · {efectiva.tipo_mensaje}
@@ -100,7 +100,7 @@ export function RutaEfectiva({ ruta, proveedores, cuentas }: Props) {
                     ({paso.proveedor}) · {paso.max_intentos} intentos · backoff desde {paso.espera_ms} ms
                   </span>
                 </span>
-                {paso.orden === 1 ? <Badge variant='secondary'>Principal</Badge> : <Badge variant='outline'>Respaldo</Badge>}
+                {paso.orden === 1 ? <TonoBadge tono='primary' dot={false}>Principal</TonoBadge> : <TonoBadge tono='neutral' dot={false}>Respaldo</TonoBadge>}
               </li>
             ))}
           </ol>

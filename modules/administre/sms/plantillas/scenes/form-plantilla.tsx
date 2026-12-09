@@ -8,6 +8,7 @@ import { HiOutlinePlus, HiOutlineSparkles, HiOutlineTrash } from 'react-icons/hi
 import { FormField } from '@repo/ui/form/scenes/form-field';
 import { useRef, useState } from 'react';
 import { Buttons } from '@repo/ui/buttons/scenes';
+import { PieFormulario } from '@/modules/administre/shared';
 import { Input } from '@repo/ui/inputs/scenes/input';
 import { CheckField } from '../../shared/components/check-field';
 import { NativeSelect, type OpcionSelect } from '../../shared/components/native-select';
@@ -131,7 +132,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, onSubmit }
           {...register('descripcion')}
         />
         <div className='col-span-12 grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]'>
-          <section className='space-y-3 rounded-2xl border border-border bg-background p-4'>
+          <section className='space-y-3 rounded-lg border border-border bg-card p-4'>
             <div className='flex items-center justify-between gap-2'>
               <label htmlFor='contenido' className='text-base font-semibold'>Editor del mensaje</label>
               <span className='text-xs text-muted-foreground'>{contenido.length} / 1600</span>
@@ -164,12 +165,12 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, onSubmit }
             <p id='contenido-error' className='text-sm text-destructive'>{errors.contenido?.message}</p>
             {faltantes.length > 0 && <p className='rounded-lg border border-border bg-muted/40 p-3 text-sm'>Variables pendientes de declarar: {faltantes.join(', ')}. Usa «Detectar del contenido» para configurarlas.</p>}
             {sinUsar.length > 0 && (
-              <p role='status' className='rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm'>
+              <p role='status' className='rounded-lg border border-warning/35 bg-warning/5 p-3 text-sm text-foreground'>
                 Variables obligatorias que no se usan en el contenido: <strong>{sinUsar.join(', ')}</strong>. Insértalas en el mensaje, quítalas o desmarca «Obligatoria»; si no, el gateway no deja guardar la plantilla.
               </p>
             )}
           </section>
-          <aside className='space-y-4 rounded-2xl border border-border bg-muted/20 p-4'>
+          <aside className='space-y-4 rounded-lg border border-border bg-muted/30 p-4'>
             <div>
               <h3 className='font-semibold'>Variables disponibles</h3>
               <p className='mt-1 text-xs text-muted-foreground'>Pulsa para insertar. También puedes usar Tab y Enter.</p>
@@ -198,7 +199,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, onSubmit }
             </div>
             <p role='status' aria-live='polite' className='text-xs text-muted-foreground'>{aviso}</p>
           </aside>
-          <section className='space-y-3 rounded-2xl border border-border bg-muted/20 p-4 lg:col-span-2'>
+          <section className='space-y-3 rounded-lg border border-border bg-muted/30 p-4 lg:col-span-2'>
             <div className='flex flex-wrap items-center justify-between gap-2'>
               <h3 className='text-sm font-semibold'>Vista previa en vivo</h3>
               <span className='text-xs text-muted-foreground'>{muestra.length} caracteres · {usadas.length} variables</span>
@@ -237,7 +238,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, onSubmit }
                 <Input id={`variables.${index}.nombre`} {...register(`variables.${index}.nombre`)} />
                 {e?.nombre?.message ? <p className='text-xs text-destructive'>{e.nombre.message}</p> : null}
                 {!e?.nombre?.message && sinUsar.includes(variables[index]?.nombre.trim() ?? '') ? (
-                  <p className='text-xs text-amber-700 dark:text-amber-300'>Obligatoria y no se usa en el contenido</p>
+                  <p className='text-xs text-[hsl(30_80%_32%)] dark:text-warning'>Obligatoria y no se usa en el contenido</p>
                 ) : null}
                 {!e?.nombre?.message && opcionalesSinUsar.includes(variables[index]?.nombre.trim() ?? '') ? (
                   <p className='text-xs text-muted-foreground'>Opcional: se guarda aunque no esté en el contenido</p>
@@ -289,9 +290,15 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, onSubmit }
         ) : null}
       </div>
 
-      <Buttons type='submit' loading={isSubmitting} className='w-full'>
-        Guardar
-      </Buttons>
+      <PieFormulario>
+
+        <Buttons type='submit' loading={isSubmitting} className='sm:min-w-32'>
+
+          Guardar
+
+        </Buttons>
+
+      </PieFormulario>
     </form>
   );
 }

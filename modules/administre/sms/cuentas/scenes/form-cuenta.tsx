@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { FormField } from '@repo/ui/form/scenes/form-field';
 import { FormTextAreaField } from '@repo/ui/form/scenes/form-area';
 import { Buttons } from '@repo/ui/buttons/scenes';
+import { PieFormulario } from '@/modules/administre/shared';
 import { NativeSelect, type OpcionSelect } from '../../shared/components/native-select';
 import { cuentaSchema, type CuentaFormValues } from '../schemas/cuenta.schema';
 
@@ -96,9 +97,11 @@ export function FormCuenta({ initialValues, proveedores, edicion, claveConfigura
           {...register('parametros')}
         />
       </div>
-      <Buttons type='submit' loading={isSubmitting} className='w-full'>
-        Guardar
-      </Buttons>
+      <PieFormulario>
+        <Buttons type='submit' loading={isSubmitting} className='sm:min-w-32'>
+          Guardar
+        </Buttons>
+      </PieFormulario>
     </form>
   );
 }

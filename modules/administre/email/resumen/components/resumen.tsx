@@ -1,6 +1,6 @@
 /** @format */
 
-import { Link } from '@/shared/i18n/routing';
+import { AlertaConfiguracion, KpiCard, ModuloCard } from '@/modules/administre/shared';
 import { EMAIL_ADMIN_SECCIONES } from '../../shared/utils/secciones';
 
 export interface ResumenEmail {
@@ -23,8 +23,6 @@ const CONTEOS: Record<string, keyof Omit<ResumenEmail, 'alertas' | 'cola'>> = {
   '/administre/email/plantillas': 'plantillas',
 };
 
-const ver = (n: number | null) => (n === null ? '—' : n);
-
 /** Estado de la cola, tarjetas por módulo y alertas de configuración. */
 export function ResumenEmailScene({ data }: { data: ResumenEmail }) {
   const cola = [
@@ -34,45 +32,36 @@ export function ResumenEmailScene({ data }: { data: ResumenEmail }) {
   ];
   return (
     <div className='space-y-6'>
-      {data.alertas.length ? (
-        <div role='status' className='rounded-xl border border-destructive/40 bg-destructive/5 p-4'>
-          <p className='text-sm font-semibold text-foreground'>Revisa la configuración</p>
-          <ul className='mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground'>
-            {data.alertas.map((a) => (
-              <li key={a}>{a}</li>
-            ))}
-          </ul>
+      <AlertaConfiguracion alertas={data.alertas} />
+      <section aria-labelledby='cola-email' className='space-y-3'>
+        <h3 id='cola-email' className='text-sm font-semibold text-foreground'>
+          Cola de envíos
+        </h3>
+        <div className='grid gap-3 sm:grid-cols-3'>
+          {cola.map((c) => (
+            <KpiCard key={c.label} label={c.label} valor={c.valor} href={c.href} alerta={c.alerta} />
+          ))}
         </div>
-      ) : null}
-      <div className='grid gap-4 sm:grid-cols-3'>
-        {cola.map((c) => (
-          <Link
-            key={c.label}
-            href={c.href}
-            className='rounded-2xl border border-border/70 bg-card p-5 transition-colors hover:border-primary/50 hover:bg-primary/5'>
-            <p className='text-sm text-muted-foreground'>{c.label}</p>
-            <p className={`mt-1 text-3xl font-bold ${c.alerta && (c.valor ?? 0) > 0 ? 'text-destructive' : 'text-primary'}`}>{ver(c.valor)}</p>
-          </Link>
-        ))}
-      </div>
-      <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
-        {EMAIL_ADMIN_SECCIONES.filter((s) => s.href !== '/administre/email').map((seccion) => {
-          const clave = CONTEOS[seccion.href];
-          const valor = clave ? data[clave] : undefined;
-          return (
-            <Link
-              key={seccion.href}
-              href={seccion.href}
-              className='group rounded-2xl border border-border/70 bg-card p-5 transition-colors hover:border-primary/50 hover:bg-primary/5'>
-              <div className='flex items-baseline justify-between gap-2'>
-                <p className='text-base font-semibold text-foreground'>{seccion.label}</p>
-                {valor !== undefined ? <span className='text-2xl font-bold text-primary'>{ver(valor)}</span> : null}
-              </div>
-              <p className='mt-2 text-sm text-muted-foreground'>{seccion.descripcion}</p>
-            </Link>
-          );
-        })}
-      </div>
+      </section>
+      <section aria-labelledby='modulos-email' className='space-y-3'>
+        <h3 id='modulos-email' className='text-sm font-semibold text-foreground'>
+          Configuración
+        </h3>
+        <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>
+          {EMAIL_ADMIN_SECCIONES.filter((s) => s.href !== '/administre/email').map((seccion) => {
+            const clave = CONTEOS[seccion.href];
+            return (
+              <ModuloCard
+                key={seccion.href}
+                href={seccion.href}
+                label={seccion.label}
+                descripcion={seccion.descripcion}
+                valor={clave ? data[clave] : undefined}
+              />
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

@@ -13,7 +13,7 @@ import {
   HiOutlinePaperAirplane,
   HiOutlineXCircle,
 } from 'react-icons/hi2';
-import { Badge } from '@repo/ui/badges/scenes/badge';
+import { TonoBadge } from '@/modules/administre/shared';
 import { obtenerDetalleEnvioEmailServerAction } from '@/app/[locale]/(protected)/administre/email/envios/actions';
 import { EstadoEntregaBadge, EstadoEnvioBadge } from '../../shared/components/estado-envio-badge';
 import { fechaCorta } from '../../shared/utils/formato';
@@ -49,10 +49,10 @@ const ICONO_ESTADO: Record<string, { icono: ReactNode; tono: Tono; titulo: strin
   ERROR: { icono: <HiOutlineXCircle className='h-4 w-4' />, tono: 'error', titulo: 'Error del proveedor' },
 };
 const CLASE_TONO: Record<Tono, string> = {
-  ok: 'bg-emerald-600 text-white',
+  ok: 'bg-success text-success-foreground',
   info: 'bg-primary text-primary-foreground',
-  alerta: 'bg-amber-500 text-white',
-  error: 'bg-destructive text-white',
+  alerta: 'bg-warning text-warning-foreground',
+  error: 'bg-destructive text-destructive-foreground',
 };
 
 interface Hito {
@@ -132,10 +132,10 @@ export function DetalleEnvio({ envioId }: { envioId: string }) {
       <div className='flex flex-wrap items-center gap-2'>
         <EstadoEnvioBadge estado={e.estado} />
         <EstadoEntregaBadge estado={e.estado_entrega} />
-        <Badge variant='outline'>{e.tipo_mensaje}</Badge>
-        {e.plantilla ? <Badge variant='secondary'>Plantilla {e.plantilla}</Badge> : null}
+        <TonoBadge tono='neutral' dot={false}>{e.tipo_mensaje}</TonoBadge>
+        {e.plantilla ? <TonoBadge tono='primary' dot={false}>Plantilla {e.plantilla}</TonoBadge> : null}
       </div>
-      <dl className='divide-y divide-border rounded-xl border border-border px-4'>
+      <dl className='divide-y divide-border rounded-lg border border-border px-4'>
         <Fila etiqueta='Envío' valor={<span className='font-mono text-xs'>{e.envio_id}</span>} />
         <Fila etiqueta='Lote' valor={e.lote_id ? <span className='font-mono text-xs'>{e.lote_id}</span> : null} />
         <Fila etiqueta='Asunto' valor={e.asunto} />
@@ -171,13 +171,13 @@ export function DetalleEnvio({ envioId }: { envioId: string }) {
       {pestana === 'contenido' ? (
         <section className='space-y-3'>
           <p className='rounded-lg border border-border bg-muted/30 p-3 text-sm'>
-            <span className='text-xs uppercase tracking-wider text-muted-foreground'>Asunto: </span>
+            <span className='text-xs font-medium text-muted-foreground'>Asunto: </span>
             <strong>{e.asunto ?? '—'}</strong>
           </p>
           {detalle.cuerpo_html ? (
             <VistaHtml html={detalle.cuerpo_html} titulo='Correo enviado' alto={480} />
           ) : detalle.cuerpo_texto ? (
-            <p className='whitespace-pre-wrap rounded-xl border border-border p-4 text-sm'>{detalle.cuerpo_texto}</p>
+            <p className='whitespace-pre-wrap rounded-lg border border-border p-4 text-sm'>{detalle.cuerpo_texto}</p>
           ) : (
             <p className='text-sm text-muted-foreground'>El contenido ya no está disponible (se depura después de un tiempo).</p>
           )}
@@ -196,8 +196,8 @@ export function DetalleEnvio({ envioId }: { envioId: string }) {
                 <span className='text-xs text-muted-foreground'>
                   {a.content_type} · {a.tamano_bytes ? `${Math.ceil(a.tamano_bytes / 1024)} KB` : a.url}
                 </span>
-                {a.content_id ? <Badge variant='outline'>inline</Badge> : null}
-                {a.compartido ? <Badge variant='secondary'>del lote</Badge> : null}
+                {a.content_id ? <TonoBadge tono='neutral' dot={false}>inline</TonoBadge> : null}
+                {a.compartido ? <TonoBadge tono='primary' dot={false}>del lote</TonoBadge> : null}
               </li>
             ))}
           </ul>
@@ -215,8 +215,8 @@ export function DetalleEnvio({ envioId }: { envioId: string }) {
                     <strong>#{i.nro_intento}</strong> · paso {i.paso_orden} · {i.proveedor}/{i.cuenta}
                   </span>
                   <span className='flex items-center gap-2'>
-                    {i.codigo_respuesta ? <Badge variant='outline'>{i.codigo_respuesta}</Badge> : null}
-                    {i.exitoso ? <Badge variant='default'>OK</Badge> : <Badge variant='destructive'>Falló</Badge>}
+                    {i.codigo_respuesta ? <TonoBadge tono='neutral' dot={false}>{i.codigo_respuesta}</TonoBadge> : null}
+                    {i.exitoso ? <TonoBadge tono='success'>OK</TonoBadge> : <TonoBadge tono='danger'>Falló</TonoBadge>}
                     <span className='text-xs text-muted-foreground'>{i.duracion_ms} ms · {fechaCorta(i.fecha)}</span>
                   </span>
                 </div>
