@@ -32,5 +32,6 @@ export function fechaLocal(valor?: string | null): string {
   if (!valor) return '--';
   const iso = /[zZ]|[+-]\d{2}:?\d{2}$/.test(valor) ? valor : `${valor.replace(' ', 'T')}Z`;
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? valor : d.toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'medium' });
+  // Node y el navegador separan «p. m.» con espacios Unicode distintos y eso rompe la hidratación: se dejan normales.
+  return Number.isNaN(d.getTime()) ? valor : d.toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'medium' }).replace(/\s/g, ' ');
 }

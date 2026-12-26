@@ -69,8 +69,8 @@ export function SelectorVariables({
         {compacto ? <span className='sr-only'>{etiqueta}</span> : etiqueta}
       </button>
       {abierto ? (
-        <div role='menu' className='absolute right-0 z-50 mt-1 w-60 rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-lg'>
-          <p className='px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground'>Variables</p>
+        <div role='menu' className='absolute right-0 z-50 mt-1 w-60 rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-lg'>
+          <p className='px-2 pb-1 text-[11px] font-semibold text-muted-foreground'>Variables</p>
           <div className='max-h-56 overflow-y-auto'>
             {variables.length ? (
               variables.map((v) => (

@@ -4,8 +4,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Buttons } from '@repo/ui/buttons/scenes';
-import { Modal } from '@repo/ui/modals/scenes';
+import { Paginacion } from '@/components/data-table/paginacion';
+import { PanelLateral } from '@/components/layout/panel-lateral';
 import { EstadoEnvioBadge, type OpcionSelect } from '@/modules/administre/email/shared';
 import { EnviosVacio } from '../components/envios-vacio';
 import { DetalleSms } from '../components/detalle-sms';
@@ -32,66 +32,62 @@ export function HistorialSmsScene({ pagina, filtro, tipos, proveedores }: Props)
     router.push(`?${q.toString()}`, { scroll: false });
   };
 
-  const desde = pagina.total_elements === 0 ? 0 : pagina.page * pagina.size + 1;
-  const hasta = Math.min((pagina.page + 1) * pagina.size, pagina.total_elements);
+  const hayFiltros = Object.entries(filtro).some(([k, v]) => v !== undefined && k !== 'page' && k !== 'size');
 
   return (
-    <section className='flex flex-col gap-5'>
-      <FiltrosSms filtro={filtro} tipos={tipos} proveedores={proveedores} />
+    <section className='flex flex-col gap-4'>
+      <FiltrosSms key={JSON.stringify({ ...filtro, page: 0 })} filtro={filtro} tipos={tipos} proveedores={proveedores} hayFiltros={hayFiltros} />
 
       {pagina.content.length === 0 ? (
         <EnviosVacio canal='SMS' />
       ) : (
-        <div className='overflow-x-auto rounded-2xl border border-border'>
-          <table className='w-full min-w-[960px] text-sm'>
-            <thead className='bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground'>
-              <tr>
-                <th className='px-4 py-3'>Creado</th>
-                <th className='px-4 py-3'>Destino</th>
-                <th className='px-4 py-3'>Mensaje</th>
-                <th className='px-4 py-3'>Tipo</th>
-                <th className='px-4 py-3'>Estado</th>
-                <th className='px-4 py-3'>Proveedor</th>
-                <th className='px-4 py-3'>Intentos</th>
-                <th className='px-4 py-3'></th>
-              </tr>
-            </thead>
-            <tbody className='divide-y divide-border'>
-              {pagina.content.map((e) => (
-                <tr key={e.envio_id} className='align-top hover:bg-muted/20'>
-                  <td className='whitespace-nowrap px-4 py-3 text-xs text-muted-foreground'>{fechaSms(e.fecha_creacion)}</td>
-                  <td className='px-4 py-3 font-medium text-foreground'>{e.destino}</td>
-                  <td className='max-w-sm px-4 py-3'><p className='line-clamp-2'>{e.mensaje}</p></td>
-                  <td className='px-4 py-3 text-xs'>{e.tipo_mensaje}</td>
-                  <td className='px-4 py-3'>
-                    <EstadoEnvioBadge estado={e.estado} />
-                    {e.codigo_error ? <p className='mt-1 text-xs text-destructive'>{e.codigo_error}</p> : null}
-                  </td>
-                  <td className='px-4 py-3 text-xs'>{e.proveedor_final ? `${e.proveedor_final} / ${e.cuenta_final ?? '--'}` : '--'}</td>
-                  <td className='px-4 py-3 text-center'>{e.total_intentos}</td>
-                  <td className='px-4 py-3'>
-                    <Buttons size='sm' variant='outline' onClick={() => setDetalle(e.envio_id)}>Detalle</Buttons>
-                  </td>
+        <div className='overflow-hidden rounded-lg border border-border bg-card'>
+          <div className='relative overflow-x-auto'>
+            <table className='block w-full text-sm md:table md:min-w-[860px]'>
+              <thead className='hidden border-b border-border bg-muted/50 text-left text-xs text-muted-foreground md:table-header-group'>
+                <tr>
+                  <th scope='col' className='px-4 py-2.5 font-medium'>Creado</th>
+                  <th scope='col' className='px-4 py-2.5 font-medium'>Destino</th>
+                  <th scope='col' className='px-4 py-2.5 font-medium'>Estado</th>
+                  <th scope='col' className='px-4 py-2.5 font-medium'>Mensaje</th>
+                  <th scope='col' className='px-4 py-2.5 font-medium'>Tipo</th>
+                  <th scope='col' className='px-4 py-2.5 font-medium'>Proveedor y cuenta</th>
+                  <th scope='col' className='px-4 py-2.5 text-right font-medium'>Intentos</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className='block divide-y divide-border md:table-row-group'>
+                {pagina.content.map((e) => (
+                  <tr
+                    key={e.envio_id}
+                    onClick={() => setDetalle(e.envio_id)}
+                    className={`grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] gap-x-3 px-4 py-3 transition-colors md:table-row md:p-0 ${detalle === e.envio_id ? 'bg-primary/10' : 'hover:bg-muted/40'}`}>
+                    <td className='order-2 whitespace-nowrap text-right text-xs tabular-nums text-muted-foreground md:px-4 md:py-2.5 md:text-left'>{fechaSms(e.fecha_creacion)}</td>
+                    <td className='order-1 md:px-4 md:py-2.5'>
+                      {/* La fila entera abre el detalle; este botón es su acceso con teclado. */}
+                      <button type='button' className='rounded font-medium tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' aria-label={`Ver detalle del SMS a ${e.destino}`}>
+                        {e.destino}
+                      </button>
+                    </td>
+                    <td className='order-4 md:px-4 md:py-2.5'>
+                      <EstadoEnvioBadge estado={e.estado} />
+                      {e.codigo_error ? <p className='text-xs text-destructive'>{e.codigo_error}</p> : null}
+                    </td>
+                    <td className='order-3 truncate text-muted-foreground md:w-2/5 md:max-w-0 md:px-4 md:py-2.5 md:text-foreground'>{e.mensaje}</td>
+                    <td className='hidden whitespace-nowrap md:table-cell md:px-4 md:py-2.5'>{e.tipo_mensaje}</td>
+                    <td className='hidden whitespace-nowrap md:table-cell md:px-4 md:py-2.5'>{e.proveedor_final ? `${e.proveedor_final} / ${e.cuenta_final ?? '--'}` : '--'}</td>
+                    <td className='hidden text-right tabular-nums md:table-cell md:px-4 md:py-2.5'>{e.total_intentos}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Paginacion page={pagina.page} size={pagina.size} total={pagina.total_elements} paginas={pagina.total_pages} onIr={irAPagina} />
         </div>
       )}
 
-      <div className='flex flex-wrap items-center justify-between gap-3 text-sm'>
-        <span className='text-muted-foreground'>{desde}–{hasta} de {pagina.total_elements}</span>
-        <div className='flex gap-2'>
-          <Buttons size='sm' variant='outline' disabled={pagina.page <= 0} onClick={() => irAPagina(pagina.page - 1)}>Anterior</Buttons>
-          <span className='px-2 py-1 text-muted-foreground'>Página {pagina.page + 1} de {Math.max(1, pagina.total_pages)}</span>
-          <Buttons size='sm' variant='outline' disabled={pagina.page + 1 >= pagina.total_pages} onClick={() => irAPagina(pagina.page + 1)}>Siguiente</Buttons>
-          <Buttons size='sm' variant='ghost' onClick={() => router.refresh()}>Actualizar</Buttons>
-        </div>
-      </div>
-
-      <Modal size='xl' title='Detalle del SMS' open={detalle !== null} onOpenChange={(open) => !open && setDetalle(null)} hideDefaultFooter>
-        {detalle ? <DetalleSms envioId={detalle} /> : null}
-      </Modal>
+      <PanelLateral titulo='Detalle del SMS' abierto={detalle !== null} onCerrar={() => setDetalle(null)}>
+        {detalle ? <DetalleSms key={detalle} envioId={detalle} /> : null}
+      </PanelLateral>
     </section>
   );
 }

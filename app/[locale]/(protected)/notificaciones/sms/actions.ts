@@ -1,8 +1,8 @@
 'use server';
 
 import {
+  avanceSmsLoteAction,
   consultarSmsAction,
-  consultarSmsLoteAction,
   enviarSmsAction,
   enviarSmsLoteAction,
   type IEnviarSms,
@@ -21,9 +21,10 @@ export async function consultarSmsServerAction(envioId: string) {
   return consultarSmsAction(envioId);
 }
 
-export async function consultarSmsLoteServerAction(
-  lote: { lote_id: string; envios: string[]; total_destinatarios: number },
+export async function avanceSmsLoteServerAction(
+  lote: { lote_id: string; envios: string[]; total_destinatarios: number; total_envios: number },
   plantilla?: string | null,
+  detalle?: boolean,
 ) {
-  return consultarSmsLoteAction(lote, plantilla);
+  return avanceSmsLoteAction(lote, plantilla, detalle);
 }

@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, use, useCallback, useEffect, useState, type ComponentProps } from 'react';
 import {
   HiCheck,
   HiOutlineArrowLeft,
@@ -14,6 +14,7 @@ import {
   HiOutlineXCircle,
 } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
+import { CardsSkeleton, FormSkeleton } from '@/components/feedback/page-skeletons';
 import { Link, useRouter } from '@/shared/i18n/routing';
 import {
   cancelarCampanaServerAction,
@@ -31,14 +32,18 @@ import type { IEstadisticasEnvio } from '@/server/domains/administre/email/envio
 import type { OpcionSelect } from '../../shared/components/native-select';
 import { confirmar, ejecutarAccion } from '../../shared/utils/feedback';
 import { PanelEstadisticas } from '../../seguimiento';
-import { EstadoCampanaBadge, fechaHora } from './estado-campana';
+import { EstadoCampanaBadge, PasosCampana, fechaHora } from './estado-campana';
 import { FormCampana } from './form-campana';
+
+/** Avance de la cola cada 5 s; página completa cada 6 ciclos (30 s). */
+const CICLO_MS = 5000;
+const CICLOS_POR_REFRESCO = 6;
 
 const claseInput = 'h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30';
 
 function Tarjeta({ titulo, children, accion }: { titulo: string; children: React.ReactNode; accion?: React.ReactNode }) {
   return (
-    <section className='space-y-3 rounded-2xl border border-border bg-card p-4 sm:p-5'>
+    <section className='space-y-3 rounded-lg border border-border bg-card p-4 sm:p-5'>
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <h2 className='text-base font-semibold'>{titulo}</h2>
         {accion}
@@ -77,6 +82,28 @@ function Embudo({ total, sinDestino, noSuscritos, suprimidos, enviables }: { tot
   );
 }
 
+export interface OpcionesEdicion {
+  plantillas: IPlantilla[];
+  tipos: OpcionSelect[];
+}
+
+/** Formulario de edición: espera las plantillas y los tipos sin frenar el resto de la pantalla. */
+function EdicionCampana({ opciones, ...resto }: { opciones: Promise<OpcionesEdicion> } & Omit<ComponentProps<typeof FormCampana>, 'plantillas' | 'tipos'>) {
+  const { plantillas, tipos } = use(opciones);
+  return <FormCampana {...resto} plantillas={plantillas} tipos={tipos} />;
+}
+
+/** Estadísticas de entrega: llegan después de la cabecera y los totales. */
+function ResultadosCampana({ estadisticas, etiqueta }: { estadisticas: Promise<IEstadisticasEnvio | null>; etiqueta: string }) {
+  const datos = use(estadisticas);
+  if (!datos) return <p className='text-sm text-muted-foreground'>Las estadísticas de entrega no están disponibles en este momento.</p>;
+  return (
+    <Tarjeta titulo='Resultados'>
+      <PanelEstadisticas inicial={datos} etiqueta={etiqueta} diasIniciales={30} />
+    </Tarjeta>
+  );
+}
+
 /** Hora local de Colombia para el input datetime-local. */
 function aLocal(d: Date): string {
   const co = new Date(d.getTime() - 5 * 3600000);
@@ -86,15 +113,15 @@ function aLocal(d: Date): string {
 export function DetalleCampana({
   campana: inicial,
   listas,
-  plantillas,
-  tipos,
+  opcionesEdicion,
   estadisticas,
 }: {
   campana: ICampana;
   listas: ILista[];
-  plantillas: IPlantilla[];
-  tipos: OpcionSelect[];
-  estadisticas: IEstadisticasEnvio | null;
+  /** Solo trae datos en borrador. */
+  opcionesEdicion: Promise<OpcionesEdicion>;
+  /** null si la campaña no se ha enviado o si no se pudieron leer. */
+  estadisticas: Promise<IEstadisticasEnvio | null>;
 }) {
   const router = useRouter();
   const [c, setC] = useState(inicial);
@@ -124,29 +151,52 @@ export function DetalleCampana({
     if (c.estado === 'BORRADOR' || c.estado === 'PROGRAMADA') void validar();
   }, [c.estado, c.updated_at, validar]);
 
-  // Avance en la cola mientras se envía (o hasta que no queden pendientes)
+  // Avance en la cola mientras se envía (o hasta que no queden pendientes). Cada ciclo consulta solo el avance; la
+  // página completa (estado, totales y estadísticas) se refresca cada 30 s y al terminar. Con la pestaña oculta se pausa.
   useEffect(() => {
     if (!enviada) return;
     let vivo = true;
+    let consultando = false;
+    let terminado = false;
+    let ciclos = 0;
     let t: ReturnType<typeof setTimeout>;
     const ciclo = async () => {
+      if (document.hidden || consultando || terminado) return;
+      consultando = true;
       const r = await progresoCampanaServerAction(c.id);
+      consultando = false;
       if (!vivo) return;
       if (r.success) setProgreso(r.data);
-      const sigue = c.estado === 'ENVIANDO' || (r.success && r.data.pendientes > 0);
-      if (sigue) {
-        t = setTimeout(() => {
-          router.refresh();
-          void ciclo();
-        }, 5000);
-      }
+      const enviando = c.estado === 'ENVIANDO';
+      terminado = !enviando && !(r.success && r.data.pendientes > 0);
+      const alFinal = r.success && (enviando ? r.data.finalizado : terminado);
+      if (ciclos > 0 && (alFinal || ciclos % CICLOS_POR_REFRESCO === 0)) router.refresh();
+      ciclos += 1;
+      if (!terminado) t = setTimeout(() => void ciclo(), CICLO_MS);
     };
+    const alCambiarVisibilidad = () => {
+      if (document.hidden) return;
+      clearTimeout(t);
+      void ciclo();
+    };
+    document.addEventListener('visibilitychange', alCambiarVisibilidad);
     void ciclo();
     return () => {
       vivo = false;
       clearTimeout(t);
+      document.removeEventListener('visibilitychange', alCambiarVisibilidad);
     };
   }, [c.id, c.estado, enviada, router]);
+
+  // Programada: notificacion la lanza sola al llegar la hora. Desde ese momento se refresca hasta ver el cambio de estado.
+  useEffect(() => {
+    if (c.estado !== 'PROGRAMADA') return;
+    const hora = c.programada_para ? Date.parse(c.programada_para) : 0;
+    const t = setInterval(() => {
+      if (!document.hidden && Date.now() >= hora) router.refresh();
+    }, CICLO_MS);
+    return () => clearInterval(t);
+  }, [c.estado, c.programada_para, router]);
 
   const accion = async (fn: () => Promise<{ success: true; data: ICampana } | { success: false; error: string }>, exito: string) => {
     setProcesando(true);
@@ -194,13 +244,15 @@ export function DetalleCampana({
 
   return (
     <section className='mx-auto w-full max-w-[1400px] space-y-6'>
-      <Link href='/administre/email/campanas' className='inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground'>
-        <HiOutlineArrowLeft className='h-4 w-4' /> Volver a campañas
+      <Link
+        href='/administre/email/campanas'
+        className='inline-flex h-9 w-fit items-center gap-2 rounded-md border border-border bg-card px-3 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
+        <HiOutlineArrowLeft className='h-4 w-4' aria-hidden='true' /> Volver a campañas
       </Link>
       <header className='flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5'>
         <div className='space-y-2'>
           <div className='flex items-center gap-2'>
-            <h1 className='text-2xl font-bold tracking-tight'>{c.nombre}</h1>
+            <h1 className='text-xl font-semibold tracking-tight text-foreground sm:text-2xl'>{c.nombre}</h1>
             <EstadoCampanaBadge estado={c.estado} />
           </div>
           <p className='text-sm text-muted-foreground'>
@@ -233,25 +285,28 @@ export function DetalleCampana({
         </div>
       </header>
 
+      <PasosCampana estado={c.estado} />
+
       {editando ? (
         <Tarjeta titulo='Editar campaña'>
-          <FormCampana
-            campana={c}
-            plantillas={plantillas}
-            tipos={tipos}
-            listas={listas}
-            onCancelar={() => setEditando(false)}
-            onGuardado={(x) => {
-              setC(x);
-              setEditando(false);
-              router.refresh();
-            }}
-          />
+          <Suspense fallback={<FormSkeleton />}>
+            <EdicionCampana
+              opciones={opcionesEdicion}
+              campana={c}
+              listas={listas}
+              onCancelar={() => setEditando(false)}
+              onGuardado={(x) => {
+                setC(x);
+                setEditando(false);
+                router.refresh();
+              }}
+            />
+          </Suspense>
         </Tarjeta>
       ) : null}
 
       {c.estado === 'PROGRAMADA' ? (
-        <div className='flex items-center gap-3 rounded-2xl border border-sky-500/40 bg-sky-500/5 p-4 text-sm'>
+        <div className='flex items-center gap-3 rounded-lg border border-sky-500/40 bg-sky-500/5 p-4 text-sm'>
           <HiOutlineCalendarDays className='h-6 w-6 text-sky-700' />
           <div>
             <p className='font-semibold'>Se enviará el {fechaHora(c.programada_para)}</p>
@@ -349,14 +404,14 @@ export function DetalleCampana({
                 ['Sin email', c.excluidos_sin_destino],
               ] as const
             ).map(([t, n]) => (
-              <div key={t} className='rounded-2xl border border-border bg-card p-4'>
-                <p className='text-xs uppercase tracking-wider text-muted-foreground'>{t}</p>
+              <div key={t} className='rounded-lg border border-border bg-card p-4'>
+                <p className='text-xs text-muted-foreground'>{t}</p>
                 <p className='text-2xl font-bold tabular-nums'>{n != null ? n.toLocaleString('es-CO') : '—'}</p>
               </div>
             ))}
           </div>
           {c.estado === 'FALLIDA' ? (
-            <p className='flex gap-2 rounded-xl border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive'>
+            <p className='flex gap-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive'>
               <HiOutlineXCircle className='h-5 w-5 shrink-0' /> El envío se detuvo: {c.error ?? 'error desconocido'}. Los {c.encolados ?? 0} ya encolados siguen su curso.
             </p>
           ) : null}
@@ -368,13 +423,14 @@ export function DetalleCampana({
               Ver los envíos uno por uno
             </Link>
           </p>
-          {estadisticas ? (
-            <Tarjeta titulo='Resultados'>
-              <PanelEstadisticas inicial={estadisticas} etiqueta={c.etiqueta} diasIniciales={30} />
-            </Tarjeta>
-          ) : (
-            <p className='text-sm text-muted-foreground'>Las estadísticas de entrega no están disponibles en este momento.</p>
-          )}
+          <Suspense
+            fallback={
+              <Tarjeta titulo='Resultados'>
+                <CardsSkeleton />
+              </Tarjeta>
+            }>
+            <ResultadosCampana estadisticas={estadisticas} etiqueta={c.etiqueta} />
+          </Suspense>
         </>
       ) : null}
     </section>

@@ -40,8 +40,6 @@ export interface IEnviarEmail {
   idempotency_key?: string;
   /** Referencia del sistema origen (filtrable en la cola). */
   referencia?: string;
-  /** Solo del formulario: SINCRONO = esperar unos segundos el resultado del proveedor (no se envía a notificacion). */
-  modo?: 'ASINCRONO' | 'SINCRONO';
 }
 
 export interface IEmailResultado {
@@ -94,6 +92,12 @@ export interface IEmailLoteResultado {
   lote_id?: string;
   duplicado: boolean;
   total: number;
+  /** Bloques de la cola en que se dividió el lote y sus ids, en orden. */
+  total_envios: number;
+  envios_cola: string[];
+  /** true = email_gateway ya respondió por todos los bloques. */
+  finalizado: boolean;
+  programado_para?: string;
   aceptados: number;
   rechazados: number;
   /** Destinatarios cuyo bloque sigue en la cola de notificacion (se enviarán). */

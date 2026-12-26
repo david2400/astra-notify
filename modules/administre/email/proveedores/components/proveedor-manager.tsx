@@ -5,17 +5,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
-import { HiOutlineServerStack } from 'react-icons/hi2';
-import { DataTable } from '@repo/ui/table/scenes';
+import { HiOutlineAdjustmentsHorizontal, HiOutlineKey, HiOutlinePower } from 'react-icons/hi2';
 import { Modal } from '@repo/ui/modals/scenes';
-import { Buttons } from '@repo/ui/buttons/scenes';
 import { Badge } from '@repo/ui/badges/scenes/badge';
-import { Link } from '@/shared/i18n/routing';
 import { cambiarEstadoProveedorEmailServerAction } from '@/app/[locale]/(protected)/administre/email/proveedores/actions';
+import { DataTable } from '@/components/data-table';
+import { AccionesFila } from '@/components/data-table/acciones-fila';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { EstadoBadge, SiNoBadge } from '../../shared/components/estado-badge';
 import { ManagerHeader } from '../../shared/components/manager-header';
-import { TablaAdmin } from '../../shared/components/tabla-admin';
 import { confirmar, ejecutarAccion } from '../../shared/utils/feedback';
 import type { IProveedor } from '../models/proveedor.interface';
 import { RegisterProveedor, UpdateProveedor } from './form';
@@ -106,25 +104,16 @@ export function ProveedorEmailManager({ initialData, implementados }: Props) {
         header: 'Acciones',
         enableSorting: false,
         cell: ({ row }) => (
-          <div className='flex flex-wrap gap-2'>
-            <Buttons size='sm' variant='outline' onClick={() => setEditando(row.original)}>
-              Editar
-            </Buttons>
-            <Buttons size='sm' variant='outline' asChild>
-              <Link href={`/administre/email/servicios?proveedor=${row.original.codigo}`}>Servicios</Link>
-            </Buttons>
-            <Buttons size='sm' variant='outline' asChild>
-              <Link href={`/administre/email/cuentas?proveedor=${row.original.codigo}`}>Cuentas</Link>
-            </Buttons>
-            <Buttons
-              size='sm'
-              variant='ghost'
-              loading={procesando === row.original.codigo}
-              className={row.original.eliminado ? '' : 'text-destructive hover:text-destructive/80'}
-              onClick={() => cambiarEstado(row.original)}>
-              {row.original.eliminado ? 'Activar' : 'Desactivar'}
-            </Buttons>
-          </div>
+          <AccionesFila
+            registro={row.original.codigo}
+            principal={{ label: 'Editar', onSelect: () => setEditando(row.original) }}
+            ocupado={procesando === row.original.codigo}
+            opciones={[
+              { label: 'Ver servicios', icon: HiOutlineAdjustmentsHorizontal, href: `/administre/email/servicios?proveedor=${row.original.codigo}` },
+              { label: 'Ver cuentas', icon: HiOutlineKey, href: `/administre/email/cuentas?proveedor=${row.original.codigo}` },
+              { label: row.original.eliminado ? 'Activar' : 'Desactivar', icon: HiOutlinePower, peligro: !row.original.eliminado, onSelect: () => cambiarEstado(row.original) },
+            ]}
+          />
         ),
       },
     ],
@@ -135,7 +124,6 @@ export function ProveedorEmailManager({ initialData, implementados }: Props) {
   return (
     <section className='flex flex-col gap-6'>
       <ManagerHeader
-        icon={<HiOutlineServerStack className='h-6 w-6' />}
         title='Proveedores'
         description='Integraciones de envío de email y sus timeouts. Cada código debe estar implementado en email_gateway (GMAIL, BREVO, MOCK).'
         actionLabel='Nuevo proveedor'
@@ -145,9 +133,7 @@ export function ProveedorEmailManager({ initialData, implementados }: Props) {
       {proveedores.length === 0 ? (
         <EmptyState title='No hay proveedores' description='Ejecuta admin_canales_datos.sql de notificacion o crea el primero.' />
       ) : (
-        <TablaAdmin minWidth={1150}>
-          <DataTable data={proveedores} columns={columns} className='py-2' />
-        </TablaAdmin>
+        <DataTable data={proveedores} columns={columns} anchoMinimo={1000} />
       )}
 
       <Modal size='md' title='Nuevo proveedor' open={creando} onOpenChange={setCreando} hideDefaultFooter>

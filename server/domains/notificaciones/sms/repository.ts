@@ -1,8 +1,8 @@
 import 'server-only';
 
 import { notificacionFetch, smsGatewayFetch } from '@/server/lib/server-fetch';
-import type { IEnvioCola, IEnvioColaAceptado, ILoteCola, ILoteColaAceptado } from '../cola';
-import { esperar, ESTADOS_FINALES, MAX_BLOQUES_CONSULTA } from '../cola';
+import type { IAvanceLote, IEnvioCola, IEnvioColaAceptado, ILoteColaAceptado } from '../cola';
+import { consultarLote, ESTADOS_FINALES, MAX_BLOQUES_CONSULTA } from '../cola';
 import type {
   EstadoCola,
   EstadoSms,
@@ -17,9 +17,6 @@ import type {
 
 const SIN_CACHE = { revalidate: 0 } as const;
 
-/** Lo que se espera a que la cola envíe antes de responder "en proceso" (el usuario puede consultar después). */
-const ESPERA_INDIVIDUAL_MS = 20_000;
-const ESPERA_LOTE_MS = 30_000;
 /** Tamaño de bloque por defecto de notificacion (notificacion.envios.sms.tamano-bloque-lote). */
 const BLOQUE_DEFECTO = 200;
 
@@ -125,6 +122,7 @@ export function aResultadoLote(lote: ILoteColaAceptado, bloques: (IEnvioCola | n
     lote_id: lote.lote_id,
     plantilla: plantilla ?? null,
     total,
+    total_envios: lote.total_envios,
     enviados: resultados.filter((r) => r.estado === 'ENVIADO').length,
     fallidos: resultados.filter((r) => r.estado === 'FALLIDO').length,
     pendientes: resultados.filter((r) => r.estado === 'EN_PROCESO').length,
@@ -143,32 +141,47 @@ export const envioSmsRepository = {
   },
 
   /**
-   * Envío individual por la cola de notificacion (202). Se espera unos segundos a que salga para mostrar el
-   * resultado; si sigue en la cola (reintentos programados) se responde "en proceso".
+   * Envío individual por la cola de notificacion (202). Responde al aceptarlo, "en proceso"; la pantalla consulta
+   * después el resultado. Si la clave ya existía se devuelve el estado de aquel envío.
    */
   async enviar(payload: IEnviarSms, idempotencyKey?: string): Promise<ISmsResultado> {
     const aceptado = await notificacionFetch.post<IEnvioColaAceptado>('/v1/envios/sms', {
       ...payload,
       idempotency_key: idempotencyKey,
     });
-    const final = await esperar(() => this.envio(aceptado.envio_id), (e) => esFinal(e.estado), ESPERA_INDIVIDUAL_MS);
-    return aResultadoSms(final);
+    return aceptado.duplicado ? this.resultado(aceptado.envio_id) : aResultadoSms({ ...aceptado, operacion: 'SMS_ENVIO' });
   },
 
   async resultado(envioId: string): Promise<ISmsResultado> {
     return aResultadoSms(await this.envio(envioId));
   },
 
-  /** Masivo por la cola: notificacion lo divide en bloques; se espera a que terminen o al tiempo máximo. */
+  /** Masivo por la cola: notificacion lo divide en bloques. Responde al aceptarlo, sin detalle por destinatario. */
   async enviarLote(payload: IEnviarSmsLote): Promise<ISmsLoteResultado> {
     const { destinations, ...resto } = payload;
     const lote = await notificacionFetch.post<ILoteColaAceptado>('/v1/envios/sms/lote', { ...resto, destinatarios: destinations });
-    await esperar(
-      () => notificacionFetch.get<ILoteCola>(`/v1/envios/lotes/${encodeURIComponent(lote.lote_id)}`, SIN_CACHE),
-      (l) => l.finalizado,
-      ESPERA_LOTE_MS,
-    );
-    return this.resultadoLote(lote, payload.plantilla);
+    return {
+      lote_id: lote.lote_id,
+      plantilla: payload.plantilla ?? null,
+      total: lote.total_destinatarios,
+      total_envios: lote.total_envios,
+      enviados: 0,
+      fallidos: 0,
+      pendientes: lote.total_destinatarios,
+      finalizado: false,
+      envios: lote.envios ?? [],
+      resultados: [],
+    };
+  },
+
+  /** Avance del lote; el detalle por destinatario solo se arma al terminar o si se pide. */
+  async avanceLote(lote: ILoteColaAceptado, plantilla?: string, detalle = false): Promise<IAvanceLote<ISmsLoteResultado>> {
+    const { total_envios, pendientes, finalizado } = await consultarLote(lote.lote_id);
+    return {
+      total_envios,
+      procesados: total_envios - pendientes,
+      resultado: finalizado || detalle ? await this.resultadoLote(lote, plantilla) : undefined,
+    };
   },
 
   /** Resultado actual del lote (consulta cada bloque de la cola). */

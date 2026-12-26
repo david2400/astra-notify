@@ -101,7 +101,7 @@ export function FormCuenta({ initialValues, proveedores, edicion, claveConfigura
         ) : null}
 
         {oauth ? (
-          <div className='col-span-12 grid grid-cols-12 gap-4 rounded-xl border border-border/70 p-4'>
+          <div className='col-span-12 grid grid-cols-12 gap-4 rounded-lg border border-border/70 p-4'>
             <p className='col-span-12 text-sm text-muted-foreground'>
               Credenciales OAuth2 de Google (scope https://mail.google.com/). Se guardan cifradas como un solo secreto{conservar}.
             </p>

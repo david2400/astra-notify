@@ -7,7 +7,7 @@ import { getTiposMensajeEmail } from '@/server/domains/administre/email/tipos-me
 import { getRutasEmail } from '@/server/domains/administre/email/rutas';
 import { getPlantillasEmail } from '@/server/domains/administre/email/plantillas';
 import { buscarEnviosEmail } from '@/server/domains/administre/email/envios';
-import { ResumenEmailScene, type ResumenEmail } from '@/modules/administre/email/resumen';
+import { alertasEmail, ResumenEmailScene, type ResumenEmail } from '@/modules/administre/email/resumen';
 
 export const metadata: Metadata = { title: 'Configuración Email' };
 
@@ -26,25 +26,12 @@ export default async function AdministreEmailPage() {
   const valor = <T,>(r: PromiseSettledResult<T>) => (r.status === 'fulfilled' ? r.value : null);
   const total = (r: PromiseSettledResult<{ total_elements: number }>) => valor(r)?.total_elements ?? null;
 
-  const alertas: string[] = [];
+  const alertas = alertasEmail({ proveedores: valor(proveedores), cuentas: valor(cuentas), rutas: valor(rutas) });
   if ([proveedores, cuentas, tipos, rutas, plantillas].some((r) => r.status === 'rejected')) {
-    alertas.push('No se pudo leer parte de la configuración: verifica que notificacion (configuración) y email_gateway (plantillas y envíos) estén disponibles.');
-  }
-  const listaCuentas = valor(cuentas) ?? [];
-  const enRutas = new Set((valor(rutas) ?? []).filter((r) => !r.eliminado).flatMap((r) => r.pasos.map((p) => p.cuenta)));
-  for (const p of valor(proveedores) ?? []) {
-    if (!p.eliminado && !p.implementado) alertas.push(`El proveedor ${p.codigo} no tiene implementación en el gateway.`);
-  }
-  for (const c of listaCuentas) {
-    if (!c.eliminado && enRutas.has(c.codigo) && !c.credencial_disponible && c.proveedor !== 'MOCK') {
-      alertas.push(`La cuenta ${c.codigo} se usa en rutas pero no tiene credenciales disponibles.`);
-    }
-    if (!c.eliminado && /CAMBIAR/i.test(c.remitente_email)) {
-      alertas.push(`La cuenta ${c.codigo} tiene un remitente de ejemplo (${c.remitente_email}).`);
-    }
-  }
-  for (const r of valor(rutas) ?? []) {
-    if (!r.eliminado && r.pasos.length === 0) alertas.push(`La ruta ${r.proveedor ?? 'CENTRAL'} / ${r.tipo_mensaje} no tiene pasos.`);
+    alertas.unshift({
+      texto: 'No se pudo leer parte de la configuración: verifica que notificacion (configuración) y email_gateway (plantillas y envíos) estén disponibles.',
+      href: '/administre/email',
+    });
   }
 
   const data: ResumenEmail = {

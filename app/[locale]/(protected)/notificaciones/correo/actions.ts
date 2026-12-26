@@ -1,6 +1,8 @@
 'use server';
 
 import {
+  avanceEmailLoteAction,
+  consultarEmailAction,
   enviarEmailAction,
   enviarEmailLoteAction,
   type IEnviarEmail,
@@ -18,6 +20,20 @@ export async function enviarEmailServerAction(payload: IEnviarEmail) {
 
 export async function enviarEmailLoteServerAction(payload: IEnviarEmailLote) {
   return enviarEmailLoteAction(payload);
+}
+
+export async function consultarEmailServerAction(envioId: string) {
+  return consultarEmailAction(envioId);
+}
+
+export async function avanceEmailLoteServerAction(lote: {
+  lote_id: string;
+  envios: string[];
+  total_destinatarios: number;
+  total_envios: number;
+  duplicado: boolean;
+}) {
+  return avanceEmailLoteAction(lote);
 }
 
 /** Detalle de la plantilla (incluye variables; el listado no las trae). */

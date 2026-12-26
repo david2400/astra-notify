@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { notificacionFetch } from '@/server/lib/server-fetch';
 import type { EstadoCola } from './sms/types';
 
 /**
@@ -68,19 +69,14 @@ export const ESTADOS_FINALES: ReadonlySet<EstadoCola> = new Set<EstadoCola>(['EN
 /** Bloques de un lote que se consultan uno a uno para armar el resultado por destinatario. */
 export const MAX_BLOQUES_CONSULTA = 100;
 
-const dormir = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Avance de un lote por bloques; con `resultado` cuando terminó o si se pidió el detalle. */
+export interface IAvanceLote<T> {
+  total_envios: number;
+  procesados: number;
+  resultado?: T;
+}
 
-/**
- * Consulta hasta que `listo` se cumpla o se agote `maxMs` (intervalo creciente de 400 ms a 2 s) y devuelve la
- * última respuesta. Los errores de la consulta se propagan.
- */
-export async function esperar<T>(consultar: () => Promise<T>, listo: (v: T) => boolean, maxMs: number): Promise<T> {
-  const limite = Date.now() + maxMs;
-  let pausa = 400;
-  for (;;) {
-    const v = await consultar();
-    if (listo(v) || Date.now() + pausa > limite) return v;
-    await dormir(pausa);
-    pausa = Math.min(2000, Math.round(pausa * 1.5));
-  }
+/** Avance del lote con una sola consulta, sea cual sea su tamaño. */
+export function consultarLote(loteId: string): Promise<ILoteCola> {
+  return notificacionFetch.get<ILoteCola>(`/v1/envios/lotes/${encodeURIComponent(loteId)}`, { revalidate: 0 });
 }

@@ -81,6 +81,8 @@ export interface ServerFetchOptions {
   tags?: CacheTag[];
   /** AbortSignal for request cancellation. */
   signal?: AbortSignal;
+  /** Tiempo máximo en ms (por defecto, según la operación: ver TIEMPO_MAXIMO en server-fetch). */
+  timeoutMs?: number;
   /** Extra headers merged into the request. */
   headers?: Record<string, string>;
   /** Override the default API base URL (e.g. to call a different backend service). */

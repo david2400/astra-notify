@@ -57,7 +57,7 @@ export function PlantillaPreview({ plantilla }: { plantilla: IPlantilla }) {
       </Buttons>
       {error ? <p className='rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive'>{error}</p> : null}
       {resultado ? (
-        <div className='space-y-2 rounded-xl border border-border p-4'>
+        <div className='space-y-2 rounded-lg border border-border p-4'>
           <p className='whitespace-pre-wrap text-sm text-foreground'>{resultado.texto}</p>
           <div className='flex flex-wrap gap-2'>
             <Badge variant='outline'>{resultado.codificacion}</Badge>

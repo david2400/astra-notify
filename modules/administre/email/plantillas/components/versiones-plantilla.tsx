@@ -7,7 +7,6 @@ import Swal from 'sweetalert2';
 import { Link, useRouter } from '@/shared/i18n/routing';
 import {
   HiCheck,
-  HiOutlineArrowLeft,
   HiOutlineArrowPath,
   HiOutlineArrowsRightLeft,
   HiOutlineChatBubbleLeftEllipsis,
@@ -33,8 +32,9 @@ import { CompararVersiones } from './comparar-versiones';
 import { VistaHtml } from './vista-html';
 
 const RUTA = '/administre/email/plantillas';
+// Node y el navegador separan «p. m.» con espacios Unicode distintos y eso rompe la hidratación: se dejan normales.
 const fmt = (f?: string | null) =>
-  f ? new Date(f).toLocaleString('es-CO', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Bogota' }) : '—';
+  f ? new Date(f).toLocaleString('es-CO', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Bogota' }).replace(/\s/g, ' ') : '—';
 
 const ACCIONES: Record<AccionHistorial, { texto: string; color: string }> = {
   CREADA: { texto: 'creó la plantilla', color: 'bg-slate-500' },
@@ -81,7 +81,7 @@ async function pedirComentario(titulo: string, texto: string, obligatorio: boole
 
 function Tarjeta({ titulo, accion, children }: { titulo: string; accion?: ReactNode; children: ReactNode }) {
   return (
-    <section className='rounded-2xl border border-border bg-card p-4 sm:p-5'>
+    <section className='min-w-0 rounded-lg border border-border bg-card p-4 sm:p-5'>
       <div className='mb-4 flex flex-wrap items-center justify-between gap-2'>
         <h2 className='text-base font-semibold text-foreground'>{titulo}</h2>
         {accion}
@@ -180,13 +180,9 @@ export function VersionesPlantilla({ plantilla, versiones, historial }: { planti
 
   return (
     <section className='mx-auto w-full max-w-[1400px] space-y-6'>
-      <Link href={RUTA} className='inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground'>
-        <HiOutlineArrowLeft className='h-4 w-4' /> Volver a plantillas
-      </Link>
       <header className='flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5'>
         <div className='space-y-2'>
-          <p className='text-xs font-medium uppercase tracking-wider text-muted-foreground'>Administración Email / Plantillas / Versiones</p>
-          <h1 className='text-2xl font-bold tracking-tight sm:text-3xl'>{plantilla.nombre}</h1>
+          <h1 className='text-xl font-semibold tracking-tight text-foreground sm:text-2xl'>{plantilla.nombre}</h1>
           <p className='text-sm text-muted-foreground'>
             Código {plantilla.codigo} · Versión actual v{plantilla.version} ·{' '}
             {publicada ? (
@@ -224,7 +220,7 @@ export function VersionesPlantilla({ plantilla, versiones, historial }: { planti
           })}
         </ol>
         {ultimoRechazo?.comentario ? (
-          <div className='mb-4 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm'>
+          <div className='mb-4 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm'>
             <p className='font-semibold text-destructive'>Motivo del rechazo ({ultimoRechazo.actor_nombre ?? 'revisor'})</p>
             <p className='whitespace-pre-wrap'>{ultimoRechazo.comentario}</p>
             <p className='mt-1 text-xs text-muted-foreground'>Edita la plantilla para corregir o vuelve a enviarla a revisión.</p>
@@ -251,9 +247,9 @@ export function VersionesPlantilla({ plantilla, versiones, historial }: { planti
               </Buttons>
             ) : null
           }>
-          <div className='overflow-x-auto'>
+          <div className='relative overflow-x-auto'>
             <table className='w-full min-w-[720px] text-sm'>
-              <thead className='text-left text-xs uppercase tracking-wider text-muted-foreground'>
+              <thead className='text-left text-xs text-muted-foreground'>
                 <tr className='border-b border-border'>
                   <th className='py-2 pr-3'>Versión</th>
                   <th className='py-2 pr-3'>Estado</th>
@@ -381,7 +377,7 @@ export function VersionesPlantilla({ plantilla, versiones, historial }: { planti
               </span>
             </div>
             <p className='rounded-lg bg-muted/50 px-3 py-2 text-sm'>
-              <span className='text-xs uppercase tracking-wider text-muted-foreground'>Asunto </span>
+              <span className='text-xs text-muted-foreground'>Asunto </span>
               {viendo.asunto}
             </p>
             <VistaHtml html={viendo.cuerpo_html ?? ''} alto={560} titulo={`Versión ${viendo.version}`} />

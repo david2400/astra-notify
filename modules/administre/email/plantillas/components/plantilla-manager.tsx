@@ -3,18 +3,17 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useRouter } from '@/shared/i18n/routing';
+import { useRouter } from '@/shared/i18n/routing';
 import type { ColumnDef } from '@tanstack/react-table';
-import { HiOutlineChartBar, HiOutlineClock, HiOutlineDocumentDuplicate, HiOutlineEnvelope, HiOutlinePencilSquare } from 'react-icons/hi2';
-import { DataTable } from '@repo/ui/table/scenes';
+import { HiOutlineChartBar, HiOutlineClock, HiOutlineDocumentDuplicate, HiOutlineEye, HiOutlinePower } from 'react-icons/hi2';
 import { Modal } from '@repo/ui/modals/scenes';
-import { Buttons } from '@repo/ui/buttons/scenes';
 import { Badge } from '@repo/ui/badges/scenes/badge';
 import { cambiarEstadoPlantillaEmailServerAction } from '@/app/[locale]/(protected)/administre/email/plantillas/actions';
+import { DataTable } from '@/components/data-table';
+import { AccionesFila } from '@/components/data-table/acciones-fila';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { EstadoBadge } from '../../shared/components/estado-badge';
 import { ManagerHeader } from '../../shared/components/manager-header';
-import { TablaAdmin } from '../../shared/components/tabla-admin';
 import { confirmar, ejecutarAccion } from '../../shared/utils/feedback';
 import type { IPlantilla } from '../models/plantilla.interface';
 import type { IEstadisticasEnvio } from '@/server/domains/administre/email/envios/types';
@@ -22,8 +21,6 @@ import { PlantillaEmailPreview } from './plantilla-preview';
 import { VersionResumen } from './aprobacion-badge';
 
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${v.toLocaleString('es-CO', { maximumFractionDigits: 1 })}%`);
-const accion =
-  'inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-sm font-medium transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 export function PlantillaEmailManager({ initialData, estadisticas = [] }: { initialData: IPlantilla[]; estadisticas?: IEstadisticasEnvio[] }) {
   const porCodigo = useMemo(() => new Map(estadisticas.map((e) => [e.plantilla ?? '', e])), [estadisticas]);
@@ -102,31 +99,18 @@ export function PlantillaEmailManager({ initialData, estadisticas = [] }: { init
         header: 'Acciones',
         enableSorting: false,
         cell: ({ row }) => (
-          <div className='flex flex-wrap gap-2'>
-            <Link href={`/administre/email/plantillas/${encodeURIComponent(row.original.codigo)}/editar`} className={accion}>
-              <HiOutlinePencilSquare className='h-4 w-4' /> Editar
-            </Link>
-            <Link href={`/administre/email/plantillas/${encodeURIComponent(row.original.codigo)}/estadisticas`} className={accion}>
-              <HiOutlineChartBar className='h-4 w-4' /> Seguimiento
-            </Link>
-            <Link href={`/administre/email/plantillas/${encodeURIComponent(row.original.codigo)}/versiones`} className={accion} title='Versiones, aprobación e historial'>
-              <HiOutlineClock className='h-4 w-4' /> Versiones
-            </Link>
-            <Link href={`/administre/email/plantillas/nueva?desde=${encodeURIComponent(row.original.codigo)}`} className={accion} title='Duplicar plantilla'>
-              <HiOutlineDocumentDuplicate className='h-4 w-4' /> Duplicar
-            </Link>
-            <Buttons size='sm' variant='outline' onClick={() => setPrevisualizando(row.original)}>
-              Vista previa
-            </Buttons>
-            <Buttons
-              size='sm'
-              variant='ghost'
-              loading={procesando === row.original.codigo}
-              className={row.original.eliminado ? '' : 'text-destructive hover:text-destructive/80'}
-              onClick={() => cambiarEstado(row.original)}>
-              {row.original.eliminado ? 'Activar' : 'Desactivar'}
-            </Buttons>
-          </div>
+          <AccionesFila
+            registro={row.original.nombre}
+            principal={{ label: 'Editar', href: `/administre/email/plantillas/${encodeURIComponent(row.original.codigo)}/editar` }}
+            ocupado={procesando === row.original.codigo}
+            opciones={[
+              { label: 'Vista previa', icon: HiOutlineEye, onSelect: () => setPrevisualizando(row.original) },
+              { label: 'Seguimiento', icon: HiOutlineChartBar, href: `/administre/email/plantillas/${encodeURIComponent(row.original.codigo)}/estadisticas` },
+              { label: 'Versiones y aprobación', icon: HiOutlineClock, href: `/administre/email/plantillas/${encodeURIComponent(row.original.codigo)}/versiones` },
+              { label: 'Duplicar', icon: HiOutlineDocumentDuplicate, href: `/administre/email/plantillas/nueva?desde=${encodeURIComponent(row.original.codigo)}` },
+              { label: row.original.eliminado ? 'Activar' : 'Desactivar', icon: HiOutlinePower, peligro: !row.original.eliminado, onSelect: () => cambiarEstado(row.original) },
+            ]}
+          />
         ),
       },
     ],
@@ -137,7 +121,6 @@ export function PlantillaEmailManager({ initialData, estadisticas = [] }: { init
   return (
     <section className='flex flex-col gap-6'>
       <ManagerHeader
-        icon={<HiOutlineEnvelope className='h-6 w-6' />}
         title='Plantillas'
         description='Diseña correos con el editor de arrastrar y soltar o en HTML, con variables {{nombre}}. Revisa su seguimiento: entregas, aperturas y clics.'
         actionLabel='Nueva plantilla'
@@ -147,9 +130,7 @@ export function PlantillaEmailManager({ initialData, estadisticas = [] }: { init
       {plantillas.length === 0 ? (
         <EmptyState title='No hay plantillas' description='Crea una para enviar con "plantilla" y "variables" en el request.' />
       ) : (
-        <TablaAdmin minWidth={1380}>
-          <DataTable data={plantillas} columns={columns} className='py-2' />
-        </TablaAdmin>
+        <DataTable data={plantillas} columns={columns} anchoMinimo={1000} />
       )}
 
       <Modal

@@ -46,6 +46,13 @@ export interface IConteo {
   cantidad: number;
 }
 
+/** Lo que el servidor entrega al abrir la biblioteca. */
+export interface IBibliotecaInicial {
+  pagina: IPaginaImagenes;
+  carpetas: IConteo[];
+  etiquetas: IConteo[];
+}
+
 export interface IActualizarImagen {
   nombre?: string;
   alt?: string | null;

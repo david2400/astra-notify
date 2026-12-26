@@ -16,5 +16,5 @@ export default async function ListasPage() {
     unstable_rethrow(e);
     return <ErrorCarga recurso='las listas' detalle={(e as Error).message} />;
   }
-  return <ListasManager inicial={listas} />;
+  return <ListasManager listas={listas} />;
 }

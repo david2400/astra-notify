@@ -5,10 +5,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
-import { HiOutlineArrowsRightLeft } from 'react-icons/hi2';
-import { DataTable } from '@repo/ui/table/scenes';
+import { HiOutlineArrowsRightLeft, HiOutlinePower, HiOutlineTag, HiOutlineTrash } from 'react-icons/hi2';
 import { Modal } from '@repo/ui/modals/scenes';
-import { Buttons } from '@repo/ui/buttons/scenes';
 import { Badge } from '@repo/ui/badges/scenes/badge';
 import Swal from 'sweetalert2';
 import {
@@ -16,13 +14,14 @@ import {
   cambiarEstadoRutaServerAction,
   eliminarRutaServerAction,
 } from '@/app/[locale]/(protected)/administre/sms/rutas/actions';
+import { DataTable } from '@/components/data-table';
+import { AccionesFila } from '@/components/data-table/acciones-fila';
 import { EmptyState } from '@/components/feedback/empty-state';
 import type { ICuenta } from '@/server/domains/administre/sms/cuentas/types';
 import type { IProveedor } from '@/server/domains/administre/sms/proveedores/types';
 import type { ITipoMensaje } from '@/server/domains/administre/sms/tipos-mensaje/types';
 import { EstadoBadge } from '../../shared/components/estado-badge';
 import { ManagerHeader } from '../../shared/components/manager-header';
-import { TablaAdmin } from '../../shared/components/tabla-admin';
 import { NativeSelect } from '../../shared/components/native-select';
 import { confirmar, ejecutarAccion } from '../../shared/utils/feedback';
 import { CENTRAL, type IRuta } from '../models/ruta.interface';
@@ -172,28 +171,17 @@ export function RutaManager({ initialData, cuentas, proveedores, tipos }: Props)
         header: 'Acciones',
         enableSorting: false,
         cell: ({ row }) => (
-          <div className='flex flex-wrap gap-2'>
-            <Buttons size='sm' variant='outline' onClick={() => setEditando(row.original)}>
-              Pasos
-            </Buttons>
-            <Buttons size='sm' variant='outline' disabled={procesandoId === row.original.id} onClick={() => cambiarCodigo(row.original)}>
-              Código
-            </Buttons>
-            <Buttons size='sm' variant='outline' onClick={() => setViendo(row.original)}>
-              Ruta efectiva
-            </Buttons>
-            <Buttons size='sm' variant='ghost' loading={procesandoId === row.original.id} onClick={() => cambiarEstado(row.original)}>
-              {row.original.eliminado ? 'Activar' : 'Desactivar'}
-            </Buttons>
-            <Buttons
-              size='sm'
-              variant='ghost'
-              className='text-destructive hover:text-destructive/80'
-              disabled={procesandoId === row.original.id}
-              onClick={() => eliminar(row.original)}>
-              Eliminar
-            </Buttons>
-          </div>
+          <AccionesFila
+            registro={row.original.codigo ?? row.original.tipo_mensaje}
+            principal={{ label: 'Editar pasos', onSelect: () => setEditando(row.original) }}
+            ocupado={procesandoId === row.original.id}
+            opciones={[
+              { label: 'Ver ruta efectiva', icon: HiOutlineArrowsRightLeft, onSelect: () => setViendo(row.original) },
+              { label: 'Cambiar código', icon: HiOutlineTag, onSelect: () => cambiarCodigo(row.original) },
+              { label: row.original.eliminado ? 'Activar' : 'Desactivar', icon: HiOutlinePower, peligro: !row.original.eliminado, onSelect: () => cambiarEstado(row.original) },
+              { label: 'Eliminar', icon: HiOutlineTrash, peligro: true, onSelect: () => eliminar(row.original) },
+            ]}
+          />
         ),
       },
     ],
@@ -204,7 +192,6 @@ export function RutaManager({ initialData, cuentas, proveedores, tipos }: Props)
   return (
     <section className='flex flex-col gap-6'>
       <ManagerHeader
-        icon={<HiOutlineArrowsRightLeft className='h-6 w-6' />}
         title='Rutas'
         description='Por cada tipo de mensaje: qué cuentas se usan, en qué orden y con cuántos reintentos. La ruta CENTRAL atiende /v1/sms/send.'
         actionLabel='Nueva ruta'
@@ -225,9 +212,7 @@ export function RutaManager({ initialData, cuentas, proveedores, tipos }: Props)
       {rutas.length === 0 ? (
         <EmptyState title='No hay rutas' description='Sin rutas el motor responde 422 RUTA_NO_CONFIGURADA a todos los envíos.' />
       ) : (
-        <TablaAdmin minWidth={1050}>
-          <DataTable data={filtradas} columns={columns} className='py-2' />
-        </TablaAdmin>
+        <DataTable data={filtradas} columns={columns} anchoMinimo={900} />
       )}
 
       <Modal size='xl' title='Nueva ruta' open={creando} onOpenChange={setCreando} hideDefaultFooter>

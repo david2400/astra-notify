@@ -7,6 +7,7 @@ import { getTiposMensajeEmail, type ITipoMensaje } from '@/server/domains/admini
 import { getPlantillasEmail, type IPlantilla } from '@/server/domains/administre/email/plantillas';
 import { EnvioEmailManager } from '@/modules/administre/email/envios';
 import { ErrorCarga } from '@/modules/administre/email/shared';
+import { EncabezadoPagina } from '@/components/layout/encabezado-pagina';
 import { PanelEstadisticas, periodo, TZ_OFFSET } from '@/modules/administre/email/seguimiento';
 
 export const metadata: Metadata = { title: 'Envíos de email' };
@@ -51,15 +52,10 @@ export default async function EnviosEmailPage({ searchParams }: { searchParams: 
     return <ErrorCarga recurso='los envíos' detalle={(e as Error).message} />;
   }
   return (
-    <div className='flex flex-col gap-10'>
+    <div className='flex flex-col gap-6'>
+      <EncabezadoPagina title='Envíos y entrega' description='Estadísticas de entrega de los últimos días e historial de la cola, con intentos por proveedor. Para una plantilla, abre su seguimiento desde Plantillas.' />
       {estadisticas ? (
-        <section className='space-y-4'>
-          <div>
-            <h2 className='text-xl font-semibold tracking-tight text-foreground'>Estadísticas de entrega</h2>
-            <p className='text-sm text-muted-foreground'>Todas las plantillas y envíos directos. Para una plantilla, abre su seguimiento desde Plantillas.</p>
-          </div>
-          <PanelEstadisticas inicial={estadisticas} />
-        </section>
+        <PanelEstadisticas inicial={estadisticas} />
       ) : null}
       <EnvioEmailManager pagina={pagina} filtro={filtro} tipos={tipos} plantillas={plantillas} />
     </div>

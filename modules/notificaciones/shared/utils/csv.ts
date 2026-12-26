@@ -54,7 +54,7 @@ export function leerDestinatarios(
   texto: string,
   opciones: { destinoColumnas: string[]; esDestinoValido: (v: string) => boolean; normalizarDestino?: (v: string) => string },
 ): LecturaDestinatarios {
-  const lineas = texto.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim() !== '');
+  const lineas = texto.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim() !== '');
   if (lineas.length === 0) return { filas: [], columnasVariables: [], conEncabezado: false };
   const primera = lineas[0] ?? '';
   const sep = primera.includes('\t') ? '\t' : (primera.match(/;/g)?.length ?? 0) > (primera.match(/,/g)?.length ?? 0) ? ';' : ',';

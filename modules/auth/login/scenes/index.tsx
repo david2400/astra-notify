@@ -1,19 +1,17 @@
-import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormField } from "@repo/ui/form/scenes";
 import { useForm } from "react-hook-form";
-import { IFormProps } from "@repo/ui/form/models";
+import type { ILogin } from "../models/login";
+import { type IFormProps } from "@repo/ui/form/models";
 import { Buttons } from "@repo/ui/buttons/scenes/index";
 
 /** Login viejo por usuario y contraseña (solo cuando OIDC no esta configurado). */
-export const FormLogin = ({ initialValues, validationSchema, onSubmit }: IFormProps<any>) => {
-  type LoginInputs = z.infer<typeof validationSchema>;
-
+export const FormLogin = ({ initialValues, validationSchema, onSubmit }: IFormProps<ILogin>) => {
   const {
     register,
     formState: { errors, isSubmitting },
     handleSubmit,
-  } = useForm<LoginInputs>({
+  } = useForm<ILogin>({
     resolver: zodResolver(validationSchema),
     defaultValues: initialValues,
   });
@@ -30,7 +28,7 @@ export const FormLogin = ({ initialValues, validationSchema, onSubmit }: IFormPr
           id='username'
           label='Usuario'
           autoComplete='username'
-          error={(errors as any)?.username?.message}
+          error={errors.username?.message}
           {...register("username")}
         />
         <FormField
@@ -38,7 +36,7 @@ export const FormLogin = ({ initialValues, validationSchema, onSubmit }: IFormPr
           type='password'
           label='Contraseña'
           autoComplete='current-password'
-          error={(errors as any)?.password?.message}
+          error={errors.password?.message}
           {...register("password")}
         />
         <Buttons

@@ -4,11 +4,13 @@
 
 import { useMemo, useState } from 'react';
 import Swal from 'sweetalert2';
-import { HiOutlinePaperAirplane } from 'react-icons/hi2';
+import { HiOutlineArrowsRightLeft, HiOutlineChatBubbleLeftRight, HiOutlineDocumentText, HiOutlinePaperAirplane, HiOutlineTag, HiOutlineUsers } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
 import { Input } from '@repo/ui/inputs/scenes/input';
 import { Label } from '@repo/ui/label/scenes/label';
+import { EncabezadoPagina } from '@/components/layout/encabezado-pagina';
 import { enviarSmsLoteServerAction, enviarSmsServerAction } from '@/app/[locale]/(protected)/notificaciones/sms/actions';
+import { useRouter } from '@/shared/i18n/routing';
 import { NativeSelect } from '@/modules/administre/email/shared';
 import {
   aplicarVariables,
@@ -20,6 +22,7 @@ import {
   normalizarTelefono,
   nuevaClave,
   OpcionRadio,
+  ResumenEnvio,
   SelectorModo,
   soloConValor,
   TELEFONO,
@@ -28,6 +31,7 @@ import {
   type ModoEnvio,
 } from '../../shared';
 import { ResultadoLoteSms } from '../components/resultado-lote-sms';
+import { VistaTelefono } from '../components/vista-telefono';
 import { ResultadoSms } from '../components/resultado-sms';
 import {
   EJEMPLO_CSV_SMS,
@@ -58,13 +62,13 @@ const COLUMNAS_TELEFONO = ['telefono', 'teléfono', 'celular', 'movil', 'móvil'
 const LECTURA_VACIA: LecturaDestinatarios = { filas: [], columnasVariables: [], conEncabezado: false };
 
 /**
- * Envío de SMS por la cola de notificacion: individual (POST /v1/envios/sms con idempotency_key; se espera el
- * resultado unos segundos) o masivo (POST /v1/envios/sms/lote) con texto libre o plantilla y variables por
+ * Envío de SMS por la cola de notificacion: individual (POST /v1/envios/sms con idempotency_key) o masivo (POST /v1/envios/sms/lote) con texto libre o plantilla y variables por
  * destinatario. El individual puede pedir una ruta (código o id) en lugar de proveedor/cuenta.
  */
 export function EnviarSmsScene({ tipos, plantillas, proveedores, cuentas, rutas = [], errorCatalogos }: Props) {
   const [modo, setModo] = useState<ModoEnvio>('individual');
   const [contenido, setContenido] = useState<Contenido>(plantillas.length ? 'plantilla' : 'texto');
+  const router = useRouter();
   const [tipo, setTipo] = useState('');
   const [mensaje, setMensaje] = useState('');
   const [plantillaCodigo, setPlantillaCodigo] = useState('');
@@ -137,6 +141,7 @@ export function EnviarSmsScene({ tipos, plantillas, proveedores, cuentas, rutas 
     const r = await enviarSmsServerAction(payload, clave);
     setEnviando(false);
     if (!r.success) return setError(r.error);
+    router.refresh(); // el historial debe incluir este envío
     setResultado({ individual: r.data, destino, destinos: [destino] });
     setClave(nuevaClave());
   };
@@ -180,6 +185,7 @@ export function EnviarSmsScene({ tipos, plantillas, proveedores, cuentas, rutas 
     const r = await enviarSmsLoteServerAction(payload);
     setEnviando(false);
     if (!r.success) return setError(r.error);
+    router.refresh(); // el historial debe incluir este lote
     setResultado({ lote: r.data, destino: '', destinos: validas.map((f) => f.destino) });
   };
 
@@ -212,157 +218,181 @@ export function EnviarSmsScene({ tipos, plantillas, proveedores, cuentas, rutas 
 
   return (
     <div className='flex flex-col gap-5'>
+      <EncabezadoPagina title='Enviar SMS' />
       {errorCatalogos ? (
-        <p role='alert' className='rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm'>
+        <p role='alert' className='rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm'>
           No se pudieron cargar todos los catálogos de sms_gateway ({errorCatalogos}). Puedes enviar con lo disponible.
         </p>
       ) : null}
 
-      <div className='flex flex-wrap items-center justify-between gap-3'>
-        <SelectorModo modo={modo} onChange={(m) => { setModo(m); setError(null); }} />
-        <p className='text-sm text-muted-foreground'>
-          {modo === 'individual'
-            ? 'Un número; sale por la cola de notificacion y el resultado llega en segundos.'
-            : `Lista pegada o CSV, hasta ${MAX_DESTINOS_SMS} números (la cola los envía por bloques).`}
-        </p>
-      </div>
+      <SelectorModo
+        modo={modo}
+        onChange={(m) => { setModo(m); setError(null); }}
+        descripciones={{ individual: 'Un número; ves el resultado en cuanto llega.', masivo: `Lista pegada o CSV, hasta ${MAX_DESTINOS_SMS.toLocaleString('es-CO')} números.` }}
+      />
 
-      <Bloque titulo='Mensaje' descripcion='Texto libre o una plantilla registrada en Administración SMS.'>
-        <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-          <NativeSelect
-            id='sms-tipo'
-            label='Tipo de mensaje'
-            placeholder={tipos.length ? 'Selecciona...' : 'Sin tipos disponibles'}
-            opciones={tipos.map((t) => ({ value: t.codigo, label: t.descripcion ? `${t.codigo} — ${t.descripcion}` : t.codigo }))}
-            value={tipo}
-            onChange={(e) => setTipo(e.target.value)}
-          />
-          <div className='space-y-1.5'>
-            <span className='text-sm font-medium text-foreground'>Contenido</span>
-            <div className='flex gap-2'>
-              <OpcionRadio nombre='sms-contenido' valor='texto' actual={contenido} onChange={(v) => setContenido(v as Contenido)}>Texto libre</OpcionRadio>
-              <OpcionRadio nombre='sms-contenido' valor='plantilla' actual={contenido} onChange={(v) => setContenido(v as Contenido)}>Plantilla</OpcionRadio>
+      <div className='grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]'>
+        <div className='space-y-5'>
+          <Bloque paso={1} titulo='Mensaje' descripcion='Texto libre o una plantilla registrada en Administración SMS.'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2'>
+              <NativeSelect
+                id='sms-tipo'
+                label='Tipo de mensaje'
+                placeholder={tipos.length ? 'Selecciona...' : 'Sin tipos disponibles'}
+                opciones={tipos.map((t) => ({ value: t.codigo, label: t.descripcion ? `${t.codigo} — ${t.descripcion}` : t.codigo }))}
+                value={tipo}
+                onChange={(e) => setTipo(e.target.value)}
+              />
+              <div className='space-y-1.5'>
+                <span className='text-sm font-medium text-foreground'>Contenido</span>
+                <div className='flex gap-2'>
+                  <OpcionRadio nombre='sms-contenido' valor='texto' actual={contenido} onChange={(v) => setContenido(v as Contenido)}>Texto libre</OpcionRadio>
+                  <OpcionRadio nombre='sms-contenido' valor='plantilla' actual={contenido} onChange={(v) => setContenido(v as Contenido)}>Plantilla</OpcionRadio>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
 
-        {contenido === 'texto' ? (
-          <div className='space-y-1.5'>
-            <Label htmlFor='sms-mensaje'>Mensaje</Label>
-            <textarea
-              id='sms-mensaje'
-              rows={4}
-              maxLength={1600}
-              value={mensaje}
-              onChange={(e) => setMensaje(e.target.value)}
-              placeholder='Escribe el texto del SMS'
-              className='w-full resize-y rounded-xl border border-input bg-background p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
-            />
-          </div>
-        ) : (
-          <div className='space-y-4'>
-            <NativeSelect
-              id='sms-plantilla'
-              label='Plantilla'
-              placeholder={plantillas.length ? 'Selecciona...' : 'Sin plantillas disponibles'}
-              opciones={plantillas.map((p) => ({ value: p.codigo, label: `${p.codigo} — ${p.nombre}` }))}
-              value={plantillaCodigo}
-              onChange={(e) => cambiarPlantilla(e.target.value)}
-            />
-            {plantilla ? (
-              <>
-                <p className='text-xs font-medium uppercase tracking-wider text-muted-foreground'>
-                  {modo === 'masivo' ? 'Variables comunes (las columnas del CSV con el mismo nombre las reemplazan por fila)' : 'Variables'}
-                </p>
-                <CamposVariables variables={plantilla.variables} valores={variables} onChange={setVariables} comunes={modo === 'masivo'} prefijoId='sms-var' />
-              </>
-            ) : null}
-          </div>
-        )}
+            {contenido === 'texto' ? (
+              <div className='space-y-1.5'>
+                <Label htmlFor='sms-mensaje'>Mensaje</Label>
+                <textarea
+                  id='sms-mensaje'
+                  rows={4}
+                  maxLength={1600}
+                  value={mensaje}
+                  onChange={(e) => setMensaje(e.target.value)}
+                  placeholder='Escribe el texto del SMS'
+                  className='w-full resize-y rounded-lg border border-input bg-background p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                />
+              </div>
+            ) : (
+              <div className='space-y-4'>
+                <NativeSelect
+                  id='sms-plantilla'
+                  label='Plantilla'
+                  placeholder={plantillas.length ? 'Selecciona...' : 'Sin plantillas disponibles'}
+                  opciones={plantillas.map((p) => ({ value: p.codigo, label: `${p.codigo} — ${p.nombre}` }))}
+                  value={plantillaCodigo}
+                  onChange={(e) => cambiarPlantilla(e.target.value)}
+                />
+                {plantilla ? (
+                  <>
+                    <p className='text-xs font-medium text-muted-foreground'>
+                      {modo === 'masivo' ? 'Variables comunes (las columnas del CSV con el mismo nombre las reemplazan por fila)' : 'Variables'}
+                    </p>
+                    <CamposVariables variables={plantilla.variables} valores={variables} onChange={setVariables} comunes={modo === 'masivo'} prefijoId='sms-var' />
+                  </>
+                ) : null}
+              </div>
+            )}
+          </Bloque>
 
-        {vistaPrevia ? (
-          <div className='rounded-xl border border-dashed border-border bg-muted/30 p-3'>
-            <p className='mb-1 text-xs font-medium text-muted-foreground'>Vista previa{modo === 'masivo' && contenido === 'plantilla' ? ' (con las variables comunes)' : ''}</p>
-            <p className='whitespace-pre-wrap break-words text-sm text-foreground'>{vistaPrevia}</p>
-            <p className='mt-2 text-xs text-muted-foreground' data-testid='sms-segmentos'>
-              {segmentos.longitud} caracteres · {segmentos.codificacion} · {segmentos.partes} SMS ({segmentos.porParte} por parte)
-              {segmentos.codificacion === 'UCS2' ? ' — tildes o emojis reducen el tamaño por SMS' : ''}
+          <Bloque paso={2} titulo={modo === 'masivo' ? 'Destinatarios' : 'Destinatario'}>
+            {modo === 'individual' ? (
+              <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
+                <div className='space-y-1.5 sm:col-span-2'>
+                  <Label htmlFor='sms-to'>Celular</Label>
+                  <Input id='sms-to' inputMode='tel' placeholder='3001234567' value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+                </div>
+                <div className='space-y-1.5'>
+                  <Label htmlFor='sms-cc'>Indicativo</Label>
+                  <Input id='sms-cc' inputMode='numeric' placeholder='57 (opcional)' value={indicativo} onChange={(e) => setIndicativo(e.target.value.replace(/\D/g, ''))} />
+                </div>
+              </div>
+            ) : (
+              <CargaDestinatarios
+                key={reinicio}
+                destinoColumnas={COLUMNAS_TELEFONO}
+                esDestinoValido={(v) => TELEFONO.test(v)}
+                normalizarDestino={normalizarTelefono}
+                variablesPlantilla={contenido === 'plantilla' ? (plantilla?.variables ?? []).map((v) => v.nombre) : []}
+                ejemploCsv={EJEMPLO_CSV_SMS}
+                nombreEjemplo='destinatarios-sms.csv'
+                maximo={MAX_DESTINOS_SMS}
+                placeholder={'Un número por línea, o CSV con encabezado:\ntelefono,indicativo,nombre,codigo\n3001234567,57,Ana,4821'}
+                onChange={setLectura}
+              />
+            )}
+          </Bloque>
+
+          <details className='rounded-lg border border-border bg-card p-5'>
+            <summary className='cursor-pointer text-sm font-semibold text-foreground'>
+              Opciones avanzadas <span className='font-normal text-muted-foreground'>· ruta, proveedor, cuenta y remitente</span>
+            </summary>
+            <div className='mt-4 grid grid-cols-1 gap-4 md:grid-cols-3'>
+              <div className='md:col-span-3'>{rutaSelect}</div>
+              <NativeSelect
+                id='sms-proveedor'
+                label='Proveedor preferido'
+                placeholder='Según la ruta'
+                opciones={proveedores.map((p) => ({ value: p.codigo, label: p.nombre }))}
+                value={rutaElegida ? '' : proveedor}
+                disabled={Boolean(rutaElegida)}
+                onChange={(e) => { setProveedor(e.target.value); setCuenta(''); }}
+              />
+              <NativeSelect
+                id='sms-cuenta'
+                label='Cuenta'
+                placeholder='Según la ruta'
+                opciones={cuentasProveedor.map((c) => ({ value: c.codigo, label: `${c.codigo} (${c.proveedor})` }))}
+                value={rutaElegida ? '' : cuenta}
+                disabled={Boolean(rutaElegida)}
+                onChange={(e) => setCuenta(e.target.value)}
+              />
+              <div className='space-y-1.5'>
+                <Label htmlFor='sms-sender'>Remitente (sender)</Label>
+                <Input id='sms-sender' maxLength={20} placeholder='El de la cuenta' value={sender} onChange={(e) => setSender(e.target.value)} />
+              </div>
+            </div>
+            <p className='mt-3 text-xs text-muted-foreground'>
+              {rutaElegida
+                ? `Se ejecutan los pasos de la ruta ${rutaElegida.valor} en orden (reintentos por paso y fallback al siguiente); proveedor y cuenta no aplican.`
+                : modo === 'individual'
+                  ? 'Si no eliges nada, sms_gateway usa la ruta configurada para el tipo de mensaje, con fallback entre proveedores.'
+                  : 'El masivo usa la ruta del tipo de mensaje (la ruta por código solo aplica al envío individual).'}
             </p>
-          </div>
-        ) : null}
-      </Bloque>
-
-      <Bloque titulo='Destinatarios'>
-        {modo === 'individual' ? (
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
-            <div className='space-y-1.5 sm:col-span-2'>
-              <Label htmlFor='sms-to'>Celular</Label>
-              <Input id='sms-to' inputMode='tel' placeholder='3001234567' value={telefono} onChange={(e) => setTelefono(e.target.value)} />
-            </div>
-            <div className='space-y-1.5'>
-              <Label htmlFor='sms-cc'>Indicativo</Label>
-              <Input id='sms-cc' inputMode='numeric' placeholder='57 (opcional)' value={indicativo} onChange={(e) => setIndicativo(e.target.value.replace(/\D/g, ''))} />
-            </div>
-          </div>
-        ) : (
-          <CargaDestinatarios
-            key={reinicio}
-            destinoColumnas={COLUMNAS_TELEFONO}
-            esDestinoValido={(v) => TELEFONO.test(v)}
-            normalizarDestino={normalizarTelefono}
-            variablesPlantilla={contenido === 'plantilla' ? (plantilla?.variables ?? []).map((v) => v.nombre) : []}
-            ejemploCsv={EJEMPLO_CSV_SMS}
-            nombreEjemplo='destinatarios-sms.csv'
-            maximo={MAX_DESTINOS_SMS}
-            placeholder={'Un número por línea, o CSV con encabezado:\ntelefono,indicativo,nombre,codigo\n3001234567,57,Ana,4821'}
-            onChange={setLectura}
-          />
-        )}
-      </Bloque>
-
-      <details className='rounded-2xl border border-border/60 bg-card p-5'>
-        <summary className='cursor-pointer text-sm font-semibold text-foreground'>Opciones avanzadas</summary>
-        <div className='mt-4 grid grid-cols-1 gap-4 md:grid-cols-3'>
-          <div className='md:col-span-3'>{rutaSelect}</div>
-          <NativeSelect
-            id='sms-proveedor'
-            label='Proveedor preferido'
-            placeholder='Según la ruta'
-            opciones={proveedores.map((p) => ({ value: p.codigo, label: p.nombre }))}
-            value={rutaElegida ? '' : proveedor}
-            disabled={Boolean(rutaElegida)}
-            onChange={(e) => { setProveedor(e.target.value); setCuenta(''); }}
-          />
-          <NativeSelect
-            id='sms-cuenta'
-            label='Cuenta'
-            placeholder='Según la ruta'
-            opciones={cuentasProveedor.map((c) => ({ value: c.codigo, label: `${c.codigo} (${c.proveedor})` }))}
-            value={rutaElegida ? '' : cuenta}
-            disabled={Boolean(rutaElegida)}
-            onChange={(e) => setCuenta(e.target.value)}
-          />
-          <div className='space-y-1.5'>
-            <Label htmlFor='sms-sender'>Remitente (sender)</Label>
-            <Input id='sms-sender' maxLength={20} placeholder='El de la cuenta' value={sender} onChange={(e) => setSender(e.target.value)} />
-          </div>
+          </details>
         </div>
-        <p className='mt-3 text-xs text-muted-foreground'>
-          {rutaElegida
-            ? `Se ejecutan los pasos de la ruta ${rutaElegida.valor} en orden (reintentos por paso y fallback al siguiente); proveedor y cuenta no aplican.`
-            : modo === 'individual'
-              ? 'Si no eliges nada, sms_gateway usa la ruta configurada para el tipo de mensaje, con fallback entre proveedores.'
-              : 'El masivo usa la ruta del tipo de mensaje (la ruta por código solo aplica al envío individual).'}
-        </p>
-      </details>
 
-      <AvisoError mensaje={error} />
-
-      <div className='flex justify-end'>
-        <Buttons type='button' className='inline-flex items-center gap-2' loading={enviando} disabled={enviando} onClick={enviar}>
-          <HiOutlinePaperAirplane className='h-4 w-4' />
-          {modo === 'individual' ? 'Enviar SMS' : `Enviar ${validas.length || ''} SMS`.replace('  ', ' ')}
-        </Buttons>
+        <ResumenEnvio
+          vista={
+            <VistaTelefono
+              mensaje={vistaPrevia}
+              segmentos={segmentos}
+              remitente={sender.trim() || 'Remitente de la cuenta'}
+              nota={modo === 'masivo' && contenido === 'plantilla' ? 'Con las variables comunes' : undefined}
+            />
+          }
+          filas={[
+            { icono: HiOutlineTag, label: 'Tipo', valor: tipo || rutaElegida?.tipo_mensaje || (contenido === 'plantilla' ? plantilla?.tipo_mensaje : '') || '', falta: 'Falta elegirlo' },
+            {
+              icono: HiOutlineDocumentText,
+              label: 'Contenido',
+              valor: contenido === 'plantilla' ? plantilla?.codigo : mensaje.trim() ? 'Texto libre' : '',
+              falta: contenido === 'plantilla' ? 'Falta la plantilla' : 'Falta el mensaje',
+            },
+            {
+              icono: HiOutlineUsers,
+              label: modo === 'masivo' ? 'Destinatarios' : 'Destinatario',
+              valor: modo === 'masivo' ? (validas.length ? validas.length.toLocaleString('es-CO') : '') : TELEFONO.test(normalizarTelefono(telefono)) ? normalizarTelefono(telefono) : '',
+              falta: modo === 'masivo' ? 'Falta la lista' : telefono.trim() ? 'Número no válido' : 'Falta el celular',
+            },
+            { icono: HiOutlineArrowsRightLeft, label: 'Salida', valor: rutaElegida ? `Ruta ${rutaElegida.valor}` : cuenta || proveedores.find((x) => x.codigo === proveedor)?.nombre || 'Automática' },
+            ...(modo === 'masivo' && validas.length && segmentos.partes
+              ? [{ icono: HiOutlineChatBubbleLeftRight, label: 'Total estimado', valor: `${(validas.length * segmentos.partes).toLocaleString('es-CO')} SMS` }]
+              : []),
+          ]}
+          aviso={<AvisoError mensaje={error} />}
+          accion={
+            <Buttons type='button' className='w-full' loading={enviando} disabled={enviando} onClick={enviar}>
+              <span className='inline-flex items-center gap-2'>
+                <HiOutlinePaperAirplane aria-hidden='true' className='h-4 w-4' />
+                {modo === 'individual' ? 'Enviar SMS' : `Enviar ${validas.length ? `${validas.length.toLocaleString('es-CO')} ` : ''}SMS`}
+              </span>
+            </Buttons>
+          }
+          nota={modo === 'masivo' ? 'Te pediremos confirmar antes de enviar.' : undefined}
+        />
       </div>
     </div>
   );

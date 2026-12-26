@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
   experimental: {
     // Envíos masivos (hasta 5000 destinatarios) y adjuntos de correo en Base64 (máx. 20 MB) viajan por server actions.
     serverActions: { bodySizeLimit: '30mb' },
+    // Volver a una pantalla vista hace menos de 30 s no consulta el backend. Por eso toda acción que cambie datos
+    // debe llamar a router.refresh() (descarta esta caché) o la pantalla mostraría lo anterior.
+    staleTimes: { dynamic: 30 },
   },
   eslint: {
     // Por defecto Next sólo analiza app/, components/, lib/, pages/ y src/:

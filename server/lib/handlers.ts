@@ -1,5 +1,5 @@
 import { ServerApiError } from '@/server/lib/types';
-import { ActionResult } from '@/server/lib/types/action.type';
+import { type ActionResult } from '@/server/lib/types/action.type';
 
 export function handleError(error: unknown): ActionResult<never> {
     // Handle ServerApiError specifically

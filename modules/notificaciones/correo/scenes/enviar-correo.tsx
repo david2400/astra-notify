@@ -4,7 +4,7 @@
 
 import { useState } from 'react';
 import Swal from 'sweetalert2';
-import { HiOutlineEye, HiOutlinePaperAirplane } from 'react-icons/hi2';
+import { HiOutlineClock, HiOutlineEnvelope, HiOutlineEye, HiOutlinePaperAirplane, HiOutlinePaperClip, HiOutlineTag, HiOutlineUsers } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
 import { Input } from '@repo/ui/inputs/scenes/input';
 import { Label } from '@repo/ui/label/scenes/label';
@@ -14,16 +14,20 @@ import {
   obtenerPlantillaCorreoServerAction,
   previsualizarPlantillaCorreoServerAction,
 } from '@/app/[locale]/(protected)/notificaciones/correo/actions';
+import { EncabezadoPagina } from '@/components/layout/encabezado-pagina';
+import { useRouter } from '@/shared/i18n/routing';
 import { NativeSelect } from '@/modules/administre/email/shared';
 import {
   AvisoError,
   Bloque,
   CamposVariables,
   CargaDestinatarios,
+  fechaLocal,
   leerBase64,
   localAIso,
   nuevaClave,
   OpcionRadio,
+  ResumenEnvio,
   SelectorModo,
   soloConValor,
   variablesFaltantes,
@@ -82,6 +86,7 @@ const ahoraLocal = () => {
 export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, errorCatalogos }: Props) {
   const [modo, setModo] = useState<ModoEnvio>('individual');
   const [contenido, setContenido] = useState<Contenido>(plantillas.length ? 'plantilla' : 'directo');
+  const router = useRouter();
   const [tipo, setTipo] = useState('');
   const [plantillaCodigo, setPlantillaCodigo] = useState('');
   const [variablesPlantilla, setVariablesPlantilla] = useState<VariableCampo[]>([]);
@@ -102,7 +107,6 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
   const [etiquetas, setEtiquetas] = useState('');
   const [proveedor, setProveedor] = useState('');
   const [cuenta, setCuenta] = useState('');
-  const [esperar, setEsperar] = useState(false);
   const [rechazarSiErrores, setRechazarSiErrores] = useState(true);
   const [lectura, setLectura] = useState<LecturaDestinatarios>(LECTURA_VACIA);
   const [clave, setClave] = useState(nuevaClave);
@@ -116,6 +120,12 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
   const plantilla = plantillas.find((p) => p.codigo === plantillaCodigo);
   const validas = lectura.filas.filter((f) => !f.error);
   const cuentasProveedor = cuentas.filter((c) => !proveedor || c.proveedor === proveedor);
+
+  const direcciones = leerDirecciones(para);
+  const resumenPara =
+    direcciones.invalidas.length || !direcciones.direcciones.length
+      ? ''
+      : `${direcciones.direcciones[0]!.email}${direcciones.direcciones.length > 1 ? ` y ${direcciones.direcciones.length - 1} más` : ''}`;
 
   const cambiarPlantilla = async (codigo: string) => {
     setPlantillaCodigo(codigo);
@@ -235,10 +245,10 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
         cc: lc.direcciones.length ? lc.direcciones : undefined,
         cco: lo.direcciones.length ? lo.direcciones : undefined,
         variables: contenido === 'plantilla' ? soloConValor(variables) : undefined,
-        modo: esperar && !programar ? 'SINCRONO' : 'ASINCRONO',
       };
       const r = await enviarEmailServerAction(payload);
       if (!r.success) return setError(r.error);
+      router.refresh(); // el historial debe incluir este envío
       setResultado({ individual: r.data, destino: lp.direcciones.map((d) => d.email).join(', '), lineas: [] });
     } finally {
       setEnviando(false);
@@ -278,6 +288,7 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
       };
       const r = await enviarEmailLoteServerAction(payload);
       if (!r.success) return setError(r.error);
+      router.refresh(); // el historial debe incluir este lote
       setResultado({ lote: r.data, destino: '', lineas: validas.map((f) => f.linea) });
     } finally {
       setEnviando(false);
@@ -302,217 +313,239 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
 
   return (
     <div className='flex flex-col gap-5'>
+      <EncabezadoPagina title='Enviar correo' />
       {errorCatalogos ? (
-        <p role='alert' className='rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm'>
+        <p role='alert' className='rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm'>
           No se pudieron cargar todos los catálogos de email_gateway ({errorCatalogos}). Puedes enviar con lo disponible.
         </p>
       ) : null}
 
-      <div className='flex flex-wrap items-center justify-between gap-3'>
-        <SelectorModo modo={modo} onChange={(m) => { setModo(m); setError(null); setVista(null); }} />
-        <p className='text-sm text-muted-foreground'>
-          {modo === 'individual' ? `Hasta ${LIMITES_CORREO.destinatariosPorCorreo} direcciones en un mismo correo.` : `Un correo por destinatario, hasta ${LIMITES_CORREO.lote} por lote.`}
-        </p>
-      </div>
+      <SelectorModo
+        modo={modo}
+        onChange={(m) => { setModo(m); setError(null); setVista(null); }}
+        descripciones={{
+          individual: `Un correo, hasta ${LIMITES_CORREO.destinatariosPorCorreo} direcciones.`,
+          masivo: `Un correo por destinatario, hasta ${LIMITES_CORREO.lote.toLocaleString('es-CO')} por lote.`,
+        }}
+      />
 
-      <Bloque titulo='Destinatarios'>
-        {modo === 'individual' ? (
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-            <div className='space-y-1.5 md:col-span-2'>
-              <Label htmlFor='correo-para'>Para</Label>
-              <Input id='correo-para' placeholder='ana@correo.com, Luis Gómez <luis@correo.com>' value={para} onChange={(e) => setPara(e.target.value)} />
-            </div>
-            <div className='space-y-1.5'>
-              <Label htmlFor='correo-cc'>CC</Label>
-              <Input id='correo-cc' placeholder='Opcional' value={cc} onChange={(e) => setCc(e.target.value)} />
-            </div>
-            <div className='space-y-1.5'>
-              <Label htmlFor='correo-cco'>CCO</Label>
-              <Input id='correo-cco' placeholder='Opcional' value={cco} onChange={(e) => setCco(e.target.value)} />
-            </div>
-          </div>
-        ) : (
-          <>
-            <CargaDestinatarios
-              key={reinicio}
-              destinoColumnas={COLUMNAS_EMAIL}
-              esDestinoValido={esEmail}
-              normalizarDestino={(v) => v.trim()}
-              variablesPlantilla={contenido === 'plantilla' ? variablesPlantilla.map((v) => v.nombre) : []}
-              ejemploCsv={EJEMPLO_CSV_CORREO}
-              nombreEjemplo='destinatarios-correo.csv'
-              maximo={LIMITES_CORREO.lote}
-              placeholder={'Un correo por línea, o CSV con encabezado:\nemail,nombre,referencia,numero_factura\nana@correo.com,Ana Pérez,CLI-001,FE-1001'}
-              onChange={setLectura}
-            />
-            <label className='flex items-center gap-2 text-sm'>
-              <input type='checkbox' checked={rechazarSiErrores} onChange={(e) => setRechazarSiErrores(e.target.checked)} className='accent-primary' />
-              Si algún destinatario tiene errores (ej. variables), no enviar ninguno
-            </label>
-          </>
-        )}
-        <div className='space-y-1.5 md:max-w-md'>
-          <Label htmlFor='correo-responder'>Responder a</Label>
-          <Input id='correo-responder' type='email' placeholder='Opcional (por defecto, el remitente de la cuenta)' value={responderA} onChange={(e) => setResponderA(e.target.value)} />
-        </div>
-      </Bloque>
-
-      <Bloque titulo='Contenido' descripcion='Asunto y HTML directos, o una plantilla registrada en Administración Email.'>
-        <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-          <NativeSelect
-            id='correo-tipo'
-            label='Tipo de mensaje'
-            placeholder={tipos.length ? 'Selecciona...' : 'Sin tipos disponibles'}
-            opciones={tipos.map((t) => ({ value: t.codigo, label: t.descripcion ? `${t.codigo} — ${t.descripcion}` : t.codigo }))}
-            value={tipo}
-            onChange={(e) => setTipo(e.target.value)}
-          />
-          <div className='space-y-1.5'>
-            <span className='text-sm font-medium text-foreground'>Contenido</span>
-            <div className='flex gap-2'>
-              <OpcionRadio nombre='correo-contenido' valor='directo' actual={contenido} onChange={(v) => { setContenido(v as Contenido); setVista(null); }}>Directo</OpcionRadio>
-              <OpcionRadio nombre='correo-contenido' valor='plantilla' actual={contenido} onChange={(v) => { setContenido(v as Contenido); setVista(null); }}>Plantilla</OpcionRadio>
-            </div>
-          </div>
-        </div>
-
-        {contenido === 'directo' ? (
-          <div className='space-y-4'>
-            <div className='space-y-1.5'>
-              <Label htmlFor='correo-asunto'>Asunto</Label>
-              <Input id='correo-asunto' maxLength={LIMITES_CORREO.asunto} value={asunto} onChange={(e) => setAsunto(e.target.value.replace(/[\r\n]/g, ' '))} />
-            </div>
-            <div className='space-y-1.5'>
-              <div className='flex items-center justify-between'>
-                <Label htmlFor='correo-html'>Cuerpo HTML</Label>
-                <Buttons type='button' size='sm' variant='ghost' onClick={() => setVerHtml((v) => !v)}>
-                  <HiOutlineEye className='h-4 w-4' /> {verHtml ? 'Ocultar vista previa' : 'Vista previa'}
-                </Buttons>
+      <div className='grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]'>
+        <div className='space-y-5'>
+          <Bloque paso={1} titulo='Destinatarios'>
+            {modo === 'individual' ? (
+              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+                <div className='space-y-1.5 md:col-span-2'>
+                  <Label htmlFor='correo-para'>Para</Label>
+                  <Input id='correo-para' placeholder='ana@correo.com, Luis Gómez <luis@correo.com>' value={para} onChange={(e) => setPara(e.target.value)} />
+                </div>
+                <div className='space-y-1.5'>
+                  <Label htmlFor='correo-cc'>CC</Label>
+                  <Input id='correo-cc' placeholder='Opcional' value={cc} onChange={(e) => setCc(e.target.value)} />
+                </div>
+                <div className='space-y-1.5'>
+                  <Label htmlFor='correo-cco'>CCO</Label>
+                  <Input id='correo-cco' placeholder='Opcional' value={cco} onChange={(e) => setCco(e.target.value)} />
+                </div>
               </div>
-              <textarea
-                id='correo-html'
-                rows={8}
-                value={html}
-                onChange={(e) => setHtml(e.target.value)}
-                className='w-full resize-y rounded-xl border border-input bg-background p-3 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring'
-              />
-              {verHtml ? <VistaHtml html={html} asunto={asunto} /> : null}
-            </div>
-            <div className='space-y-1.5'>
-              <Label htmlFor='correo-texto'>Texto alternativo</Label>
-              <textarea
-                id='correo-texto'
-                rows={3}
-                value={texto}
-                placeholder='Opcional: versión en texto plano para clientes sin HTML'
-                onChange={(e) => setTexto(e.target.value)}
-                className='w-full resize-y rounded-xl border border-input bg-background p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
-              />
-            </div>
-          </div>
-        ) : (
-          <div className='space-y-4'>
-            <NativeSelect
-              id='correo-plantilla'
-              label='Plantilla'
-              placeholder={plantillas.length ? 'Selecciona...' : 'Sin plantillas disponibles'}
-              opciones={plantillas.map((p) => ({ value: p.codigo, label: `${p.codigo} — ${p.nombre}` }))}
-              value={plantillaCodigo}
-              onChange={(e) => void cambiarPlantilla(e.target.value)}
-            />
-            {plantilla ? (
-              <>
-                <p className='text-sm text-muted-foreground'>Asunto: <span className='text-foreground'>{plantilla.asunto}</span></p>
-                {cargandoPlantilla ? (
-                  <p className='text-sm text-muted-foreground'>Cargando variables...</p>
-                ) : (
-                  <>
-                    <p className='text-xs font-medium uppercase tracking-wider text-muted-foreground'>
-                      {modo === 'masivo' ? 'Variables comunes (las columnas del CSV con el mismo nombre las reemplazan por fila)' : 'Variables'}
-                    </p>
-                    <CamposVariables variables={variablesPlantilla} valores={variables} onChange={setVariables} comunes={modo === 'masivo'} prefijoId='correo-var' />
-                  </>
-                )}
-                <Buttons type='button' size='sm' variant='outline' loading={previsualizando} onClick={previsualizar}>
-                  <HiOutlineEye className='h-4 w-4' /> Vista previa{modo === 'masivo' && validas.length ? ' (primer destinatario)' : ''}
-                </Buttons>
-                {vista?.errores?.length ? (
-                  <p className='rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs'>{vista.errores.join(' · ')}</p>
-                ) : null}
-                {vista?.html || vista?.asunto ? <VistaHtml html={vista.html ?? `<pre>${vista.texto ?? ''}</pre>`} asunto={vista.asunto} /> : null}
-              </>
-            ) : null}
-          </div>
-        )}
-      </Bloque>
-
-      <Bloque titulo='Adjuntos' descripcion={modo === 'masivo' ? 'Se envían a todos los destinatarios del lote (el gateway los guarda una sola vez).' : undefined}>
-        <Adjuntos archivos={archivos} onChange={setArchivos} onError={(m) => void Swal.fire({ title: 'Adjunto no válido', text: m, icon: 'warning' })} />
-      </Bloque>
-
-      <Bloque titulo='Programación y opciones'>
-        <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
-          <div className='space-y-2'>
-            <label className='flex items-center gap-2 text-sm font-medium'>
-              <input
-                type='checkbox'
-                checked={programar}
-                onChange={(e) => {
-                  setProgramar(e.target.checked);
-                  if (e.target.checked && !fechaProgramada) setFechaProgramada(ahoraLocal());
-                }}
-                className='accent-primary'
-              />
-              Programar envío
-            </label>
-            {programar ? (
-              <Input id='correo-programado' aria-label='Fecha y hora programada' type='datetime-local' min={ahoraLocal()} value={fechaProgramada} onChange={(e) => setFechaProgramada(e.target.value)} />
             ) : (
-              <p className='text-xs text-muted-foreground'>Sin programar se envía de inmediato.</p>
+              <>
+                <CargaDestinatarios
+                  key={reinicio}
+                  destinoColumnas={COLUMNAS_EMAIL}
+                  esDestinoValido={esEmail}
+                  normalizarDestino={(v) => v.trim()}
+                  variablesPlantilla={contenido === 'plantilla' ? variablesPlantilla.map((v) => v.nombre) : []}
+                  ejemploCsv={EJEMPLO_CSV_CORREO}
+                  nombreEjemplo='destinatarios-correo.csv'
+                  maximo={LIMITES_CORREO.lote}
+                  placeholder={'Un correo por línea, o CSV con encabezado:\nemail,nombre,referencia,numero_factura\nana@correo.com,Ana Pérez,CLI-001,FE-1001'}
+                  onChange={setLectura}
+                />
+                <label className='flex items-center gap-2 text-sm'>
+                  <input type='checkbox' checked={rechazarSiErrores} onChange={(e) => setRechazarSiErrores(e.target.checked)} className='accent-primary' />
+                  Si algún destinatario tiene errores (ej. variables), no enviar ninguno
+                </label>
+              </>
             )}
-          </div>
-          <NativeSelect id='correo-prioridad' label='Prioridad en la cola' placeholder='La del tipo de mensaje' opciones={PRIORIDADES} value={prioridad} onChange={(e) => setPrioridad(e.target.value)} />
-          <div className='space-y-1.5'>
-            <Label htmlFor='correo-etiquetas'>Etiquetas</Label>
-            <Input id='correo-etiquetas' placeholder='facturacion, octubre' value={etiquetas} onChange={(e) => setEtiquetas(e.target.value)} />
-          </div>
+            <div className='space-y-1.5 md:max-w-md'>
+              <Label htmlFor='correo-responder'>Responder a</Label>
+              <Input id='correo-responder' type='email' placeholder='Opcional (por defecto, el remitente de la cuenta)' value={responderA} onChange={(e) => setResponderA(e.target.value)} />
+            </div>
+          </Bloque>
+
+          <Bloque paso={2} titulo='Contenido' descripcion='Asunto y HTML directos, o una plantilla registrada en Administración Email.'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2'>
+              <NativeSelect
+                id='correo-tipo'
+                label='Tipo de mensaje'
+                placeholder={tipos.length ? 'Selecciona...' : 'Sin tipos disponibles'}
+                opciones={tipos.map((t) => ({ value: t.codigo, label: t.descripcion ? `${t.codigo} — ${t.descripcion}` : t.codigo }))}
+                value={tipo}
+                onChange={(e) => setTipo(e.target.value)}
+              />
+              <div className='space-y-1.5'>
+                <span className='text-sm font-medium text-foreground'>Contenido</span>
+                <div className='flex gap-2'>
+                  <OpcionRadio nombre='correo-contenido' valor='directo' actual={contenido} onChange={(v) => { setContenido(v as Contenido); setVista(null); }}>Directo</OpcionRadio>
+                  <OpcionRadio nombre='correo-contenido' valor='plantilla' actual={contenido} onChange={(v) => { setContenido(v as Contenido); setVista(null); }}>Plantilla</OpcionRadio>
+                </div>
+              </div>
+            </div>
+
+            {contenido === 'directo' ? (
+              <div className='space-y-4'>
+                <div className='space-y-1.5'>
+                  <Label htmlFor='correo-asunto'>Asunto</Label>
+                  <Input id='correo-asunto' maxLength={LIMITES_CORREO.asunto} value={asunto} onChange={(e) => setAsunto(e.target.value.replace(/[\r\n]/g, ' '))} />
+                </div>
+                <div className='space-y-1.5'>
+                  <div className='flex items-center justify-between'>
+                    <Label htmlFor='correo-html'>Cuerpo HTML</Label>
+                    <Buttons type='button' size='sm' variant='ghost' onClick={() => setVerHtml((v) => !v)}>
+                      <HiOutlineEye className='h-4 w-4' /> {verHtml ? 'Ocultar vista previa' : 'Vista previa'}
+                    </Buttons>
+                  </div>
+                  <textarea
+                    id='correo-html'
+                    rows={8}
+                    value={html}
+                    onChange={(e) => setHtml(e.target.value)}
+                    className='w-full resize-y rounded-lg border border-input bg-background p-3 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                  />
+                  {verHtml ? <VistaHtml html={html} asunto={asunto} /> : null}
+                </div>
+                <div className='space-y-1.5'>
+                  <Label htmlFor='correo-texto'>Texto alternativo</Label>
+                  <textarea
+                    id='correo-texto'
+                    rows={3}
+                    value={texto}
+                    placeholder='Opcional: versión en texto plano para clientes sin HTML'
+                    onChange={(e) => setTexto(e.target.value)}
+                    className='w-full resize-y rounded-lg border border-input bg-background p-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className='space-y-4'>
+                <NativeSelect
+                  id='correo-plantilla'
+                  label='Plantilla'
+                  placeholder={plantillas.length ? 'Selecciona...' : 'Sin plantillas disponibles'}
+                  opciones={plantillas.map((p) => ({ value: p.codigo, label: `${p.codigo} — ${p.nombre}` }))}
+                  value={plantillaCodigo}
+                  onChange={(e) => void cambiarPlantilla(e.target.value)}
+                />
+                {plantilla ? (
+                  <>
+                    <p className='text-sm text-muted-foreground'>Asunto: <span className='text-foreground'>{plantilla.asunto}</span></p>
+                    {cargandoPlantilla ? (
+                      <p className='text-sm text-muted-foreground'>Cargando variables...</p>
+                    ) : (
+                      <>
+                        <p className='text-xs font-medium text-muted-foreground'>
+                          {modo === 'masivo' ? 'Variables comunes (las columnas del CSV con el mismo nombre las reemplazan por fila)' : 'Variables'}
+                        </p>
+                        <CamposVariables variables={variablesPlantilla} valores={variables} onChange={setVariables} comunes={modo === 'masivo'} prefijoId='correo-var' />
+                      </>
+                    )}
+                    <Buttons type='button' size='sm' variant='outline' loading={previsualizando} onClick={previsualizar}>
+                      <HiOutlineEye className='h-4 w-4' /> Vista previa{modo === 'masivo' && validas.length ? ' (primer destinatario)' : ''}
+                    </Buttons>
+                    {vista?.errores?.length ? (
+                      <p className='rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs'>{vista.errores.join(' · ')}</p>
+                    ) : null}
+                    {vista?.html || vista?.asunto ? <VistaHtml html={vista.html ?? `<pre>${vista.texto ?? ''}</pre>`} asunto={vista.asunto} /> : null}
+                  </>
+                ) : null}
+              </div>
+            )}
+          </Bloque>
+
+          <Bloque paso={3} titulo='Adjuntos' descripcion={modo === 'masivo' ? 'Se envían a todos los destinatarios del lote (el gateway los guarda una sola vez).' : undefined}>
+            <Adjuntos archivos={archivos} onChange={setArchivos} onError={(m) => void Swal.fire({ title: 'Adjunto no válido', text: m, icon: 'warning' })} />
+          </Bloque>
+
+          <Bloque paso={4} titulo='Programación y opciones'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+              <div className='space-y-2'>
+                <label className='flex items-center gap-2 text-sm font-medium'>
+                  <input
+                    type='checkbox'
+                    checked={programar}
+                    onChange={(e) => {
+                      setProgramar(e.target.checked);
+                      if (e.target.checked && !fechaProgramada) setFechaProgramada(ahoraLocal());
+                    }}
+                    className='accent-primary'
+                  />
+                  Programar envío
+                </label>
+                {programar ? (
+                  <Input id='correo-programado' aria-label='Fecha y hora programada' type='datetime-local' min={ahoraLocal()} value={fechaProgramada} onChange={(e) => setFechaProgramada(e.target.value)} />
+                ) : (
+                  <p className='text-xs text-muted-foreground'>Sin programar se envía de inmediato.</p>
+                )}
+              </div>
+              <NativeSelect id='correo-prioridad' label='Prioridad en la cola' placeholder='La del tipo de mensaje' opciones={PRIORIDADES} value={prioridad} onChange={(e) => setPrioridad(e.target.value)} />
+              <div className='space-y-1.5'>
+                <Label htmlFor='correo-etiquetas'>Etiquetas</Label>
+                <Input id='correo-etiquetas' placeholder='facturacion, octubre' value={etiquetas} onChange={(e) => setEtiquetas(e.target.value)} />
+              </div>
+            </div>
+            <details>
+              <summary className='cursor-pointer text-sm font-medium text-foreground'>Proveedor y cuenta</summary>
+              <div className='mt-3 grid grid-cols-1 gap-4 md:grid-cols-2'>
+                <NativeSelect
+                  id='correo-proveedor'
+                  label='Proveedor preferido'
+                  placeholder='Según la ruta'
+                  opciones={proveedores.map((p) => ({ value: p.codigo, label: p.nombre }))}
+                  value={proveedor}
+                  onChange={(e) => { setProveedor(e.target.value); setCuenta(''); }}
+                />
+                <NativeSelect
+                  id='correo-cuenta'
+                  label='Cuenta'
+                  placeholder='Según la ruta'
+                  opciones={cuentasProveedor.map((c) => ({ value: c.codigo, label: `${c.codigo} (${c.remitente})` }))}
+                  value={cuenta}
+                  onChange={(e) => setCuenta(e.target.value)}
+                />
+              </div>
+            </details>
+          </Bloque>
         </div>
-        {modo === 'individual' ? (
-          <label className={`flex items-center gap-2 text-sm ${programar ? 'opacity-50' : ''}`}>
-            <input type='checkbox' disabled={programar} checked={esperar && !programar} onChange={(e) => setEsperar(e.target.checked)} className='accent-primary' />
-            Esperar el resultado del proveedor (hasta 20 s)
-          </label>
-        ) : null}
-        <details>
-          <summary className='cursor-pointer text-sm font-medium text-foreground'>Proveedor y cuenta</summary>
-          <div className='mt-3 grid grid-cols-1 gap-4 md:grid-cols-2'>
-            <NativeSelect
-              id='correo-proveedor'
-              label='Proveedor preferido'
-              placeholder='Según la ruta'
-              opciones={proveedores.map((p) => ({ value: p.codigo, label: p.nombre }))}
-              value={proveedor}
-              onChange={(e) => { setProveedor(e.target.value); setCuenta(''); }}
-            />
-            <NativeSelect
-              id='correo-cuenta'
-              label='Cuenta'
-              placeholder='Según la ruta'
-              opciones={cuentasProveedor.map((c) => ({ value: c.codigo, label: `${c.codigo} (${c.remitente})` }))}
-              value={cuenta}
-              onChange={(e) => setCuenta(e.target.value)}
-            />
-          </div>
-        </details>
-      </Bloque>
 
-      <AvisoError mensaje={error} />
-
-      <div className='flex justify-end'>
-        <Buttons type='button' className='inline-flex items-center gap-2' loading={enviando} disabled={enviando} onClick={enviar}>
-          <HiOutlinePaperAirplane className='h-4 w-4' />
-          {modo === 'individual' ? (programar ? 'Programar correo' : 'Enviar correo') : `${programar ? 'Programar' : 'Enviar'} ${validas.length ? `${validas.length} ` : ''}correos`}
-        </Buttons>
+        <ResumenEnvio
+          filas={[
+            {
+              icono: HiOutlineUsers,
+              label: 'Para',
+              valor: modo === 'masivo' ? (validas.length ? `${validas.length.toLocaleString('es-CO')} destinatarios` : '') : resumenPara,
+              falta: modo === 'masivo' ? 'Falta la lista' : para.trim() ? 'Dirección no válida' : 'Falta el destinatario',
+            },
+            { icono: HiOutlineTag, label: 'Tipo', valor: tipo || (contenido === 'plantilla' ? plantilla?.tipo_mensaje : '') || '', falta: 'Falta elegirlo' },
+            {
+              icono: HiOutlineEnvelope,
+              label: 'Asunto',
+              valor: (contenido === 'plantilla' ? plantilla?.asunto : asunto.trim()) || '',
+              falta: contenido === 'plantilla' ? 'Falta la plantilla' : 'Falta escribirlo',
+            },
+            { icono: HiOutlinePaperClip, label: 'Adjuntos', valor: archivos.length ? String(archivos.length) : 'Ninguno' },
+            { icono: HiOutlineClock, label: 'Envío', valor: programar ? (fechaProgramada ? fechaLocal(localAIso(fechaProgramada)) : '') : 'Inmediato', falta: 'Falta la fecha' },
+          ]}
+          aviso={<AvisoError mensaje={error} />}
+          accion={
+            <Buttons type='button' className='w-full' loading={enviando} disabled={enviando} onClick={enviar}>
+              <span className='inline-flex items-center gap-2'>
+                <HiOutlinePaperAirplane aria-hidden='true' className='h-4 w-4' />
+                {modo === 'individual' ? (programar ? 'Programar correo' : 'Enviar correo') : `${programar ? 'Programar' : 'Enviar'} ${validas.length ? `${validas.length.toLocaleString('es-CO')} ` : ''}correos`}
+              </span>
+            </Buttons>
+          }
+          nota={modo === 'masivo' ? 'Te pediremos confirmar antes de enviar.' : undefined}
+        />
       </div>
     </div>
   );

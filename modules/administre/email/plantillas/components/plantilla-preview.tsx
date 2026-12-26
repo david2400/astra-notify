@@ -114,14 +114,14 @@ export function PlantillaEmailPreview({ codigo, borrador }: Props) {
           ) : null}
           {resultado.asunto ? (
             <div className='rounded-lg border border-border p-3'>
-              <p className='text-xs uppercase tracking-wider text-muted-foreground'>Asunto</p>
+              <p className='text-xs text-muted-foreground'>Asunto</p>
               <p className='text-sm font-semibold text-foreground'>{resultado.asunto}</p>
             </div>
           ) : null}
           {resultado.html ? <VistaHtml html={resultado.html} /> : null}
           {resultado.texto ? (
             <div className='rounded-lg border border-border p-3'>
-              <p className='text-xs uppercase tracking-wider text-muted-foreground'>Texto plano</p>
+              <p className='text-xs text-muted-foreground'>Texto plano</p>
               <p className='whitespace-pre-wrap text-sm text-foreground'>{resultado.texto}</p>
             </div>
           ) : null}

@@ -5,16 +5,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
-import { HiOutlineServerStack } from 'react-icons/hi2';
-import { DataTable } from '@repo/ui/table/scenes';
+import { HiOutlineAdjustmentsHorizontal, HiOutlineKey, HiOutlinePower } from 'react-icons/hi2';
 import { Modal } from '@repo/ui/modals/scenes';
-import { Buttons } from '@repo/ui/buttons/scenes';
-import { Link } from '@/shared/i18n/routing';
 import { cambiarEstadoProveedorServerAction } from '@/app/[locale]/(protected)/administre/sms/proveedores/actions';
+import { DataTable } from '@/components/data-table';
+import { AccionesFila } from '@/components/data-table/acciones-fila';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { EstadoBadge, SiNoBadge } from '../../shared/components/estado-badge';
 import { ManagerHeader } from '../../shared/components/manager-header';
-import { TablaAdmin } from '../../shared/components/tabla-admin';
 import { confirmar, ejecutarAccion } from '../../shared/utils/feedback';
 import type { IProveedor } from '../models/proveedor.interface';
 import { RegisterProveedor, UpdateProveedor } from './form';
@@ -92,25 +90,16 @@ export function ProveedorManager({ initialData, implementados }: Props) {
         header: 'Acciones',
         enableSorting: false,
         cell: ({ row }) => (
-          <div className='flex flex-wrap gap-2'>
-            <Buttons size='sm' variant='outline' onClick={() => setEditando(row.original)}>
-              Editar
-            </Buttons>
-            <Buttons size='sm' variant='outline' asChild>
-              <Link href={`/administre/sms/servicios?proveedor=${row.original.id}`}>Servicios</Link>
-            </Buttons>
-            <Buttons size='sm' variant='outline' asChild>
-              <Link href={`/administre/sms/cuentas?proveedor=${row.original.id}`}>Cuentas</Link>
-            </Buttons>
-            <Buttons
-              size='sm'
-              variant='ghost'
-              loading={procesandoId === row.original.id}
-              className={row.original.eliminado ? '' : 'text-destructive hover:text-destructive/80'}
-              onClick={() => cambiarEstado(row.original)}>
-              {row.original.eliminado ? 'Activar' : 'Desactivar'}
-            </Buttons>
-          </div>
+          <AccionesFila
+            registro={row.original.codigo}
+            principal={{ label: 'Editar', onSelect: () => setEditando(row.original) }}
+            ocupado={procesandoId === row.original.id}
+            opciones={[
+              { label: 'Ver servicios', icon: HiOutlineAdjustmentsHorizontal, href: `/administre/sms/servicios?proveedor=${row.original.id}` },
+              { label: 'Ver cuentas', icon: HiOutlineKey, href: `/administre/sms/cuentas?proveedor=${row.original.id}` },
+              { label: row.original.eliminado ? 'Activar' : 'Desactivar', icon: HiOutlinePower, peligro: !row.original.eliminado, onSelect: () => cambiarEstado(row.original) },
+            ]}
+          />
         ),
       },
     ],
@@ -121,7 +110,6 @@ export function ProveedorManager({ initialData, implementados }: Props) {
   return (
     <section className='flex flex-col gap-6'>
       <ManagerHeader
-        icon={<HiOutlineServerStack className='h-6 w-6' />}
         title='Proveedores'
         description='Integraciones de envío y sus timeouts. Cada proveedor necesita un módulo en sms_gateway.'
         actionLabel='Nuevo proveedor'
@@ -131,9 +119,7 @@ export function ProveedorManager({ initialData, implementados }: Props) {
       {proveedores.length === 0 ? (
         <EmptyState title='No hay proveedores' description='Crea el primero para poder registrar cuentas y rutas.' />
       ) : (
-        <TablaAdmin minWidth={1100}>
-          <DataTable data={proveedores} columns={columns} className='py-2' />
-        </TablaAdmin>
+        <DataTable data={proveedores} columns={columns} anchoMinimo={950} />
       )}
 
       <Modal size='md' title='Nuevo proveedor' open={creando} onOpenChange={setCreando} hideDefaultFooter>

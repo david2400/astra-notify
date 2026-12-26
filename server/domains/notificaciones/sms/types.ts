@@ -67,6 +67,8 @@ export interface ISmsLoteResultado {
   lote_id?: string;
   plantilla?: string | null;
   total: number;
+  /** Bloques de la cola en que se dividió el lote. */
+  total_envios: number;
   enviados: number;
   fallidos: number;
   /** Destinatarios que siguen en la cola (pendientes o reintentando). */
@@ -75,7 +77,7 @@ export interface ISmsLoteResultado {
   finalizado: boolean;
   /** Envíos de la cola (bloques) en que notificacion dividió el lote, en orden. */
   envios: string[];
-  /** En el mismo orden de los destinatarios. */
+  /** En el mismo orden de los destinatarios; vacío hasta que se consulta el detalle. */
   resultados: ISmsResultado[];
 }
 

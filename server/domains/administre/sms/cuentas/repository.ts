@@ -31,10 +31,14 @@ const aRequest = ({ proveedor_id, ...resto }: ICrearCuenta, cat: CatalogoSms) =>
 
 export const cuentaRepository = {
   async list(filtro: IFiltroCuentas = {}): Promise<ICuenta[]> {
-    const cat = await catalogoSms({ proveedores: true });
+    // El filtro llega por id y notificacion filtra por código: se piden todas junto al catálogo y se filtra aquí,
+    // para no esperar una consulta detrás de la otra.
+    const [cat, filas] = await Promise.all([
+      catalogoSms({ proveedores: true }),
+      smsAdminFetch.get<ICuentaApi[]>(BASE, SIN_CACHE),
+    ]);
     const proveedor = filtro.proveedor_id ? cat.codigoProveedor(filtro.proveedor_id) : undefined;
-    const filas = await smsAdminFetch.get<ICuentaApi[]>(BASE, { ...SIN_CACHE, params: { proveedor } });
-    return filas.map((c) => aCuenta(c, cat));
+    return filas.filter((c) => !proveedor || c.proveedor === proveedor).map((c) => aCuenta(c, cat));
   },
 
   async getById(id: number): Promise<ICuenta> {

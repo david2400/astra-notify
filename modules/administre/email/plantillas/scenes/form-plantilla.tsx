@@ -2,34 +2,34 @@
 
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FocusEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FocusEvent } from 'react';
 import { useFieldArray, useForm, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Swal from 'sweetalert2';
 import {
-  HiCheck,
   HiOutlineArrowLeft,
   HiOutlineArrowRight,
   HiOutlineCodeBracket,
-  HiOutlineExclamationTriangle,
   HiOutlineEye,
   HiOutlinePaperAirplane,
   HiOutlinePlus,
   HiOutlineSparkles,
   HiOutlineSquares2X2,
-  HiOutlineTrash,
 } from 'react-icons/hi2';
 import { FormField } from '@repo/ui/form/scenes/form-field';
 import { Buttons } from '@repo/ui/buttons/scenes';
 import { Input } from '@repo/ui/inputs/scenes/input';
 import { Modal } from '@repo/ui/modals/scenes';
-import { CheckField } from '../../shared/components/check-field';
 import { NativeSelect, type OpcionSelect } from '../../shared/components/native-select';
 import { FormEnvioPrueba } from '../../envios/scenes/form-envio-prueba';
 import { DetalleEnvio } from '../../envios/components/detalle-envio';
-import { TIPOS_DATO, VARIABLE_DEFAULT, type CampoPlantilla, type ICrearPlantilla } from '../models/plantilla.interface';
+import { VARIABLE_DEFAULT, type CampoPlantilla, type ICrearPlantilla } from '../models/plantilla.interface';
 import { plantillaSchema, type PlantillaFormValues } from '../schemas/plantilla.schema';
 import { aplicarVariables, variablesDePlantilla } from '../utils/variables';
+import { Aviso } from '../components/aviso';
+import { CamposVariablePlantilla } from '../components/campos-variable-plantilla';
+import { ListaVerificacion } from '../components/lista-verificacion';
+import { PASOS, PasosPlantilla, type Paso } from '../components/pasos-plantilla';
 import { PlantillaEmailPreview } from '../components/plantilla-preview';
 import { VistaHtml } from '../components/vista-html';
 import { crearBloque, disenoVacio, leerDiseno, type Diseno } from '../editor/models/diseno';
@@ -53,17 +53,10 @@ interface Props {
   onSubmit: (values: PlantillaFormValues) => Promise<void>;
 }
 
-type Paso = 'configuracion' | 'diseno' | 'variables' | 'revision';
 type Modo = 'bloques' | 'html';
 
 const NOMBRE = /^[a-zA-Z][a-zA-Z0-9_]{0,49}$/;
 const ETIQUETA: Record<CampoPlantilla, string> = { asunto: 'asunto', cuerpo_html: 'HTML', cuerpo_texto: 'texto' };
-const PASOS: { id: Paso; titulo: string; descripcion: string }[] = [
-  { id: 'configuracion', titulo: 'Configuración', descripcion: 'Código, nombre y asunto' },
-  { id: 'diseno', titulo: 'Diseño', descripcion: 'Contenido del correo' },
-  { id: 'variables', titulo: 'Variables', descripcion: 'Tipos y validaciones' },
-  { id: 'revision', titulo: 'Revisión', descripcion: 'Vista previa y guardar' },
-];
 /** Campos del formulario que se editan en cada paso (para llevar al usuario al error). */
 const CAMPOS_PASO: Record<Paso, (keyof PlantillaFormValues)[]> = {
   configuracion: ['codigo', 'nombre', 'descripcion', 'tipo_mensaje', 'asunto'],
@@ -71,20 +64,6 @@ const CAMPOS_PASO: Record<Paso, (keyof PlantillaFormValues)[]> = {
   variables: ['variables'],
   revision: ['cuerpo_texto', 'comentario_cambio'],
 };
-
-function Aviso({ tono, children }: { tono: 'info' | 'alerta' | 'error'; children: ReactNode }) {
-  const clase =
-    tono === 'error'
-      ? 'border-destructive/40 bg-destructive/5 text-destructive'
-      : tono === 'alerta'
-        ? 'border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200'
-        : 'border-border bg-muted/40 text-foreground';
-  return (
-    <p role='status' className={`rounded-lg border p-3 text-sm ${clase}`}>
-      {children}
-    </p>
-  );
-}
 
 /**
  * Editor de plantillas de email estilo Brevo, por pasos: galería de inicio → configuración → diseño (arrastrar y
@@ -326,7 +305,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
   const htmlMuestra = aplicarVariables(html, valoresMuestra, true);
   const errorVariables = errors.variables as { root?: { message?: string }; message?: string } | undefined;
   const claseArea =
-    'w-full resize-y rounded-xl border border-input bg-background p-3 font-mono text-xs leading-6 outline-none focus-visible:ring-2 focus-visible:ring-ring';
+    'w-full resize-y rounded-lg border border-input bg-background p-3 font-mono text-xs leading-6 outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
   /** Lista rápida de variables (pestaña "Variables" del editor visual). */
   const panelVariables = (
@@ -378,38 +357,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
 
   return (
     <form onSubmit={handleSubmit(onSubmit, alFallar)} className='space-y-6'>
-      {/* Pasos */}
-      <nav aria-label='Pasos de la plantilla'>
-        <ol className='grid gap-2 sm:grid-cols-4'>
-          {PASOS.map((p, i) => {
-            const actual = p.id === paso;
-            const conError = errorEn(p.id);
-            const hecho = completo[p.id] && visitados.has(p.id) && !conError;
-            return (
-              <li key={p.id}>
-                <button
-                  type='button'
-                  onClick={() => ir(p.id)}
-                  aria-current={actual ? 'step' : undefined}
-                  className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                    actual ? 'border-primary bg-primary/5 shadow-sm' : 'border-border hover:bg-muted/50'
-                  }`}>
-                  <span
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-                      conError ? 'bg-destructive text-white' : hecho ? 'bg-emerald-600 text-white' : actual ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
-                    }`}>
-                    {conError ? '!' : hecho ? <HiCheck className='h-4 w-4' /> : i + 1}
-                  </span>
-                  <span className='min-w-0'>
-                    <span className='block text-sm font-semibold text-foreground'>{p.titulo}</span>
-                    <span className='block truncate text-xs text-muted-foreground'>{p.descripcion}</span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
+      <PasosPlantilla paso={paso} estado={(p) => ({ conError: errorEn(p), hecho: completo[p] && visitados.has(p) && !errorEn(p) })} onIr={ir} />
 
       {/* ---------------- Configuración ---------------- */}
       <section hidden={paso !== 'configuracion'} className='space-y-5'>
@@ -419,7 +367,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
           <NativeSelect id='tipo_mensaje' label='Tipo por defecto' placeholder='Lo define el request' opciones={tipos} className='col-span-12 md:col-span-3' {...register('tipo_mensaje')} />
           <FormField id='descripcion' label='Descripción interna' placeholder='Para qué se usa esta plantilla' className='col-span-12' error={errors.descripcion?.message} {...register('descripcion')} />
         </div>
-        <div className='space-y-4 rounded-2xl border border-border bg-background p-4'>
+        <div className='space-y-4 rounded-lg border border-border bg-background p-4'>
           <div className='space-y-1.5'>
             <label htmlFor='asunto' className='text-sm font-semibold'>
               Asunto
@@ -446,8 +394,8 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
             </div>
           ) : null}
           {/* Vista de bandeja de entrada */}
-          <div className='rounded-xl border border-border bg-muted/30 p-3'>
-            <p className='mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground'>Así se verá en la bandeja de entrada</p>
+          <div className='rounded-lg border border-border bg-muted/30 p-3'>
+            <p className='mb-2 text-[11px] font-semibold text-muted-foreground'>Así se verá en la bandeja de entrada</p>
             <div className='flex items-start gap-3 rounded-lg bg-background p-3 shadow-sm'>
               <span className='flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary'>
                 {(getValues('nombre') || 'A').trim().charAt(0).toUpperCase()}
@@ -464,7 +412,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
       {/* ---------------- Diseño ---------------- */}
       <section hidden={paso !== 'diseno'} className='space-y-4'>
         <div className='flex flex-wrap items-center justify-between gap-2'>
-          <div className='inline-flex rounded-xl bg-muted p-1' role='group' aria-label='Tipo de editor'>
+          <div className='inline-flex rounded-lg bg-muted p-1' role='group' aria-label='Tipo de editor'>
             <button
               type='button'
               aria-pressed={modo === 'bloques'}
@@ -492,7 +440,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
           <EditorVisual diseno={diseno} onChange={setDiseno} variables={nombresValidos} onCrearVariable={(n) => declarar(n)} panelVariables={panelVariables} marca={marca} />
         ) : (
           <div className='grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]'>
-            <section className='space-y-4 rounded-2xl border border-border bg-background p-4'>
+            <section className='space-y-4 rounded-lg border border-border bg-background p-4'>
               <div className='space-y-1.5'>
                 <div className='flex items-center justify-between'>
                   <label htmlFor='cuerpo_html' className='text-sm font-semibold'>
@@ -517,13 +465,13 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
                 {vista === 'html' ? (
                   <VistaHtml html={htmlMuestra} alto={380} />
                 ) : (
-                  <p className='whitespace-pre-wrap break-words rounded-xl border border-border bg-background p-4 text-sm leading-7'>
+                  <p className='whitespace-pre-wrap break-words rounded-lg border border-border bg-background p-4 text-sm leading-7'>
                     {aplicarVariables(texto, valoresMuestra) || 'Sin texto plano (el cliente de correo mostrará el HTML).'}
                   </p>
                 )}
               </div>
             </section>
-            <aside className='space-y-4 rounded-2xl border border-border bg-muted/20 p-4'>
+            <aside className='space-y-4 rounded-lg border border-border bg-muted/20 p-4'>
               <div>
                 <h3 className='font-semibold'>Variables</h3>
                 <p className='mt-1 text-xs text-muted-foreground'>
@@ -615,59 +563,8 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
             Variables obligatorias que no se usan en asunto ni contenido: <strong>{sinUsar.join(', ')}</strong>. Insértalas, quítalas o desmarca «Obligatoria».
           </Aviso>
         ) : null}
-        {!fields.length ? <p className='rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground'>La plantilla no tiene variables.</p> : null}
-        {fields.map((field, index) => {
-          const e = errors.variables?.[index];
-          return (
-            <div key={field.id} className='grid grid-cols-12 items-end gap-3 rounded-xl border border-border/70 p-3'>
-              <div className='col-span-12 space-y-1.5 md:col-span-3'>
-                <label className='text-sm font-medium text-foreground' htmlFor={`variables.${index}.nombre`}>
-                  Nombre
-                </label>
-                <Input id={`variables.${index}.nombre`} {...register(`variables.${index}.nombre`)} />
-                {e?.nombre?.message ? <p className='text-xs text-destructive'>{e.nombre.message}</p> : null}
-                {!e?.nombre?.message && sinUsar.includes(variables[index]?.nombre.trim() ?? '') ? (
-                  <p className='text-xs text-amber-700 dark:text-amber-300'>Obligatoria y no se usa en el contenido</p>
-                ) : null}
-                {!e?.nombre?.message && opcionalesSinUsar.includes(variables[index]?.nombre.trim() ?? '') ? (
-                  <p className='text-xs text-muted-foreground'>Opcional: se guarda aunque no esté en el contenido</p>
-                ) : null}
-              </div>
-              <NativeSelect id={`variables.${index}.tipo_dato`} label='Tipo' opciones={TIPOS_DATO} className='col-span-6 md:col-span-2' {...register(`variables.${index}.tipo_dato`)} />
-              <div className='col-span-6 space-y-1.5 md:col-span-2'>
-                <label className='text-sm font-medium text-foreground' htmlFor={`variables.${index}.longitud_maxima`}>
-                  Long. máx.
-                </label>
-                <Input id={`variables.${index}.longitud_maxima`} inputMode='numeric' {...register(`variables.${index}.longitud_maxima`)} />
-                {e?.longitud_maxima?.message ? <p className='text-xs text-destructive'>{e.longitud_maxima.message}</p> : null}
-              </div>
-              <div className='col-span-12 space-y-1.5 md:col-span-3'>
-                <label className='text-sm font-medium text-foreground' htmlFor={`variables.${index}.valor_defecto`}>
-                  Valor por defecto
-                </label>
-                <Input id={`variables.${index}.valor_defecto`} {...register(`variables.${index}.valor_defecto`)} />
-              </div>
-              <div className='col-span-12 flex items-center justify-between gap-2 md:col-span-2 md:pb-2'>
-                <CheckField id={`variables.${index}.obligatoria`} label='Obligatoria' {...register(`variables.${index}.obligatoria`)} />
-                <Buttons type='button' size='icon-sm' variant='ghost' aria-label='Quitar variable' className='text-destructive' onClick={() => remove(index)}>
-                  <HiOutlineTrash className='h-4 w-4' />
-                </Buttons>
-              </div>
-              <div className='col-span-12 space-y-1.5 md:col-span-5'>
-                <label className='text-sm font-medium text-foreground' htmlFor={`variables.${index}.patron`}>
-                  Patrón (regex, opcional)
-                </label>
-                <Input id={`variables.${index}.patron`} placeholder='Ej. \d{6}' {...register(`variables.${index}.patron`)} />
-              </div>
-              <div className='col-span-12 space-y-1.5 md:col-span-7'>
-                <label className='text-sm font-medium text-foreground' htmlFor={`variables.${index}.descripcion`}>
-                  Descripción
-                </label>
-                <Input id={`variables.${index}.descripcion`} {...register(`variables.${index}.descripcion`)} />
-              </div>
-            </div>
-          );
-        })}
+        {!fields.length ? <p className='rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground'>La plantilla no tiene variables.</p> : null}
+        <CamposVariablePlantilla fields={fields} variables={variables} register={register} errors={errors} sinUsar={sinUsar} opcionalesSinUsar={opcionalesSinUsar} onQuitar={remove} />
         {errorVariables?.root?.message || errorVariables?.message ? <p className='text-sm text-destructive'>{errorVariables.root?.message ?? errorVariables.message}</p> : null}
       </section>
 
@@ -675,30 +572,19 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
       <section hidden={paso !== 'revision'} className='space-y-5'>
         <div className='grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]'>
           <div className='space-y-4'>
-            <div className='rounded-2xl border border-border bg-background p-4'>
-              <h3 className='mb-3 text-sm font-semibold'>Lista de verificación</h3>
-              <ul className='space-y-2 text-sm'>
-                {[
-                  { ok: Boolean(getValues('codigo')?.trim() && getValues('nombre')?.trim()), texto: 'Código y nombre', paso: 'configuracion' as const },
-                  { ok: Boolean(asunto.trim()), texto: 'Asunto', paso: 'configuracion' as const },
-                  { ok: Boolean(html.trim() || texto.trim()), texto: 'Contenido del correo', paso: 'diseno' as const },
-                  { ok: faltantes.length === 0, texto: faltantes.length ? `Declarar: ${faltantes.join(', ')}` : 'Todas las variables declaradas', paso: 'variables' as const },
-                  { ok: sinUsar.length === 0, texto: sinUsar.length ? `Obligatorias sin usar: ${sinUsar.join(', ')}` : 'Variables obligatorias en uso', paso: 'variables' as const, aviso: true },
-                  { ok: Boolean(texto.trim()), texto: texto.trim() ? 'Versión de texto plano' : 'Sin texto plano (recomendado)', paso: 'revision' as const, aviso: true },
-                ].map((c) => (
-                  <li key={c.texto} className='flex items-start gap-2'>
-                    <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${c.ok ? 'bg-emerald-600 text-white' : c.aviso ? 'bg-amber-500 text-white' : 'bg-destructive text-white'}`}>
-                      {c.ok ? <HiCheck className='h-3 w-3' /> : <HiOutlineExclamationTriangle className='h-3 w-3' />}
-                    </span>
-                    <button type='button' onClick={() => ir(c.paso)} className='text-left hover:underline'>
-                      {c.texto}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ListaVerificacion
+              puntos={[
+                { ok: Boolean(getValues('codigo')?.trim() && getValues('nombre')?.trim()), texto: 'Código y nombre', paso: 'configuracion' },
+                { ok: Boolean(asunto.trim()), texto: 'Asunto', paso: 'configuracion' },
+                { ok: Boolean(html.trim() || texto.trim()), texto: 'Contenido del correo', paso: 'diseno' },
+                { ok: faltantes.length === 0, texto: faltantes.length ? `Declarar: ${faltantes.join(', ')}` : 'Todas las variables declaradas', paso: 'variables' },
+                { ok: sinUsar.length === 0, texto: sinUsar.length ? `Obligatorias sin usar: ${sinUsar.join(', ')}` : 'Variables obligatorias en uso', paso: 'variables', aviso: true },
+                { ok: Boolean(texto.trim()), texto: texto.trim() ? 'Versión de texto plano' : 'Sin texto plano (recomendado)', paso: 'revision', aviso: true },
+              ]}
+              onIr={ir}
+            />
             <PanelCalidad asunto={asunto} html={html} texto={texto} tipoMensaje={watch('tipo_mensaje')} />
-            <div className='space-y-2 rounded-2xl border border-border bg-background p-4'>
+            <div className='space-y-2 rounded-lg border border-border bg-background p-4'>
               <h3 className='text-sm font-semibold'>Probar</h3>
               <Buttons type='button' variant='outline' className='w-full' onClick={() => setPreview(toPayload(getValues()))}>
                 <HiOutlineEye className='h-4 w-4' /> Validar en el gateway
@@ -716,14 +602,14 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
             </div>
           </div>
           <div className='space-y-4'>
-            <div className='rounded-2xl border border-border bg-background p-4'>
-              <p className='text-xs uppercase tracking-wider text-muted-foreground'>Asunto</p>
+            <div className='rounded-lg border border-border bg-background p-4'>
+              <p className='text-xs text-muted-foreground'>Asunto</p>
               <p className='font-semibold text-foreground'>{aplicarVariables(asunto, valoresMuestra) || '—'}</p>
             </div>
             <VistaDispositivos html={htmlMuestra || '<p style="font-family:sans-serif;color:#888;padding:24px">Sin contenido HTML</p>'} alto={520} />
           </div>
         </div>
-        <div className='space-y-2 rounded-2xl border border-border bg-background p-4'>
+        <div className='space-y-2 rounded-lg border border-border bg-background p-4'>
           <div className='flex flex-wrap items-center justify-between gap-2'>
             <label htmlFor='cuerpo_texto' className='text-sm font-semibold'>
               Versión de texto plano
@@ -738,7 +624,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
           <p className='text-xs text-muted-foreground'>Se muestra en clientes que no leen HTML y mejora la entrega (filtros antispam).</p>
           <textarea id='cuerpo_texto' rows={7} placeholder='Hola {{nombre}}...' readOnly={modo === 'bloques' && textoAuto} className={`${claseArea} ${modo === 'bloques' && textoAuto ? 'bg-muted/40' : ''}`} {...enlazar('cuerpo_texto')} />
         </div>
-        <div className='space-y-2 rounded-2xl border border-border bg-background p-4'>
+        <div className='space-y-2 rounded-lg border border-border bg-background p-4'>
           <label htmlFor='comentario_cambio' className='text-sm font-semibold'>
             Nota de esta versión <span className='font-normal text-muted-foreground'>(opcional)</span>
           </label>

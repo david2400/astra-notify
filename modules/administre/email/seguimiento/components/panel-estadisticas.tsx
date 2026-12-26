@@ -31,7 +31,7 @@ const pct = (v: number | null | undefined) => (v === null || v === undefined ? '
 
 function Tarjeta({ icono, titulo, valor, detalle, ayuda }: { icono: ReactNode; titulo: string; valor: string; detalle?: string; ayuda: string }) {
   return (
-    <article className='rounded-2xl border border-border bg-card p-4' title={ayuda}>
+    <article className='rounded-lg border border-border bg-card p-4' title={ayuda}>
       <div className='flex items-center gap-2 text-sm text-muted-foreground'>
         <span className='text-muted-foreground'>{icono}</span>
         {titulo}
@@ -159,7 +159,7 @@ export function PanelEstadisticas({
     <section className='space-y-4' aria-busy={cargando}>
       {/* Filtros: una fila arriba de todo */}
       <div className='flex flex-wrap items-end gap-3'>
-        <div className='inline-flex rounded-xl bg-muted p-1' role='group' aria-label='Periodo'>
+        <div className='inline-flex rounded-lg bg-muted p-1' role='group' aria-label='Periodo'>
           {PRESETS.map((p) => (
             <button
               key={p.dias}
@@ -198,20 +198,20 @@ export function PanelEstadisticas({
         </div>
 
         <div className='grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]'>
-          <article className='rounded-2xl border border-border bg-card p-4'>
+          <article className='rounded-lg border border-border bg-card p-4'>
             <h3 className='mb-3 text-sm font-semibold text-foreground'>Actividad por día</h3>
             {t.total ? (
               <GraficaSerie serie={datos.serie} desde={datos.desde} hasta={datos.hasta} tzOffset={TZ_OFFSET} />
             ) : (
-              <p className='rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground'>No hay envíos en este periodo.</p>
+              <p className='rounded-lg border border-dashed border-border p-10 text-center text-sm text-muted-foreground'>No hay envíos en este periodo.</p>
             )}
           </article>
           <div className='space-y-4'>
-            <article className='rounded-2xl border border-border bg-card p-4'>
+            <article className='rounded-lg border border-border bg-card p-4'>
               <h3 className='mb-3 text-sm font-semibold text-foreground'>Embudo</h3>
               <Embudo e={datos} />
             </article>
-            <article className='rounded-2xl border border-border bg-card p-4'>
+            <article className='rounded-lg border border-border bg-card p-4'>
               <h3 className='mb-1 text-sm font-semibold text-foreground'>Problemas de entrega</h3>
               <Problemas e={datos} />
             </article>

@@ -23,7 +23,13 @@ export default async function ServiciosPage({ searchParams }: { searchParams: Pr
     [proveedores, tipos] = await Promise.all([getProveedores(), getTiposMensaje()]);
     // Sin ?proveedor se muestra el primero.
     const seleccionado = proveedores.find((p) => String(p.id) === proveedor) ?? proveedores[0];
-    if (seleccionado) servicios = await getServiciosProveedor(seleccionado.id);
+    // La lista de proveedores ya trae sus servicios. Si viene vacía se confirma con su consulta propia, para no
+    // mostrar (y permitir guardar) un proveedor sin servicios por error.
+    if (seleccionado?.servicios?.length) {
+      servicios = { proveedor_id: seleccionado.id, proveedor_codigo: seleccionado.codigo, tipos_mensaje: seleccionado.servicios };
+    } else if (seleccionado) {
+      servicios = await getServiciosProveedor(seleccionado.id);
+    }
   } catch (e) {
     unstable_rethrow(e);
     console.error('[administre/sms/servicios]', e);

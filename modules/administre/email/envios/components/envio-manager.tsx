@@ -4,15 +4,16 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { HiOutlineInboxStack, HiOutlinePaperAirplane } from 'react-icons/hi2';
+import { HiOutlinePaperAirplane } from 'react-icons/hi2';
 import { Modal } from '@repo/ui/modals/scenes';
 import { Buttons } from '@repo/ui/buttons/scenes';
 import { cancelarEnvioEmailServerAction, reintentarEnvioEmailServerAction } from '@/app/[locale]/(protected)/administre/email/envios/actions';
+import { Paginacion } from '@/components/data-table/paginacion';
+import { PanelLateral } from '@/components/layout/panel-lateral';
 import { EmptyState } from '@/components/feedback/empty-state';
 import type { ITipoMensaje } from '@/server/domains/administre/email/tipos-mensaje/types';
 import type { IPlantilla } from '@/server/domains/administre/email/plantillas/types';
 import { EstadoEntregaBadge, EstadoEnvioBadge } from '../../shared/components/estado-envio-badge';
-import { ManagerHeader } from '../../shared/components/manager-header';
 import { confirmar, ejecutarAccion } from '../../shared/utils/feedback';
 import { fechaCorta } from '../../shared/utils/formato';
 import { GRUPOS_ENTREGA, type IEnvio, type IFiltroEnvios, type IPagina } from '../models/envio.interface';
@@ -27,7 +28,7 @@ interface Props {
   plantillas: IPlantilla[];
   /** false oculta el botón "Enviar prueba" (historial de Notificaciones). */
   mostrarPrueba?: boolean;
-  /** Historial de una sola plantilla (página de seguimiento): oculta el filtro de plantilla y el encabezado. */
+  /** Historial de una sola plantilla (página de seguimiento): oculta el filtro de plantilla y el envío de prueba. */
   plantillaFija?: string;
 }
 
@@ -92,26 +93,19 @@ export function EnvioEmailManager({ pagina, filtro, tipos, plantillas, mostrarPr
   };
 
   const opcionesTipo = tipos.map((t) => ({ value: t.codigo, label: t.codigo }));
-  const desde = pagina.total_elements === 0 ? 0 : pagina.page * pagina.size + 1;
-  const hasta = Math.min((pagina.page + 1) * pagina.size, pagina.total_elements);
-
   return (
-    <section className='flex flex-col gap-6'>
-      <div className={`flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between ${plantillaFija ? 'hidden' : ''}`}>
-        <ManagerHeader
-          icon={<HiOutlineInboxStack className='h-6 w-6' />}
-          title='Envíos'
-          description='Historial de la cola: estado de procesamiento, estado de entrega (webhooks), intentos por proveedor y fallback.'
-        />
-        {mostrarPrueba ? (
-          <Buttons className='inline-flex shrink-0 items-center gap-2' onClick={() => setProbando(true)}>
-            <HiOutlinePaperAirplane className='h-4 w-4' />
+    <section className='flex flex-col gap-4'>
+      {mostrarPrueba && !plantillaFija ? (
+        <div className='flex flex-wrap items-center justify-between gap-3'>
+          <h2 className='text-base font-semibold text-foreground'>Correos enviados</h2>
+          <Buttons size='sm' leftIcon={<HiOutlinePaperAirplane className='h-4 w-4' aria-hidden='true' />} onClick={() => setProbando(true)}>
             Enviar prueba
           </Buttons>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
       <FiltrosEnvios
+        key={JSON.stringify({ ...filtro, page: 0 })}
         filtro={filtro}
         tipos={opcionesTipo}
         plantillaFija={plantillaFija}
@@ -120,80 +114,78 @@ export function EnvioEmailManager({ pagina, filtro, tipos, plantillas, mostrarPr
       <PestanasEntrega filtro={plantillaFija ? { ...filtro, plantilla: undefined } : filtro} />
 
       {pagina.content.length === 0 ? (
-        <EmptyState title='No hay envíos' description='Ajusta los filtros o haz un envío de prueba.' />
+        <EmptyState title='No hay envíos' description='Ajusta los filtros o haz un envío.' />
       ) : (
-        <div className='overflow-x-auto rounded-2xl border border-border'>
-          <table className='w-full min-w-[1100px] text-sm'>
-            <thead className='bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground'>
-              <tr>
-                <th className='px-4 py-3'>Creado</th>
-                <th className='px-4 py-3'>Destinatario</th>
-                <th className='px-4 py-3'>Asunto</th>
-                <th className='px-4 py-3'>Tipo</th>
-                <th className='px-4 py-3'>Estado</th>
-                <th className='px-4 py-3'>Entrega</th>
-                <th className='px-4 py-3'>Proveedor</th>
-                <th className='px-4 py-3'>Intentos</th>
-                <th className='px-4 py-3'>Acciones</th>
-              </tr>
-            </thead>
-            <tbody className='divide-y divide-border'>
-              {pagina.content.map((e) => (
-                <tr key={e.envio_id} className='align-top hover:bg-muted/20'>
-                  <td className='whitespace-nowrap px-4 py-3 text-xs text-muted-foreground'>{fechaCorta(e.created_at)}</td>
-                  <td className='px-4 py-3'>
-                    <p className='font-medium text-foreground'>{e.destino_principal}</p>
-                    {(e.total_destinatarios ?? 1) > 1 ? <p className='text-xs text-muted-foreground'>+{(e.total_destinatarios ?? 1) - 1} más</p> : null}
-                  </td>
-                  <td className='max-w-xs px-4 py-3'>
-                    <p className='line-clamp-2'>{e.asunto}</p>
-                    {e.plantilla ? <p className='text-xs text-muted-foreground'>Plantilla {e.plantilla}</p> : null}
-                  </td>
-                  <td className='px-4 py-3 text-xs'>{e.tipo_mensaje}</td>
-                  <td className='px-4 py-3'>
-                    <EstadoEnvioBadge estado={e.estado} />
-                    {e.codigo_error ? <p className='mt-1 text-xs text-destructive'>{e.codigo_error}</p> : null}
-                  </td>
-                  <td className='px-4 py-3'><EstadoEntregaBadge estado={e.estado_entrega} /></td>
-                  <td className='px-4 py-3 text-xs'>{e.proveedor ? `${e.proveedor} / ${e.cuenta}` : '--'}</td>
-                  <td className='px-4 py-3 text-center'>{e.total_intentos ?? 0}</td>
-                  <td className='px-4 py-3'>
-                    <div className='flex flex-wrap gap-2'>
-                      <Buttons size='sm' variant='outline' onClick={() => setDetalle(e.envio_id)}>Detalle</Buttons>
-                      {e.estado === 'PENDIENTE' || e.estado === 'REINTENTO' ? (
-                        <Buttons size='sm' variant='ghost' className='text-destructive' loading={procesando === e.envio_id} onClick={() => accion(e, 'cancelar')}>
-                          Cancelar
-                        </Buttons>
-                      ) : null}
-                      {e.estado === 'FALLIDO' ? (
-                        <Buttons size='sm' variant='ghost' loading={procesando === e.envio_id} onClick={() => accion(e, 'reintentar')}>
-                          Reintentar
-                        </Buttons>
-                      ) : null}
-                    </div>
-                  </td>
+        <div className='overflow-hidden rounded-lg border border-border bg-card'>
+          <div className='relative overflow-x-auto'>
+            <table className='block w-full text-sm md:table md:min-w-[940px]'>
+              <thead className='hidden border-b border-border bg-muted/50 text-left text-xs text-muted-foreground md:table-header-group'>
+                <tr>
+                  <th scope='col' className='px-4 py-2.5 font-medium'>Creado</th>
+                  <th scope='col' className='px-4 py-2.5 font-medium'>Destinatario</th>
+                  <th scope='col' className='px-4 py-2.5 font-medium'>Estado</th>
+                  <th scope='col' className='px-4 py-2.5 font-medium'>Asunto</th>
+                  <th scope='col' className='px-4 py-2.5 font-medium'>Tipo</th>
+                  <th scope='col' className='px-4 py-2.5 font-medium'>Proveedor y cuenta</th>
+                  <th scope='col' className='px-4 py-2.5 text-right font-medium'>Intentos</th>
+                  <th scope='col' className='px-4 py-2.5 font-medium'>Entrega</th>
+                  <th scope='col' className='w-12 px-2 py-2.5'><span className='sr-only'>Acciones</span></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className='block divide-y divide-border md:table-row-group'>
+                {pagina.content.map((e) => {
+                  const cancelable = e.estado === 'PENDIENTE' || e.estado === 'REINTENTO';
+                  return (
+                    <tr
+                      key={e.envio_id}
+                      onClick={() => setDetalle(e.envio_id)}
+                      className={`grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] gap-x-3 px-4 py-3 transition-colors md:table-row md:p-0 ${detalle === e.envio_id ? 'bg-primary/10' : 'hover:bg-muted/40'}`}>
+                      <td className='order-2 whitespace-nowrap text-right text-xs tabular-nums text-muted-foreground md:px-4 md:py-2.5 md:text-left'>{fechaCorta(e.created_at)}</td>
+                      <td className='order-1 min-w-0 md:max-w-56 md:px-4 md:py-2.5'>
+                        {/* La fila entera abre el detalle; este botón es su acceso con teclado. */}
+                        <button type='button' className='block max-w-full truncate rounded font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' aria-label={`Ver detalle del correo a ${e.destino_principal}`}>
+                          {e.destino_principal}
+                        </button>
+                        {(e.total_destinatarios ?? 1) > 1 ? <p className='text-xs text-muted-foreground'>+{(e.total_destinatarios ?? 1) - 1} más</p> : null}
+                      </td>
+                      <td className='order-4 md:px-4 md:py-2.5'>
+                        <EstadoEnvioBadge estado={e.estado} />
+                        {e.codigo_error ? <p className='text-xs text-destructive'>{e.codigo_error}</p> : null}
+                      </td>
+                      <td className='order-3 min-w-0 md:w-1/3 md:max-w-0 md:px-4 md:py-2.5'>
+                        <p className='truncate'>{e.asunto}</p>
+                        {e.plantilla ? <p className='truncate text-xs text-muted-foreground'>{e.plantilla}</p> : null}
+                      </td>
+                      <td className='hidden whitespace-nowrap md:table-cell md:px-4 md:py-2.5'>{e.tipo_mensaje}</td>
+                      <td className='hidden whitespace-nowrap md:table-cell md:px-4 md:py-2.5'>{e.proveedor ? `${e.proveedor} / ${e.cuenta}` : '--'}</td>
+                      <td className='hidden text-right tabular-nums md:table-cell md:px-4 md:py-2.5'>{e.total_intentos ?? 0}</td>
+                      <td className='hidden md:table-cell md:px-4 md:py-2.5'><EstadoEntregaBadge estado={e.estado_entrega} /></td>
+                      {/* Este botón no debe abrir además el detalle de la fila. */}
+                      <td className={`order-5 col-span-2 md:px-2 md:py-1 ${cancelable || e.estado === 'FALLIDO' ? '' : 'hidden md:table-cell'}`} onClick={(ev) => ev.stopPropagation()}>
+                        {cancelable || e.estado === 'FALLIDO' ? (
+                          <Buttons
+                            size='sm'
+                            variant='link'
+                            className={`px-2 ${cancelable ? 'text-destructive hover:text-destructive' : ''}`}
+                            loading={procesando === e.envio_id}
+                            onClick={() => accion(e, cancelable ? 'cancelar' : 'reintentar')}>
+                            {cancelable ? 'Cancelar' : 'Reintentar'}
+                          </Buttons>
+                        ) : null}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <Paginacion page={pagina.page} size={pagina.size} total={pagina.total_elements} paginas={pagina.total_pages} onIr={irAPagina} />
         </div>
       )}
 
-      <div className='flex flex-wrap items-center justify-between gap-3 text-sm'>
-        <span className='text-muted-foreground'>
-          {desde}–{hasta} de {pagina.total_elements}
-        </span>
-        <div className='flex gap-2'>
-          <Buttons size='sm' variant='outline' disabled={pagina.page <= 0} onClick={() => irAPagina(pagina.page - 1)}>Anterior</Buttons>
-          <span className='px-2 py-1 text-muted-foreground'>Página {pagina.page + 1} de {Math.max(1, pagina.total_pages)}</span>
-          <Buttons size='sm' variant='outline' disabled={pagina.page + 1 >= pagina.total_pages} onClick={() => irAPagina(pagina.page + 1)}>Siguiente</Buttons>
-          <Buttons size='sm' variant='ghost' onClick={() => router.refresh()}>Actualizar</Buttons>
-        </div>
-      </div>
-
-      <Modal size='xl' title='Detalle del envío' open={detalle !== null} onOpenChange={(open) => !open && setDetalle(null)} hideDefaultFooter>
-        {detalle ? <DetalleEnvio envioId={detalle} /> : null}
-      </Modal>
+      <PanelLateral titulo='Detalle del envío' abierto={detalle !== null} onCerrar={() => setDetalle(null)}>
+        {detalle ? <DetalleEnvio key={detalle} envioId={detalle} /> : null}
+      </PanelLateral>
       <Modal size='lg' title='Enviar email de prueba' open={probando} onOpenChange={setProbando} hideDefaultFooter>
         <FormEnvioPrueba
           tipos={opcionesTipo}

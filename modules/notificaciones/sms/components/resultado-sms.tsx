@@ -2,44 +2,44 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { HiOutlineCheckCircle, HiOutlineClock, HiOutlineXCircle } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
-import { Link } from '@/shared/i18n/routing';
+import { Link, useRouter } from '@/shared/i18n/routing';
 import { EstadoEnvioBadge } from '@/modules/administre/email/shared';
 import { consultarSmsServerAction } from '@/app/[locale]/(protected)/notificaciones/sms/actions';
+import { AvisoDetenido, useAvanceEnvio } from '../../shared';
 import type { ISmsResultado } from '../models/sms.interface';
 
 const fecha = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('es-CO') : null);
 
 /**
- * Resultado de un SMS individual. Sale por la cola de notificacion: si al responder seguía en la cola
- * (reintento programado) se muestra "en proceso" y se puede consultar otra vez.
+ * Resultado de un SMS individual. Sale por la cola de notificacion: aparece "en proceso" al
+ * aceptarse y se actualiza solo hasta que termina.
  */
 export function ResultadoSms({ resultado: inicial, destino, onNuevo }: { resultado: ISmsResultado; destino: string; onNuevo: () => void }) {
   const [resultado, setResultado] = useState(inicial);
-  const [consultando, setConsultando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
   const ok = resultado.estado === 'ENVIADO';
   const enProceso = resultado.estado === 'EN_PROCESO';
 
-  const actualizar = async () => {
-    setConsultando(true);
-    setError(null);
-    const r = await consultarSmsServerAction(resultado.envio_id);
-    setConsultando(false);
-    if (r.success) setResultado(r.data);
-    else setError(r.error);
-  };
+  const consultar = useCallback(async () => {
+    const r = await consultarSmsServerAction(inicial.envio_id);
+    if (!r.success) return r.error;
+    setResultado(r.data);
+    if (r.data.estado !== 'EN_PROCESO') router.refresh(); // el historial debe mostrar el estado final
+    return null;
+  }, [inicial.envio_id, router]);
+  const { detenido, error, reanudar } = useAvanceEnvio(enProceso, consultar);
 
   const borde = ok ? 'border-primary/40 bg-primary/5' : enProceso ? 'border-amber-500/40 bg-amber-500/5' : 'border-destructive/40 bg-destructive/5';
   return (
-    <div role='status' className={`space-y-4 rounded-2xl border p-5 ${borde}`}>
+    <div role='status' className={`space-y-4 rounded-lg border p-5 ${borde}`}>
       <div className='flex items-center gap-3'>
         {ok ? (
           <HiOutlineCheckCircle className='h-8 w-8 text-primary' />
         ) : enProceso ? (
-          <HiOutlineClock className='h-8 w-8 text-amber-600' />
+          <HiOutlineClock className='h-8 w-8 text-amber-600 motion-safe:animate-pulse' />
         ) : (
           <HiOutlineXCircle className='h-8 w-8 text-destructive' />
         )}
@@ -75,10 +75,10 @@ export function ResultadoSms({ resultado: inicial, destino, onNuevo }: { resulta
       {enProceso ? (
         <p className='rounded-lg bg-background/60 p-3 text-sm'>
           En la cola de notificacion{resultado.estado_cola ? ` (${resultado.estado_cola})` : ''}
-          {resultado.proximo_intento ? `; próximo intento ${fecha(resultado.proximo_intento)}` : ''}. Se reintenta automáticamente.
+          {resultado.proximo_intento ? `; próximo intento ${fecha(resultado.proximo_intento)}` : ''}. El estado se actualiza solo.
         </p>
       ) : null}
-      {error ? <p className='text-sm text-destructive'>{error}</p> : null}
+      {enProceso && detenido ? <AvisoDetenido error={error} onReanudar={reanudar} /> : null}
       {resultado.codigo_error || resultado.detalle ? (
         <p className='rounded-lg bg-background/60 p-3 text-sm'>
           {resultado.codigo_error ? <span className='font-medium'>{resultado.codigo_error}: </span> : null}
@@ -87,11 +87,6 @@ export function ResultadoSms({ resultado: inicial, destino, onNuevo }: { resulta
       ) : null}
       <div className='flex flex-wrap gap-2'>
         <Buttons type='button' onClick={onNuevo}>Enviar otro</Buttons>
-        {enProceso ? (
-          <Buttons type='button' variant='outline' loading={consultando} disabled={consultando} onClick={actualizar}>
-            Actualizar estado
-          </Buttons>
-        ) : null}
         <Link href={`/notificaciones/envios?destino=${encodeURIComponent(destino)}`} className='inline-flex items-center rounded-md border border-border px-3 text-sm hover:bg-muted'>
           Ver en historial
         </Link>

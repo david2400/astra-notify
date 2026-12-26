@@ -5,17 +5,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
-import { HiOutlineKey } from 'react-icons/hi2';
-import { DataTable } from '@repo/ui/table/scenes';
+import { HiOutlinePower } from 'react-icons/hi2';
 import { Modal } from '@repo/ui/modals/scenes';
-import { Buttons } from '@repo/ui/buttons/scenes';
 import { Badge } from '@repo/ui/badges/scenes/badge';
 import { cambiarEstadoCuentaServerAction } from '@/app/[locale]/(protected)/administre/sms/cuentas/actions';
+import { DataTable } from '@/components/data-table';
+import { AccionesFila } from '@/components/data-table/acciones-fila';
 import { EmptyState } from '@/components/feedback/empty-state';
 import type { IProveedor } from '@/server/domains/administre/sms/proveedores/types';
 import { EstadoBadge } from '../../shared/components/estado-badge';
 import { ManagerHeader } from '../../shared/components/manager-header';
-import { TablaAdmin } from '../../shared/components/tabla-admin';
 import { NativeSelect } from '../../shared/components/native-select';
 import { confirmar, ejecutarAccion } from '../../shared/utils/feedback';
 import type { ICuenta } from '../models/cuenta.interface';
@@ -115,19 +114,14 @@ export function CuentaManager({ initialData, proveedores, proveedorId }: Props) 
         header: 'Acciones',
         enableSorting: false,
         cell: ({ row }) => (
-          <div className='flex gap-2'>
-            <Buttons size='sm' variant='outline' onClick={() => setEditando(row.original)}>
-              Editar
-            </Buttons>
-            <Buttons
-              size='sm'
-              variant='ghost'
-              loading={procesandoId === row.original.id}
-              className={row.original.eliminado ? '' : 'text-destructive hover:text-destructive/80'}
-              onClick={() => cambiarEstado(row.original)}>
-              {row.original.eliminado ? 'Activar' : 'Desactivar'}
-            </Buttons>
-          </div>
+          <AccionesFila
+            registro={row.original.codigo}
+            principal={{ label: 'Editar', onSelect: () => setEditando(row.original) }}
+            ocupado={procesandoId === row.original.id}
+            opciones={[
+              { label: row.original.eliminado ? 'Activar' : 'Desactivar', icon: HiOutlinePower, peligro: !row.original.eliminado, onSelect: () => cambiarEstado(row.original) },
+            ]}
+          />
         ),
       },
     ],
@@ -138,7 +132,6 @@ export function CuentaManager({ initialData, proveedores, proveedorId }: Props) 
   return (
     <section className='flex flex-col gap-6'>
       <ManagerHeader
-        icon={<HiOutlineKey className='h-6 w-6' />}
         title='Cuentas'
         description='Credenciales, remitente y parámetros con los que se envía por cada proveedor.'
         actionLabel='Nueva cuenta'
@@ -161,9 +154,7 @@ export function CuentaManager({ initialData, proveedores, proveedorId }: Props) 
       {cuentas.length === 0 ? (
         <EmptyState title='No hay cuentas' description='Registra una cuenta para poder usarla en las rutas.' />
       ) : (
-        <TablaAdmin minWidth={1150}>
-          <DataTable data={cuentas} columns={columns} className='py-2' />
-        </TablaAdmin>
+        <DataTable data={cuentas} columns={columns} anchoMinimo={1000} />
       )}
 
       <Modal size='lg' title='Nueva cuenta' open={creando} onOpenChange={setCreando} hideDefaultFooter>

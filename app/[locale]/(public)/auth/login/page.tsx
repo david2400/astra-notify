@@ -3,7 +3,7 @@
 import { Login } from "@/modules/auth/login/components/form";
 import { OIDC_HABILITADO } from "@/auth";
 import { rutaRetornoSegura } from "@/server/lib/ruta-retorno";
-import { Metadata } from "next";
+import { type Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 export async function generateMetadata({

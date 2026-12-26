@@ -28,7 +28,8 @@
  *   --secondary          color secundario de UI
  *   --destructive        color de error / eliminar / estado inactivo
  *   --success/--warning  estados positivos y de advertencia
- *   --background/foreground  fondo y texto base
+ *   --lienzo              fondo de la página, detrás de las tarjetas
+ *   --background/foreground  fondo de campos y texto base
  *   --card                fondo de tarjetas
  *   --popover             fondo de menús, dropdowns y popovers
  *   --muted               fondo/texto atenuado (subtítulos, placeholders)
@@ -40,39 +41,41 @@
  */
 :root {
   color-scheme: light;
-  --background: 220 35% 97%;
+  --background: 0 0% 100%;
   --foreground: 224 21% 18%;
-  --muted: 215 31% 92%;
-  --muted-foreground: 223 13% 40%;
+  --lienzo: 216 28% 97%;
+  --muted: 216 28% 95%;
+  --muted-foreground: 220 12% 40%;
   --card: 0 0% 100%;
   --card-foreground: 225 20% 16%;
   --popover: 0 0% 100%;
   --popover-foreground: 225 20% 16%;
-  --border: 214 31% 90%;
-  --input: 214 31% 90%;
-  --ring: 221 44% 46%;
+  --border: 216 24% 89%;
+  --input: 216 20% 82%;
+  --ring: 221 72% 50%;
   --accent: 221 65% 97%;
   --accent-foreground: 225 25% 20%;
-  --primary: 221 74% 58%;
+  --primary: 221 72% 50%;
   --primary-foreground: 0 0% 100%;
-  --primary-border: 221 74% 40%;
-  --secondary: 220 18% 95%;
+  --primary-border: 221 72% 50%;
+  --secondary: 216 28% 95%;
   --secondary-foreground: 223 15% 32%;
-  --secondary-border: 220 18% 70%;
-  --destructive: 0 84% 60%;
+  --secondary-border: 216 24% 89%;
+  --destructive: 0 72% 43%;
   --destructive-foreground: 0 0% 100%;
-  --destructive-border: 0 84% 42%;
-  --success: 152 62% 38%;
+  --destructive-border: 0 72% 43%;
+  --success: 152 68% 30%;
   --success-foreground: 0 0% 100%;
   --warning: 38 92% 50%;
   --warning-foreground: 30 45% 16%;
-  --radius: 0.9rem;
+  --radius: 0.5rem;
 }
 
 .dark {
   color-scheme: dark;
   --background: 220 15% 10%;
   --foreground: 216 15% 88%;
+  --lienzo: 220 15% 8%;
   --muted: 218 15% 17%;
   --muted-foreground: 222 12% 66%;
   --card: 220 15% 12%;
@@ -116,6 +119,7 @@
 @theme inline {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
+  --color-lienzo: hsl(var(--lienzo));
 
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
@@ -172,19 +176,7 @@
 }
 
 body {
-  /*
-   * `hsla(var(--primary), 0.12)` era sintaxis inválida: las variables guardan
-   * el color separado por espacios ("221 74% 58%"), así que la coma antes del
-   * alpha invalidaba el gradiente y, con él, TODA la declaración `background`.
-   * El resultado era un `body` transparente que dejaba ver el lienzo del
-   * navegador (blanco o negro según el tema del sistema).
-   */
-  background: radial-gradient(
-      circle at top left,
-      hsl(var(--primary) / 0.12),
-      transparent 55%
-    ),
-    hsl(var(--background));
+  background: hsl(var(--lienzo));
   color: hsl(var(--foreground));
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
     'Segoe UI', sans-serif;
@@ -193,9 +185,73 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-.main-content {
-  padding-top: 1rem;
-  min-height: calc(100vh - 5rem);
+/**
+ * Ajustes de los componentes de @repo/ui para esta app. El paquete es compartido y trae sombras,
+ * esquinas de 0.9rem y desplazamiento al pasar el cursor: aquí se dejan planos y con el radio de los
+ * tokens. Van fuera de las capas de Tailwind para ganar a las utilidades del componente.
+ */
+[data-slot='button'],
+[data-slot='input'],
+[data-slot='textarea'],
+[data-slot='select-trigger'] {
+  border-radius: var(--radius-md);
+  translate: none;
+}
+
+[data-slot='button'] {
+  box-shadow: none;
+}
+
+/* Buttons envuelve su contenido en un span: sin esto el icono queda pegado al texto. */
+[data-slot='button'] > span {
+  gap: 0.375rem;
+}
+
+[data-slot='button']:focus-visible {
+  box-shadow: 0 0 0 2px hsl(var(--card)), 0 0 0 4px hsl(var(--ring));
+}
+
+[data-slot='input'],
+[data-slot='textarea'],
+[data-slot='select-trigger'] {
+  border-color: hsl(var(--input));
+  background-color: hsl(var(--background));
+  box-shadow: none;
+}
+
+[data-slot='input']:focus-visible,
+[data-slot='textarea']:focus-visible,
+[data-slot='select-trigger']:focus-visible {
+  border-color: hsl(var(--ring));
+  box-shadow: 0 0 0 3px hsl(var(--ring) / 0.2);
+}
+
+[data-slot='input'][aria-invalid='true'],
+[data-slot='textarea'][aria-invalid='true'],
+[data-slot='select-trigger'][aria-invalid='true'] {
+  border-color: hsl(var(--destructive));
+}
+
+/* Los modales de @repo/ui no son bloqueantes y Radix no les pinta fondo: esta sombra separa el modal de la página. */
+[data-slot='dialog-content'] {
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 100vmax hsl(222 40% 12% / 0.4);
+}
+
+[data-slot='badge'] {
+  border-radius: var(--radius-sm);
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* La variante outline de @repo/ui baja la opacidad del texto y no llega a 4.5:1. */
+[data-slot='badge'][class~='text-muted-foreground/80'] {
+  color: hsl(var(--muted-foreground));
 }
 
 .menu-content {

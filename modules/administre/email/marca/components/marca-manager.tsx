@@ -3,7 +3,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { HiOutlineArchiveBox, HiOutlineArrowUturnLeft, HiOutlinePencilSquare, HiOutlinePlus, HiOutlineSwatch, HiOutlineTrash } from 'react-icons/hi2';
+import { HiOutlineArchiveBox, HiOutlineArrowUturnLeft, HiOutlinePencilSquare, HiOutlinePlus, HiOutlineTrash } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
 import { Badge } from '@repo/ui/badges/scenes/badge';
 import { Modal } from '@repo/ui/modals/scenes';
@@ -13,6 +13,7 @@ import {
   guardarMarcaEmailServerAction,
   listarComponentesEmailServerAction,
 } from '@/app/[locale]/(protected)/administre/email/marca/actions';
+import { useRouter } from '@/shared/i18n/routing';
 import type { CategoriaComponente, IComponente, IGuardarMarca, IMarca } from '@/server/domains/administre/email/disenos/types';
 import { ManagerHeader } from '../../shared/components/manager-header';
 import { confirmar, ejecutarAccion } from '../../shared/utils/feedback';
@@ -93,6 +94,7 @@ export function MarcaEmailManager({ marca, componentes }: { marca: IMarca; compo
   }));
   const [guardando, setGuardando] = useState(false);
   const [tocado, setTocado] = useState(false);
+  const router = useRouter();
   const set = (k: Campo) => (valor: string | number) => {
     setTocado(true);
     setV((p) => ({ ...p, [k]: valor }));
@@ -133,20 +135,22 @@ export function MarcaEmailManager({ marca, componentes }: { marca: IMarca; compo
     };
     const ok = await ejecutarAccion(() => guardarMarcaEmailServerAction(payload), { exito: 'Marca guardada', error: 'No se pudo guardar la marca.' });
     setGuardando(false);
-    if (ok) setTocado(false);
+    if (ok) {
+      setTocado(false);
+      router.refresh();
+    }
   };
 
   return (
     <section className='flex flex-col gap-8'>
       <ManagerHeader
-        icon={<HiOutlineSwatch className='h-6 w-6' />}
         title='Marca y componentes'
         description='La identidad que usan las secciones prediseñadas del editor de plantillas y el botón "Aplicar marca". Los componentes guardados se reutilizan en cualquier plantilla.'
       />
 
       <div className='grid gap-6 xl:grid-cols-[minmax(0,520px)_minmax(0,1fr)]'>
         <div className='space-y-6'>
-          <section className='space-y-4 rounded-2xl border border-border bg-card p-5'>
+          <section className='space-y-4 rounded-lg border border-border bg-card p-5'>
             <h2 className='font-semibold text-foreground'>Identidad</h2>
             <Etiqueta texto='Nombre de la empresa' error={errores.nombre_empresa}>
               <input className={claseInput} value={v.nombre_empresa} maxLength={150} onChange={(e) => set('nombre_empresa')(e.target.value)} />
@@ -177,7 +181,7 @@ export function MarcaEmailManager({ marca, componentes }: { marca: IMarca; compo
             </Etiqueta>
           </section>
 
-          <section className='space-y-4 rounded-2xl border border-border bg-card p-5'>
+          <section className='space-y-4 rounded-lg border border-border bg-card p-5'>
             <h2 className='font-semibold text-foreground'>Colores</h2>
             <div className='grid gap-4 sm:grid-cols-2'>
               <Color etiqueta='Principal (encabezados, banners)' valor={v.color_primario} onChange={set('color_primario')} error={errores.color_primario} />
@@ -188,7 +192,7 @@ export function MarcaEmailManager({ marca, componentes }: { marca: IMarca; compo
             </div>
           </section>
 
-          <section className='space-y-4 rounded-2xl border border-border bg-card p-5'>
+          <section className='space-y-4 rounded-lg border border-border bg-card p-5'>
             <h2 className='font-semibold text-foreground'>Contacto y pie de página</h2>
             <div className='grid gap-4 sm:grid-cols-2'>
               <Etiqueta texto='Dirección'>
@@ -231,7 +235,7 @@ export function MarcaEmailManager({ marca, componentes }: { marca: IMarca; compo
             </div>
           </section>
 
-          <div className='sticky bottom-0 z-10 flex items-center justify-between gap-2 rounded-2xl border border-border bg-card/95 p-3 backdrop-blur'>
+          <div className='sticky bottom-0 z-10 flex items-center justify-between gap-2 rounded-lg border border-border bg-card/95 p-3 backdrop-blur'>
             <span className='text-xs text-muted-foreground'>{marca.id ? `Última actualización: ${fechaCorta(marca.updated_at ?? marca.created_at)}` : 'Aún no se ha guardado: se usan valores por defecto.'}</span>
             <Buttons type='button' loading={guardando} disabled={hayErrores} onClick={() => void guardar()}>
               Guardar marca
@@ -241,7 +245,7 @@ export function MarcaEmailManager({ marca, componentes }: { marca: IMarca; compo
 
         <div className='space-y-2 xl:sticky xl:top-4 xl:self-start'>
           <h2 className='font-semibold text-foreground'>Vista previa</h2>
-          <p className='text-xs text-muted-foreground'>Así se ven las secciones prediseñadas con tu marca. Las plantillas existentes no cambian: usa "Aplicar marca" en el editor.</p>
+          <p className='text-xs text-muted-foreground'>Así se ven las secciones prediseñadas con tu marca. Las plantillas existentes no cambian: usa «Aplicar marca» en el editor.</p>
           <VistaDispositivos html={html || '<p style="font-family:sans-serif;color:#888;padding:24px">Generando…</p>'} alto={720} />
         </div>
       </div>
@@ -257,10 +261,12 @@ function ComponentesGuardados({ inicial }: { inicial: IComponente[] }) {
   const [editando, setEditando] = useState<IComponente | null>(null);
   const [form, setForm] = useState({ nombre: '', categoria: 'CONTENIDO' as CategoriaComponente, descripcion: '' });
   const [verArchivados, setVerArchivados] = useState(false);
+  const router = useRouter();
 
   const recargar = async () => {
     const r = await listarComponentesEmailServerAction(true);
     if (r.success) setLista(r.data);
+    router.refresh();
   };
 
   const estado = async (c: IComponente, eliminado: boolean) => {
@@ -298,7 +304,7 @@ function ComponentesGuardados({ inicial }: { inicial: IComponente[] }) {
       <div className='flex flex-wrap items-end justify-between gap-2'>
         <div>
           <h2 className='text-xl font-semibold tracking-tight text-foreground'>Componentes guardados</h2>
-          <p className='text-sm text-muted-foreground'>Se crean desde el editor: selecciona un bloque y usa el ícono de marcador "Guardar como componente".</p>
+          <p className='text-sm text-muted-foreground'>Se crean desde el editor: selecciona un bloque y usa el ícono de marcador «Guardar como componente».</p>
         </div>
         <label className='flex items-center gap-2 text-sm text-muted-foreground'>
           <input type='checkbox' className='h-4 w-4 accent-primary' checked={verArchivados} onChange={(e) => setVerArchivados(e.target.checked)} />
@@ -306,9 +312,9 @@ function ComponentesGuardados({ inicial }: { inicial: IComponente[] }) {
         </label>
       </div>
       {visibles.length ? (
-        <div className='overflow-x-auto rounded-2xl border border-border'>
+        <div className='relative overflow-x-auto rounded-lg border border-border bg-card'>
           <table className='w-full min-w-[720px] text-sm'>
-            <thead className='bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground'>
+            <thead className='bg-muted/40 text-left text-xs text-muted-foreground'>
               <tr>
                 <th className='px-4 py-3'>Componente</th>
                 <th className='px-4 py-3'>Categoría</th>
@@ -357,7 +363,7 @@ function ComponentesGuardados({ inicial }: { inicial: IComponente[] }) {
           </table>
         </div>
       ) : (
-        <p className='rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground'>Aún no hay componentes guardados.</p>
+        <p className='rounded-lg border border-dashed border-input bg-card p-8 text-center text-sm text-muted-foreground'>Aún no hay componentes guardados.</p>
       )}
 
       <Modal size='md' title='Editar componente' open={editando !== null} onOpenChange={(o) => !o && setEditando(null)} hideDefaultFooter>

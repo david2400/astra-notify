@@ -66,7 +66,7 @@ export function Adjuntos({ archivos, onChange, onError }: Props) {
         </span>
       </div>
       {archivos.length ? (
-        <ul className='divide-y divide-border rounded-xl border border-border text-sm'>
+        <ul className='divide-y divide-border rounded-lg border border-border text-sm'>
           {archivos.map((a, i) => (
             <li key={`${a.name}-${i}`} className='flex items-center gap-3 px-3 py-2'>
               <HiOutlinePaperClip className='h-4 w-4 shrink-0 text-muted-foreground' />

@@ -3,7 +3,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Badge } from '@repo/ui/badges/scenes/badge';
 import { obtenerEnvioSmsServerAction } from '@/app/[locale]/(protected)/notificaciones/envios/actions';
 import { EstadoEnvioBadge } from '@/modules/administre/email/shared';
 import { fechaSms, type ISmsEnvio } from '../models/envio.interface';
@@ -30,7 +29,7 @@ export function DetalleSms({ envioId }: { envioId: string }) {
 
   return (
     <div className='space-y-4 text-sm'>
-      <dl className='grid grid-cols-2 gap-3 md:grid-cols-3'>
+      <dl className='grid grid-cols-2 gap-3'>
         <div><dt className='text-xs text-muted-foreground'>Envío</dt><dd className='break-all font-mono text-xs'>{envio.envio_id}</dd></div>
         <div><dt className='text-xs text-muted-foreground'>Estado</dt><dd><EstadoEnvioBadge estado={envio.estado} /></dd></div>
         <div><dt className='text-xs text-muted-foreground'>Destino</dt><dd>{envio.destino}</dd></div>
@@ -52,34 +51,24 @@ export function DetalleSms({ envioId }: { envioId: string }) {
         </p>
       ) : null}
       {envio.intentos?.length ? (
-        <div className='overflow-x-auto rounded-xl border border-border'>
-          <table className='w-full text-xs'>
-            <thead className='bg-muted/40 text-left uppercase tracking-wider text-muted-foreground'>
-              <tr>
-                <th className='px-3 py-2'>Paso</th>
-                <th className='px-3 py-2'>Intento</th>
-                <th className='px-3 py-2'>Proveedor / cuenta</th>
-                <th className='px-3 py-2'>Resultado</th>
-                <th className='px-3 py-2'>HTTP</th>
-                <th className='px-3 py-2'>Duración</th>
-                <th className='px-3 py-2'>Detalle</th>
-              </tr>
-            </thead>
-            <tbody className='divide-y divide-border'>
-              {envio.intentos.map((i, n) => (
-                <tr key={n}>
-                  <td className='px-3 py-2'>{i.paso_orden}</td>
-                  <td className='px-3 py-2'>{i.nro_intento}</td>
-                  <td className='px-3 py-2'>{i.proveedor ?? '--'} / {i.cuenta ?? '--'}</td>
-                  <td className='px-3 py-2'>{i.exitoso ? <Badge variant='default'>Éxito</Badge> : <Badge variant='destructive'>Falló</Badge>}</td>
-                  <td className='px-3 py-2'>{i.http_status ?? '--'}</td>
-                  <td className='px-3 py-2'>{i.duracion_ms} ms</td>
-                  <td className='max-w-xs px-3 py-2 text-muted-foreground'>{i.detalle ?? ''}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <section className='space-y-2'>
+          <h3 className='text-sm font-semibold text-foreground'>Intentos</h3>
+          <ol className='space-y-4 border-l border-border pl-4'>
+            {envio.intentos.map((i, n) => (
+              <li key={n} className='relative'>
+                <span className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-card ${i.exitoso ? 'bg-success' : 'bg-destructive'}`} aria-hidden='true' />
+                <p className='font-medium text-foreground'>
+                  {i.proveedor ?? '--'} / {i.cuenta ?? '--'}: {i.exitoso ? 'enviado' : 'falló'}
+                </p>
+                <p className='text-xs text-muted-foreground'>
+                  Paso {i.paso_orden}, intento {i.nro_intento} · {i.http_status ? `HTTP ${i.http_status} · ` : ''}
+                  {i.duracion_ms} ms{i.fecha ? ` · ${fechaSms(i.fecha)}` : ''}
+                </p>
+                {i.detalle ? <p className='mt-0.5 break-words text-xs text-muted-foreground'>{i.detalle}</p> : null}
+              </li>
+            ))}
+          </ol>
+        </section>
       ) : null}
     </div>
   );

@@ -99,7 +99,7 @@ async function handleResponse<T>(response: Response): Promise<T> {
     const serverError = new ServerApiError({
       message: errorMessage,
       status: response.status,
-      code: (body as any)?.code,
+      code: (body as { code?: string } | null)?.code,
       details: body,
     });
 
@@ -117,6 +117,10 @@ async function handleResponse<T>(response: Response): Promise<T> {
   return (texto ? JSON.parse(texto) : undefined) as T;
 }
 
+/** Cuerpo de error sin contrato fijo: cada servicio usa sus propias propiedades. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type CuerpoError = Record<string, any>;
+
 // Helper function to extract error messages from various response formats
 function extractErrorMessage(body: unknown, status: number): string {
   // If body is null or undefined, return status-based message
@@ -131,7 +135,7 @@ function extractErrorMessage(body: unknown, status: number): string {
 
   // If body is an object, try to extract the message from common properties
   if (typeof body === 'object' && body !== null) {
-    const bodyObj = body as any;
+    const bodyObj = body as CuerpoError;
     
     // Common error message properties in order of preference
     // sms_gateway SmsErrorResponse de plantillas: { detalle, errores: [{ variable, codigo, mensaje }] }
@@ -200,6 +204,41 @@ function extractErrorMessage(body: unknown, status: number): string {
   return `API request failed with status ${status}`;
 }
 
+// ─── Tiempo máximo ──────────────────────────────────────────────────────────
+
+/** Sin esto, un servicio colgado deja la pantalla esperando minutos. Los archivos incluyen el tiempo de subida. */
+const TIEMPO_MAXIMO = { lectura: 30_000, escritura: 60_000, archivo: 120_000 } as const;
+
+function tiempoMaximo(method: string, body: unknown): number {
+  if (method === 'GET') return TIEMPO_MAXIMO.lectura;
+  return body instanceof FormData ? TIEMPO_MAXIMO.archivo : TIEMPO_MAXIMO.escritura;
+}
+
+/** Rechaza con un 504 si `operacion` no termina a tiempo. `alVencer` permite cortar la petición. */
+async function conTiempoMaximo<T>(operacion: Promise<T>, ms: number, method: string, alVencer?: () => void): Promise<T> {
+  let temporizador: ReturnType<typeof setTimeout> | undefined;
+  const limite = new Promise<never>((_, rechazar) => {
+    temporizador = setTimeout(() => {
+      rechazar(
+        new ServerApiError({
+          message:
+            `El servicio no respondió en ${Math.round(ms / 1000)} segundos. ` +
+            // Una escritura pudo completarse aunque la respuesta no llegara.
+            (method === 'GET' ? 'Intenta de nuevo.' : 'Es posible que la operación sí se haya completado: verifícalo antes de repetirla.'),
+          status: 504,
+          code: 'TIEMPO_AGOTADO',
+        }),
+      );
+      alVencer?.();
+    }, ms);
+  });
+  try {
+    return await Promise.race([operacion, limite]);
+  } finally {
+    clearTimeout(temporizador);
+  }
+}
+
 // ─── Core fetch wrapper ─────────────────────────────────────────────────────
 
 async function serverRequest<T>(
@@ -212,7 +251,7 @@ async function serverRequest<T>(
   } = {},
 ): Promise<T> {
   try {
-    const { body, params, revalidate, tags, signal, headers: extraHeaders, baseUrl } = opts;
+    const { body, params, revalidate, tags, signal, headers: extraHeaders, baseUrl, timeoutMs } = opts;
 
     const [authHeaders, fwdHeaders] = await Promise.all([
       getAuthHeaders(),
@@ -254,10 +293,16 @@ async function serverRequest<T>(
     }
 
     if (env.isDev) {
+      // eslint-disable-next-line no-console -- traza solo en desarrollo
       console.log(`[server-fetch] ${method} ${url}`);
     }
-    const response = await fetch(url, fetchOptions);
-    return handleResponse<T>(response);
+
+    // En las lecturas no se corta la petición, solo se deja de esperar: con un `signal`, React no comparte las
+    // lecturas iguales de una misma página y los catálogos se pedirían varias veces.
+    const corte = method === 'GET' ? undefined : new AbortController();
+    if (corte) fetchOptions.signal = signal ? AbortSignal.any([signal, corte.signal]) : corte.signal;
+    const operacion = fetch(url, fetchOptions).then((response) => handleResponse<T>(response));
+    return await conTiempoMaximo(operacion, timeoutMs ?? tiempoMaximo(method, body), method, () => corte?.abort());
   } catch (error) {
     console.error(error);
     throw error;

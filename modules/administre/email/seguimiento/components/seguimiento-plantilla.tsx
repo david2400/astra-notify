@@ -2,7 +2,7 @@
 
 'use client';
 
-import { HiOutlineArrowLeft, HiOutlineDocumentDuplicate, HiOutlinePencilSquare } from 'react-icons/hi2';
+import { HiOutlineDocumentDuplicate, HiOutlinePencilSquare } from 'react-icons/hi2';
 import { Badge } from '@repo/ui/badges/scenes/badge';
 import { Link } from '@/shared/i18n/routing';
 import type { IPlantilla } from '@/server/domains/administre/email/plantillas/types';
@@ -28,16 +28,9 @@ export function SeguimientoPlantilla({ plantilla, estadisticas, pagina, filtro, 
   const codigo = encodeURIComponent(plantilla.codigo);
   return (
     <section className='mx-auto flex w-full max-w-[1500px] flex-col gap-8'>
-      <Link
-        href='/administre/email/plantillas'
-        className='inline-flex w-fit items-center gap-2 rounded-lg text-sm font-medium text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
-        <HiOutlineArrowLeft className='h-4 w-4' aria-hidden='true' />
-        Volver a plantillas
-      </Link>
       <header className='flex flex-col gap-4 border-b border-border pb-5 md:flex-row md:items-end md:justify-between'>
         <div className='space-y-2'>
-          <p className='text-xs font-medium uppercase tracking-wider text-muted-foreground'>Administración Email / Plantillas / Seguimiento</p>
-          <h1 className='text-2xl font-bold tracking-tight text-foreground sm:text-3xl'>{plantilla.nombre}</h1>
+          <h1 className='text-xl font-semibold tracking-tight text-foreground sm:text-2xl'>{plantilla.nombre}</h1>
           <div className='flex flex-wrap items-center gap-2 text-sm text-muted-foreground'>
             <span className='font-mono'>{plantilla.codigo}</span>
             <Badge variant='outline'>Versión {plantilla.version}</Badge>

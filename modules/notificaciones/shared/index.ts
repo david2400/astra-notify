@@ -1,9 +1,11 @@
-export { NotificacionesNav } from './components/notificaciones-nav';
 export { SelectorModo, type ModoEnvio } from './components/selector-modo';
 export { CargaDestinatarios } from './components/carga-destinatarios';
 export { ErrorCarga } from './components/error-carga';
 export { CamposVariables, variablesFaltantes, soloConValor, aplicarVariables, type VariableCampo } from './components/campos-variables';
 export { Bloque, OpcionRadio, AvisoError } from './components/campo';
+export { ResumenEnvio, type FilaResumen } from './components/resumen-envio';
+export { AvanceLote, AvisoDetenido } from './components/avance-envio';
+export { useAvanceEnvio } from './hooks/use-avance-envio';
 export { NOTIFICACIONES_SECCIONES } from './utils/secciones';
 export { leerDestinatarios, descargarCsv, type FilaDestinatario, type LecturaDestinatarios } from './utils/csv';
 export { calcularSegmentos, TELEFONO, normalizarTelefono, type Segmentos } from './utils/sms';

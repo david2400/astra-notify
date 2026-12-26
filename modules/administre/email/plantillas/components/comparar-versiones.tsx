@@ -41,7 +41,7 @@ function Diff({ a, b }: { a: string[]; b: string[] }) {
         <span className='font-semibold text-emerald-700 dark:text-emerald-400'>+{agregadas}</span> ·{' '}
         <span className='font-semibold text-destructive'>−{cambios.length - agregadas}</span> líneas
       </p>
-      <div className='max-h-[520px] overflow-auto rounded-xl border border-border bg-background font-mono text-[12px] leading-5'>
+      <div className='max-h-[520px] overflow-auto rounded-lg border border-border bg-background font-mono text-[12px] leading-5'>
         {conContexto(lineas).map((l, i) =>
           l.tipo === 'salto' ? (
             <div key={i} className='border-y border-border bg-muted/50 px-3 py-0.5 text-[11px] text-muted-foreground'>
@@ -51,8 +51,8 @@ function Diff({ a, b }: { a: string[]; b: string[] }) {
             <div
               key={i}
               className={`grid grid-cols-[3rem_3rem_1rem_minmax(0,1fr)] ${l.tipo === 'agregada' ? 'bg-emerald-500/10' : l.tipo === 'eliminada' ? 'bg-destructive/10' : ''}`}>
-              <span className='select-none pr-2 text-right text-muted-foreground/70'>{l.a ?? ''}</span>
-              <span className='select-none pr-2 text-right text-muted-foreground/70'>{l.b ?? ''}</span>
+              <span className='select-none pr-2 text-right text-muted-foreground'>{l.a ?? ''}</span>
+              <span className='select-none pr-2 text-right text-muted-foreground'>{l.b ?? ''}</span>
               <span className={`select-none ${l.tipo === 'agregada' ? 'text-emerald-700' : l.tipo === 'eliminada' ? 'text-destructive' : ''}`}>
                 {l.tipo === 'agregada' ? '+' : l.tipo === 'eliminada' ? '−' : ''}
               </span>
@@ -81,9 +81,9 @@ function DiffDatos({ a, b }: { a: IPlantillaVersion; b: IPlantillaVersion }) {
   });
   if (!filas.length) return <p className='text-sm text-muted-foreground'>Asunto, tipo y variables iguales.</p>;
   return (
-    <div className='overflow-x-auto rounded-xl border border-border'>
+    <div className='relative overflow-x-auto rounded-lg border border-border bg-card'>
       <table className='w-full text-sm'>
-        <thead className='bg-muted/50 text-left text-xs uppercase tracking-wider text-muted-foreground'>
+        <thead className='bg-muted/50 text-left text-xs text-muted-foreground'>
           <tr>
             <th className='px-3 py-2'>Campo</th>
             <th className='px-3 py-2'>v{a.version}</th>

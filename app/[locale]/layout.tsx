@@ -4,8 +4,6 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 // import {SessionProvider} from 'next-auth/react';
-// import { ReduxProvider } from "@/lib/providers/reduxProvider";
-import { QueryProvider } from "@/lib/query-client";
 import { routing } from "@/shared/i18n/routing";
 
 export default async function LocaleLayout({
@@ -24,13 +22,9 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <QueryProvider>
-      <NextIntlClientProvider messages={messages} locale={locale}>
-        {/* <ReduxProvider> */}
-        {/* La barra y el pie van en (protected)/layout.tsx: el login ocupa toda la pantalla. */}
-        {children}
-        {/* </ReduxProvider> */}
-      </NextIntlClientProvider>
-    </QueryProvider>
+    <NextIntlClientProvider messages={messages} locale={locale}>
+      {/* La barra y el pie van en (protected)/layout.tsx: el login ocupa toda la pantalla. */}
+      {children}
+    </NextIntlClientProvider>
   );
 }

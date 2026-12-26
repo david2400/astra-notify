@@ -2,11 +2,13 @@
 
 'use client';
 
+import { useCallback, useState } from 'react';
 import { HiOutlineCheckCircle, HiOutlineClock, HiOutlineXCircle } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
-import { Link } from '@/shared/i18n/routing';
+import { consultarEmailServerAction } from '@/app/[locale]/(protected)/notificaciones/correo/actions';
+import { Link, useRouter } from '@/shared/i18n/routing';
 import { EstadoEnvioBadge } from '@/modules/administre/email/shared';
-import { fechaLocal } from '../../shared';
+import { AvisoDetenido, fechaLocal, useAvanceEnvio } from '../../shared';
 import type { IEmailResultado } from '../models/correo.interface';
 
 const TITULOS: Record<string, string> = {
@@ -18,15 +20,28 @@ const TITULOS: Record<string, string> = {
   EN_PROCESO: 'Correo en proceso',
 };
 
-/** Resultado de un correo individual encolado en notificacion (con el estado del proveedor si se esperó). */
-export function ResultadoCorreo({ resultado, destino, onNuevo }: { resultado: IEmailResultado; destino: string; onNuevo: () => void }) {
+/** Correo individual encolado en notificacion: el estado se actualiza solo hasta que el proveedor responde (salvo si es programado). */
+export function ResultadoCorreo({ resultado: inicial, destino, onNuevo }: { resultado: IEmailResultado; destino: string; onNuevo: () => void }) {
+  const [resultado, setResultado] = useState(inicial);
+  const router = useRouter();
   const ok = resultado.estado === 'ENVIADO';
   const fallo = resultado.estado === 'FALLIDO' || resultado.estado === 'CANCELADO';
+  const enCurso = !ok && !fallo && !resultado.programado_para;
+
+  const consultar = useCallback(async () => {
+    const r = await consultarEmailServerAction(inicial.envio_id);
+    if (!r.success) return r.error;
+    setResultado({ ...r.data, duplicado: inicial.duplicado });
+    if (['ENVIADO', 'FALLIDO', 'CANCELADO'].includes(r.data.estado)) router.refresh(); // el historial debe mostrar el estado final
+    return null;
+  }, [inicial, router]);
+  const { detenido, error, reanudar } = useAvanceEnvio(enCurso, consultar);
+
   const Icono = ok ? HiOutlineCheckCircle : fallo ? HiOutlineXCircle : HiOutlineClock;
   return (
-    <div role='status' className={`space-y-4 rounded-2xl border p-5 ${fallo ? 'border-destructive/40 bg-destructive/5' : 'border-primary/40 bg-primary/5'}`}>
+    <div role='status' className={`space-y-4 rounded-lg border p-5 ${fallo ? 'border-destructive/40 bg-destructive/5' : enCurso ? 'border-amber-500/40 bg-amber-500/5' : 'border-primary/40 bg-primary/5'}`}>
       <div className='flex items-center gap-3'>
-        <Icono className={`h-8 w-8 ${fallo ? 'text-destructive' : 'text-primary'}`} />
+        <Icono className={`h-8 w-8 ${fallo ? 'text-destructive' : enCurso ? 'text-amber-600 motion-safe:animate-pulse' : 'text-primary'}`} />
         <div>
           <p className='text-lg font-semibold text-foreground'>{resultado.programado_para && resultado.estado === 'PENDIENTE' ? 'Correo programado' : TITULOS[resultado.estado] ?? resultado.estado}</p>
           <p className='text-sm text-muted-foreground'>
@@ -65,7 +80,9 @@ export function ResultadoCorreo({ resultado, destino, onNuevo }: { resultado: IE
           {resultado.detalle_error}
         </p>
       ) : null}
-      {!ok && !fallo ? <p className='text-xs text-muted-foreground'>La cola de notificacion lo entrega a email_gateway, que lo envía en segundo plano; consulta el estado y la entrega en el historial.</p> : null}
+      {enCurso && detenido ? <AvisoDetenido error={error} onReanudar={reanudar} /> : null}
+      {enCurso && !detenido ? <p className='text-sm text-muted-foreground'>El estado se actualiza solo. Puedes salir de esta pantalla: el envío continúa y queda en el historial.</p> : null}
+      {resultado.programado_para && !ok && !fallo ? <p className='text-sm text-muted-foreground'>Saldrá a la hora programada; consulta el estado y la entrega en el historial.</p> : null}
       <div className='flex flex-wrap gap-2'>
         <Buttons type='button' onClick={onNuevo}>Enviar otro</Buttons>
         <Link href={`/notificaciones/envios/correo?destino=${encodeURIComponent(destino)}`} className='inline-flex items-center rounded-md border border-border px-3 text-sm hover:bg-muted'>

@@ -12,7 +12,7 @@ export function VistaHtml({ html, titulo = 'Vista previa del email', alto = 420 
       title={titulo}
       sandbox=''
       srcDoc={html || '<p style="font-family:sans-serif;color:#888">Sin contenido HTML</p>'}
-      className='w-full rounded-xl border border-border bg-white'
+      className='w-full rounded-lg border border-border bg-white'
       style={{ height: alto }}
     />
   );

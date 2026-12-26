@@ -101,14 +101,14 @@ export function ImportarContactos({ listas, onTerminado }: { listas: ILista[]; o
               ['Omitidos / con error', resultado.omitidos + resultado.errores.length, 'text-amber-700'],
             ] as const
           ).map(([t, n, c]) => (
-            <div key={t} className='rounded-xl border border-border p-3'>
+            <div key={t} className='rounded-lg border border-border p-3'>
               <p className={`text-2xl font-bold tabular-nums ${c}`}>{n.toLocaleString('es-CO')}</p>
               <p className='text-xs text-muted-foreground'>{t}</p>
             </div>
           ))}
         </div>
         {resultado.errores.length ? (
-          <div className='max-h-64 overflow-y-auto rounded-xl border border-border'>
+          <div className='max-h-64 overflow-y-auto rounded-lg border border-border'>
             <table className='w-full text-xs'>
               <thead className='sticky top-0 bg-muted text-left'>
                 <tr>
@@ -139,7 +139,7 @@ export function ImportarContactos({ listas, onTerminado }: { listas: ILista[]; o
     <div className='space-y-4'>
       {!filas ? (
         <>
-          <label className='flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-border p-8 text-center text-sm text-muted-foreground hover:border-primary/50'>
+          <label className='flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed border-border p-8 text-center text-sm text-muted-foreground hover:border-primary/50'>
             <HiOutlineArrowUpTray className='h-8 w-8' />
             Elige un archivo CSV (separado por coma, punto y coma o tabulador; la primera fila con los nombres de las columnas)
             <input type='file' accept='.csv,text/csv,text/plain' className='sr-only' onChange={(e) => e.target.files?.[0] && void leer(e.target.files[0])} />
@@ -153,7 +153,7 @@ export function ImportarContactos({ listas, onTerminado }: { listas: ILista[]; o
           <p className='text-sm'>
             <strong>{nombreArchivo}</strong> · {datos.length.toLocaleString('es-CO')} contactos. Indica qué es cada columna:
           </p>
-          <div className='overflow-x-auto rounded-xl border border-border'>
+          <div className='relative overflow-x-auto rounded-lg border border-border'>
             <table className='w-full text-xs'>
               <thead className='bg-muted/50'>
                 <tr>

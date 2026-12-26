@@ -16,14 +16,14 @@ export function HistorialTabs() {
   const pathname = usePathname();
   const activo = pathname.endsWith('/correo') ? CORREO : SMS;
   return (
-    <div role='tablist' aria-label='Canal' className='inline-flex rounded-xl border border-border bg-muted/40 p-1'>
+    <div role='tablist' aria-label='Canal' className='inline-flex rounded-md border border-border bg-muted p-0.5'>
       {TABS.map((t) => (
         <Link
           key={t.href}
           href={t.href}
           role='tab'
           aria-selected={activo === t.href}
-          className={`rounded-lg px-4 py-1.5 text-sm font-medium transition ${activo === t.href ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}>
+          className={`rounded px-4 py-1 text-sm font-medium transition ${activo === t.href ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}>
           {t.label}
         </Link>
       ))}

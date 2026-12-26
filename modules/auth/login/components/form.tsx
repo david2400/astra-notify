@@ -1,10 +1,10 @@
 "use client"
-import {SubmitHandler} from 'react-hook-form';
+import {type SubmitHandler} from 'react-hook-form';
 import {signIn} from 'next-auth/react';
 import {useRouter} from 'next/navigation';
 import Swal from 'sweetalert2';
-import {validation} from '../schemas/login.schemas';
-import {ILogin} from '../models/login';
+import {useLoginSchema} from '../schemas/login.schemas';
+import {type ILogin} from '../models/login';
 import {FormLogin} from '@modules/auth/login/scenes';
 import {useFormStatus} from 'react-dom';
 import {HiArrowRight, HiOutlineLockClosed} from 'react-icons/hi2';
@@ -75,7 +75,7 @@ export const Login = ({
     router.refresh();
   };
 
-  const validationSchema = validation();
+  const validationSchema = useLoginSchema();
   if (oidc) {
     return (
       <AuthShell>

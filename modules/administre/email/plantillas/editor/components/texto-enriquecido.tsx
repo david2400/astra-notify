@@ -137,7 +137,7 @@ export function TextoEnriquecido({ html, onCommit, activo, estilo, variables, on
         <div
           role='toolbar'
           aria-label={`Formato de ${etiqueta}`}
-          className='absolute left-0 top-full z-30 mt-2 flex flex-wrap items-center gap-0.5 rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg'
+          className='absolute left-0 top-full z-30 mt-2 flex flex-wrap items-center gap-0.5 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg'
           onClick={(e) => e.stopPropagation()}>
           {enlace !== null ? (
             <div className='flex items-center gap-1 px-1'>

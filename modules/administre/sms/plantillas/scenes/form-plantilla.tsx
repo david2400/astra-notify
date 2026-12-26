@@ -131,7 +131,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, onSubmit }
           {...register('descripcion')}
         />
         <div className='col-span-12 grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]'>
-          <section className='space-y-3 rounded-2xl border border-border bg-background p-4'>
+          <section className='space-y-3 rounded-lg border border-border bg-background p-4'>
             <div className='flex items-center justify-between gap-2'>
               <label htmlFor='contenido' className='text-base font-semibold'>Editor del mensaje</label>
               <span className='text-xs text-muted-foreground'>{contenido.length} / 1600</span>
@@ -145,7 +145,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, onSubmit }
               aria-describedby='contenido-ayuda contenido-error'
               aria-invalid={Boolean(errors.contenido)}
               placeholder='Hola {{nombre}}, tu cita está programada para {{fecha}}.'
-              className={`w-full resize-y rounded-xl border p-4 text-sm leading-7 outline-none transition focus-visible:ring-2 focus-visible:ring-ring ${arrastrando ? 'border-primary bg-primary/5 ring-2 ring-primary' : 'border-input bg-background'}`}
+              className={`w-full resize-y rounded-lg border p-4 text-sm leading-7 outline-none transition focus-visible:ring-2 focus-visible:ring-ring ${arrastrando ? 'border-primary bg-primary/5 ring-2 ring-primary' : 'border-input bg-background'}`}
               onSelect={(event) => { seleccion.current = { inicio: event.currentTarget.selectionStart, fin: event.currentTarget.selectionEnd }; }}
               onDragOver={(event) => {
                 if (event.dataTransfer.types.includes('application/x-plantilla-variable')) {
@@ -169,7 +169,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, onSubmit }
               </p>
             )}
           </section>
-          <aside className='space-y-4 rounded-2xl border border-border bg-muted/20 p-4'>
+          <aside className='space-y-4 rounded-lg border border-border bg-muted/20 p-4'>
             <div>
               <h3 className='font-semibold'>Variables disponibles</h3>
               <p className='mt-1 text-xs text-muted-foreground'>Pulsa para insertar. También puedes usar Tab y Enter.</p>
@@ -198,12 +198,12 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, onSubmit }
             </div>
             <p role='status' aria-live='polite' className='text-xs text-muted-foreground'>{aviso}</p>
           </aside>
-          <section className='space-y-3 rounded-2xl border border-border bg-muted/20 p-4 lg:col-span-2'>
+          <section className='space-y-3 rounded-lg border border-border bg-muted/20 p-4 lg:col-span-2'>
             <div className='flex flex-wrap items-center justify-between gap-2'>
               <h3 className='text-sm font-semibold'>Vista previa en vivo</h3>
               <span className='text-xs text-muted-foreground'>{muestra.length} caracteres · {usadas.length} variables</span>
             </div>
-            <p className='whitespace-pre-wrap break-words rounded-xl border border-border bg-background p-4 text-sm leading-7'>{muestra || 'Tu mensaje aparecerá aquí mientras lo escribes.'}</p>
+            <p className='whitespace-pre-wrap break-words rounded-lg border border-border bg-background p-4 text-sm leading-7'>{muestra || 'Tu mensaje aparecerá aquí mientras lo escribes.'}</p>
             <p className='text-xs text-muted-foreground'>Se utilizan los valores por defecto. La codificación y el número de SMS se calculan en la previsualización del gateway.</p>
           </section>
         </div>
@@ -229,7 +229,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, onSubmit }
         {fields.map((field, index) => {
           const e = errors.variables?.[index];
           return (
-            <div key={field.id} className='grid grid-cols-12 items-end gap-3 rounded-xl border border-border/70 p-3'>
+            <div key={field.id} className='grid grid-cols-12 items-end gap-3 rounded-lg border border-border/70 p-3'>
               <div className='col-span-12 space-y-1.5 md:col-span-3'>
                 <label className='text-sm font-medium text-foreground' htmlFor={`variables.${index}.nombre`}>
                   Nombre

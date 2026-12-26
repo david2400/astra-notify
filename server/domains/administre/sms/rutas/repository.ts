@@ -42,13 +42,17 @@ const aPasos = (pasos: IPasoPayload[] = [], cat: CatalogoSms) =>
 
 export const rutaRepository = {
   async list(filtro: IFiltroRutas = {}): Promise<IRuta[]> {
-    const cat = await catalogoSms();
-    const params = {
-      proveedor: filtro.proveedor_id ? cat.codigoProveedor(filtro.proveedor_id) : undefined,
-      central: filtro.central,
-      tipo_mensaje: filtro.tipo_mensaje,
-    };
-    const filas = await smsAdminFetch.get<IRutaApi[]>(BASE, { ...SIN_CACHE, params });
+    const pedir = (proveedor?: string) =>
+      smsAdminFetch.get<IRutaApi[]>(BASE, {
+        ...SIN_CACHE,
+        params: { proveedor, central: filtro.central, tipo_mensaje: filtro.tipo_mensaje },
+      });
+    // El catálogo solo hace falta antes de consultar cuando se filtra por proveedor (id → código).
+    const catalogo = catalogoSms();
+    const [cat, filas] = await Promise.all([
+      catalogo,
+      filtro.proveedor_id ? catalogo.then((c) => pedir(c.codigoProveedor(filtro.proveedor_id as number))) : pedir(),
+    ]);
     return filas.map((r) => aRuta(r, cat));
   },
 

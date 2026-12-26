@@ -2,6 +2,7 @@
 
 import type { Metadata } from 'next';
 import { HiOutlineChatBubbleLeftRight, HiOutlineClock, HiOutlineEnvelope } from 'react-icons/hi2';
+import { EncabezadoPagina } from '@/components/layout/encabezado-pagina';
 import { Link } from '@/shared/i18n/routing';
 import { NOTIFICACIONES_SECCIONES } from '@/modules/notificaciones/shared';
 
@@ -12,7 +13,9 @@ const ICONOS = [HiOutlineChatBubbleLeftRight, HiOutlineEnvelope, HiOutlineClock]
 /** Accesos a las tres secciones del módulo. */
 export default function NotificacionesPage() {
   return (
-    <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+    <div className='flex flex-col gap-5'>
+      <EncabezadoPagina title='Envíos' />
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
       {NOTIFICACIONES_SECCIONES.map((s, i) => {
         const Icono = ICONOS[i] ?? HiOutlineClock;
         return (
@@ -23,6 +26,7 @@ export default function NotificacionesPage() {
           </Link>
         );
       })}
+      </div>
     </div>
   );
 }

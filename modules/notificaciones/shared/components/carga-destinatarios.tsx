@@ -77,10 +77,10 @@ export function CargaDestinatarios(props: Props) {
         value={texto}
         placeholder={placeholder}
         onChange={(e) => actualizar(e.target.value)}
-        className='w-full resize-y rounded-xl border border-input bg-background p-3 font-mono text-xs leading-6 outline-none focus-visible:ring-2 focus-visible:ring-ring'
+        className='w-full resize-y rounded-lg border border-input bg-background p-3 font-mono text-xs leading-6 outline-none focus-visible:ring-2 focus-visible:ring-ring'
       />
       {lectura.filas.length ? (
-        <div className='space-y-2 rounded-xl border border-border p-3 text-sm'>
+        <div className='space-y-2 rounded-lg border border-border p-3 text-sm'>
           <div className='flex flex-wrap items-center gap-2'>
             <Badge variant='default'>{validas.length} válidos</Badge>
             {invalidas.length ? <Badge variant='destructive'>{invalidas.length} con error (se omiten)</Badge> : null}
@@ -104,7 +104,7 @@ export function CargaDestinatarios(props: Props) {
               ))}
             </ul>
           ) : null}
-          <div className='overflow-x-auto'>
+          <div className='relative overflow-x-auto'>
             <table className='w-full text-xs'>
               <thead className='text-left text-muted-foreground'>
                 <tr>

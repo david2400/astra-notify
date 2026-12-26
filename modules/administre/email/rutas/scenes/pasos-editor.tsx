@@ -46,8 +46,8 @@ export function PasosEditor({ control, register, errors, cuentas }: Props) {
       {fields.map((field, index) => {
         const e = errors.pasos?.[index];
         return (
-          <div key={field.id} className='grid grid-cols-12 items-end gap-3 rounded-xl border border-border/70 p-3'>
-            <span className='col-span-12 text-xs font-semibold uppercase tracking-widest text-primary md:col-span-1 md:pb-2'>
+          <div key={field.id} className='grid grid-cols-12 items-end gap-3 rounded-lg border border-border/70 p-3'>
+            <span className='col-span-12 text-xs font-semibold text-primary md:col-span-1 md:pb-2'>
               {index === 0 ? 'Principal' : `Respaldo ${index}`}
             </span>
             <NativeSelect

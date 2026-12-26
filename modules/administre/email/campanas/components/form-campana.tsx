@@ -177,7 +177,7 @@ export function FormCampana({
         {listas.length ? (
           <div className='grid gap-2 sm:grid-cols-2 lg:grid-cols-3'>
             {listas.map((l) => (
-              <label key={l.id} className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border p-3 text-sm ${sel.has(l.id) ? 'border-primary bg-primary/5' : 'border-border'}`}>
+              <label key={l.id} className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border p-3 text-sm ${sel.has(l.id) ? 'border-primary bg-primary/5' : 'border-border'}`}>
                 <span className='flex items-center gap-2'>
                   <input
                     type='checkbox'

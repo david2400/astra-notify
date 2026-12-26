@@ -43,37 +43,53 @@ export function FiltrosEnvios({ filtro, tipos, plantillas = [], plantillaFija }:
     if (filtro.size && filtro.size !== 20) q.set('size', String(filtro.size));
     // La etiqueta (p. ej. de una campaña) no tiene campo propio: se conserva
     if (filtro.etiqueta) q.set('etiqueta', filtro.etiqueta);
-    router.push(`?${q.toString()}`, { scroll: false });
+    // Con los mismos filtros se pide de nuevo: la caché de navegación devolvería lo que ya está en pantalla.
+    if (q.toString() === new URLSearchParams(window.location.search).toString()) router.refresh();
+    else router.push(`?${q.toString()}`, { scroll: false });
   };
 
+  // Los menos usados van plegados, salvo que ya estén filtrando.
+  const avanzados = Boolean(v.lote_id || v.plantilla || v.desde || v.hasta || v.estado_entrega);
+  const hayFiltros = avanzados || Boolean(v.destino || v.estado || v.tipo_mensaje || v.proveedor || filtro.etiqueta);
+  const [abierto, setAbierto] = useState(avanzados);
+
   return (
-    <form onSubmit={aplicar} className='grid grid-cols-12 gap-3 rounded-2xl border border-border/60 bg-card p-4'>
-      <div className='col-span-12 space-y-1.5 md:col-span-4'>
-        <Label htmlFor='f-destino'>Destinatario</Label>
-        <Input id='f-destino' type='email' placeholder='cliente@correo.com' value={v.destino} onChange={set('destino')} />
+    <form onSubmit={aplicar} className='space-y-3 rounded-lg border border-border bg-card p-3'>
+      <div className='grid grid-cols-2 items-end gap-3 md:grid-cols-4 xl:grid-cols-[minmax(14rem,1.5fr)_repeat(3,minmax(8rem,1fr))_auto]'>
+        <div className='col-span-2 space-y-1.5 md:col-span-1'>
+          <Label htmlFor='f-destino'>Destinatario</Label>
+          <Input id='f-destino' type='email' placeholder='cliente@correo.com' value={v.destino} onChange={set('destino')} className='h-9 px-3' />
+        </div>
+        <NativeSelect id='f-estado' label='Estado' placeholder='Todos' opciones={ESTADOS_ENVIO} value={v.estado} onChange={set('estado')} />
+        <NativeSelect id='f-tipo' label='Tipo' placeholder='Todos' opciones={tipos} value={v.tipo_mensaje} onChange={set('tipo_mensaje')} />
+        <NativeSelect id='f-proveedor' label='Proveedor' placeholder='Todos' opciones={PROVEEDORES_ENVIO} value={v.proveedor} onChange={set('proveedor')} />
+        <div className='col-span-2 flex flex-wrap gap-2 md:col-span-4 xl:col-span-1'>
+          <Buttons type='submit' size='sm'>Filtrar</Buttons>
+          <Buttons type='button' size='sm' variant='outline' aria-expanded={abierto} aria-controls='f-mas' onClick={() => setAbierto((a) => !a)}>
+            {abierto ? 'Menos filtros' : 'Más filtros'}
+          </Buttons>
+          {hayFiltros ? (
+            <Buttons type='button' size='sm' variant='outline' onClick={() => router.push('?', { scroll: false })}>
+              Limpiar
+            </Buttons>
+          ) : null}
+        </div>
       </div>
-      <NativeSelect id='f-estado' label='Estado' placeholder='Todos' opciones={ESTADOS_ENVIO} value={v.estado} onChange={set('estado')} className='col-span-6 md:col-span-2' />
-      <NativeSelect id='f-entrega' label='Entrega' placeholder='Todas' opciones={ESTADOS_ENTREGA} value={v.estado_entrega} onChange={set('estado_entrega')} className='col-span-6 md:col-span-2' />
-      <NativeSelect id='f-tipo' label='Tipo' placeholder='Todos' opciones={tipos} value={v.tipo_mensaje} onChange={set('tipo_mensaje')} className='col-span-6 md:col-span-2' />
-      <NativeSelect id='f-proveedor' label='Proveedor' placeholder='Todos' opciones={PROVEEDORES_ENVIO} value={v.proveedor} onChange={set('proveedor')} className='col-span-6 md:col-span-2' />
-      {!plantillaFija ? (
-        <NativeSelect id='f-plantilla' label='Plantilla' placeholder='Todas' opciones={plantillas} value={v.plantilla} onChange={set('plantilla')} className='col-span-12 md:col-span-3' />
-      ) : null}
-      <div className={`col-span-12 space-y-1.5 ${plantillaFija ? 'md:col-span-4' : 'md:col-span-3'}`}>
-        <Label htmlFor='f-lote'>Lote</Label>
-        <Input id='f-lote' placeholder='lote_id' value={v.lote_id} onChange={set('lote_id')} />
-      </div>
-      <div className={`col-span-6 space-y-1.5 ${plantillaFija ? 'md:col-span-3' : 'md:col-span-2'}`}>
-        <Label htmlFor='f-desde'>Desde</Label>
-        <Input id='f-desde' type='datetime-local' value={v.desde} onChange={set('desde')} />
-      </div>
-      <div className={`col-span-6 space-y-1.5 ${plantillaFija ? 'md:col-span-3' : 'md:col-span-2'}`}>
-        <Label htmlFor='f-hasta'>Hasta</Label>
-        <Input id='f-hasta' type='datetime-local' value={v.hasta} onChange={set('hasta')} />
-      </div>
-      <div className='col-span-12 flex items-end gap-2 md:col-span-2'>
-        <Buttons type='submit' className='flex-1'>Filtrar</Buttons>
-        <Buttons type='button' variant='outline' onClick={() => router.push('?', { scroll: false })}>Limpiar</Buttons>
+      <div id='f-mas' className={abierto ? 'grid grid-cols-2 items-end gap-3 md:grid-cols-3 xl:grid-cols-5' : 'hidden'}>
+        <NativeSelect id='f-entrega' label='Entrega' placeholder='Todas' opciones={ESTADOS_ENTREGA} value={v.estado_entrega} onChange={set('estado_entrega')} />
+        {!plantillaFija ? <NativeSelect id='f-plantilla' label='Plantilla' placeholder='Todas' opciones={plantillas} value={v.plantilla} onChange={set('plantilla')} /> : null}
+        <div className='space-y-1.5'>
+          <Label htmlFor='f-lote'>Lote</Label>
+          <Input id='f-lote' placeholder='lote_id' value={v.lote_id} onChange={set('lote_id')} className='h-9 px-3' />
+        </div>
+        <div className='space-y-1.5'>
+          <Label htmlFor='f-desde'>Desde</Label>
+          <Input id='f-desde' type='datetime-local' value={v.desde} onChange={set('desde')} className='h-9 px-2' />
+        </div>
+        <div className='space-y-1.5'>
+          <Label htmlFor='f-hasta'>Hasta</Label>
+          <Input id='f-hasta' type='datetime-local' value={v.hasta} onChange={set('hasta')} className='h-9 px-2' />
+        </div>
       </div>
     </form>
   );

@@ -46,7 +46,7 @@ export function PanelCalidad({ asunto, html, texto, tipoMensaje }: { asunto: str
   const [verificando, setVerificando] = useState(false);
   const [enlaces, setEnlaces] = useState<IEnlaceVerificado[] | null>(null);
 
-  if (!r) return <div className='rounded-2xl border border-border bg-background p-4 text-sm text-muted-foreground'>Analizando calidad…</div>;
+  if (!r) return <div className='rounded-lg border border-border bg-background p-4 text-sm text-muted-foreground'>Analizando calidad…</div>;
   const errores = r.items.filter((i) => i.nivel === 'error').length;
   const avisos = r.items.filter((i) => i.nivel === 'aviso').length;
   const visibles = verOk ? r.items : r.items.filter((i) => i.nivel !== 'ok');
@@ -61,7 +61,7 @@ export function PanelCalidad({ asunto, html, texto, tipoMensaje }: { asunto: str
   const rotos = enlaces?.filter((e) => e.resultado === 'ROTO' || e.resultado === 'ERROR').length ?? 0;
 
   return (
-    <div className='space-y-3 rounded-2xl border border-border bg-background p-4'>
+    <div className='space-y-3 rounded-lg border border-border bg-background p-4'>
       <div className='flex items-center justify-between gap-3'>
         <div>
           <h3 className='text-sm font-semibold'>Calidad del correo</h3>
@@ -79,7 +79,7 @@ export function PanelCalidad({ asunto, html, texto, tipoMensaje }: { asunto: str
             <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${ICONO[i.nivel].clase}`}>{ICONO[i.nivel].icono}</span>
             <div className='min-w-0'>
               <p className='leading-5'>
-                <span className='mr-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground'>{i.categoria}</span>
+                <span className='mr-1 text-[10px] font-semibold text-muted-foreground'>{i.categoria}</span>
                 {i.titulo}
               </p>
               {i.detalle ? <p className='text-xs text-muted-foreground'>{i.detalle}</p> : null}

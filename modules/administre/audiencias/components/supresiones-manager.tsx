@@ -2,36 +2,37 @@
 
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { HiOutlineMagnifyingGlass, HiOutlineNoSymbol } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
 import { Badge } from '@repo/ui/badges/scenes/badge';
+import { EncabezadoPagina } from '@/components/layout/encabezado-pagina';
 import { quitarSupresionServerAction, supresionesServerAction, suprimirServerAction } from '@/app/[locale]/(protected)/administre/audiencias/actions';
+import { useCargaConIniciales } from '@/shared/hooks/use-carga-con-iniciales';
 import type { CanalAudiencia, IPagina, ISupresion, MotivoSupresion } from '@/server/domains/administre/audiencias/types';
 import { confirmar, ejecutarAccion } from '../../email/shared/utils/feedback';
+import { SUPRESIONES_POR_PAGINA } from '../utils/paginas';
 
 const MOTIVOS: Record<MotivoSupresion, string> = { BAJA: 'Se dio de baja', REBOTE: 'Rebote', QUEJA: 'Marcó como spam', MANUAL: 'Manual' };
 const claseInput = 'h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30';
-const fecha = (f?: string) => (f ? new Date(f).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota' }) : '—');
+// Node y el navegador separan «p. m.» con espacios Unicode distintos y eso rompe la hidratación: se dejan normales.
+const fecha = (f?: string) => (f ? new Date(f).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota' }).replace(/\s/g, ' ') : '—');
 
 /** Destinos que nunca reciben campañas (bajas, rebotes, quejas o bloqueos manuales), estén en las listas que estén. */
-export function SupresionesManager() {
+export function SupresionesManager({ iniciales }: { iniciales: IPagina<ISupresion> | null }) {
   const [canal, setCanal] = useState<CanalAudiencia | ''>('');
   const [q, setQ] = useState('');
   const [pagina, setPagina] = useState(0);
-  const [datos, setDatos] = useState<IPagina<ISupresion> | null>(null);
+  const [datos, setDatos] = useState(iniciales);
   const [nuevo, setNuevo] = useState({ canal: 'EMAIL' as CanalAudiencia, destino: '', detalle: '' });
   const [guardando, setGuardando] = useState(false);
 
   const cargar = useCallback(async () => {
-    const r = await supresionesServerAction({ canal: canal || undefined, q: q.trim() || undefined, page: pagina, size: 50 });
+    const r = await supresionesServerAction({ canal: canal || undefined, q: q.trim() || undefined, page: pagina, size: SUPRESIONES_POR_PAGINA });
     if (r.success) setDatos(r.data);
   }, [canal, q, pagina]);
 
-  useEffect(() => {
-    const t = setTimeout(() => void cargar(), 250);
-    return () => clearTimeout(t);
-  }, [cargar]);
+  useCargaConIniciales(cargar, iniciales, 250);
 
   const agregar = async () => {
     if (!nuevo.destino.trim()) return;
@@ -64,12 +65,13 @@ export function SupresionesManager() {
   };
 
   const total = datos?.total ?? 0;
-  const paginas = Math.max(1, Math.ceil(total / 50));
+  const paginas = Math.max(1, Math.ceil(total / SUPRESIONES_POR_PAGINA));
 
   return (
     <section className='space-y-4'>
-      <div className='rounded-2xl border border-border bg-card p-4'>
-        <h3 className='mb-2 text-sm font-semibold'>Bloquear un destino</h3>
+      <EncabezadoPagina title='Bajas y supresiones' description='Destinos que no reciben campañas: pidieron la baja, rebotaron o se bloquearon a mano.' />
+      <div className='rounded-lg border border-border bg-card p-4'>
+        <h2 className='mb-2 text-sm font-semibold'>Bloquear un destino</h2>
         <div className='flex flex-wrap gap-2'>
           <select aria-label='Canal' className={claseInput} value={nuevo.canal} onChange={(e) => setNuevo((n) => ({ ...n, canal: e.target.value as CanalAudiencia }))}>
             <option value='EMAIL'>Email</option>
@@ -94,9 +96,9 @@ export function SupresionesManager() {
         </select>
         <span className='text-sm text-muted-foreground'>{total.toLocaleString('es-CO')} destino(s)</span>
       </div>
-      <div className='overflow-x-auto rounded-2xl border border-border bg-card'>
+      <div className='relative overflow-x-auto rounded-lg border border-border bg-card'>
         <table className='w-full min-w-[760px] text-sm'>
-          <thead className='bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground'>
+          <thead className='bg-muted/40 text-left text-xs text-muted-foreground'>
             <tr>
               <th className='px-3 py-2'>Destino</th>
               <th className='px-3 py-2'>Canal</th>

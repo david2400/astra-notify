@@ -135,7 +135,7 @@ export function DetalleEnvio({ envioId }: { envioId: string }) {
         <Badge variant='outline'>{e.tipo_mensaje}</Badge>
         {e.plantilla ? <Badge variant='secondary'>Plantilla {e.plantilla}</Badge> : null}
       </div>
-      <dl className='divide-y divide-border rounded-xl border border-border px-4'>
+      <dl className='divide-y divide-border rounded-lg border border-border px-4'>
         <Fila etiqueta='Envío' valor={<span className='font-mono text-xs'>{e.envio_id}</span>} />
         <Fila etiqueta='Lote' valor={e.lote_id ? <span className='font-mono text-xs'>{e.lote_id}</span> : null} />
         <Fila etiqueta='Asunto' valor={e.asunto} />
@@ -171,13 +171,13 @@ export function DetalleEnvio({ envioId }: { envioId: string }) {
       {pestana === 'contenido' ? (
         <section className='space-y-3'>
           <p className='rounded-lg border border-border bg-muted/30 p-3 text-sm'>
-            <span className='text-xs uppercase tracking-wider text-muted-foreground'>Asunto: </span>
+            <span className='text-xs text-muted-foreground'>Asunto: </span>
             <strong>{e.asunto ?? '—'}</strong>
           </p>
           {detalle.cuerpo_html ? (
             <VistaHtml html={detalle.cuerpo_html} titulo='Correo enviado' alto={480} />
           ) : detalle.cuerpo_texto ? (
-            <p className='whitespace-pre-wrap rounded-xl border border-border p-4 text-sm'>{detalle.cuerpo_texto}</p>
+            <p className='whitespace-pre-wrap rounded-lg border border-border p-4 text-sm'>{detalle.cuerpo_texto}</p>
           ) : (
             <p className='text-sm text-muted-foreground'>El contenido ya no está disponible (se depura después de un tiempo).</p>
           )}

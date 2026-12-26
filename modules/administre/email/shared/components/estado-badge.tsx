@@ -1,13 +1,13 @@
 /** @format */
 
-import { Badge } from '@repo/ui/badges/scenes/badge';
+import { Estado } from '@/components/estado';
 
 /** Activo / Inactivo del gateway de email (eliminado = true ⇒ inactivo). */
 export function EstadoBadge({ eliminado }: { eliminado: boolean }) {
-  return eliminado ? <Badge variant='destructive'>Inactivo</Badge> : <Badge variant='default'>Activo</Badge>;
+  return <Estado tono={eliminado ? 'neutro' : 'exito'}>{eliminado ? 'Inactivo' : 'Activo'}</Estado>;
 }
 
 /** Sí/No compacto para columnas booleanas. */
 export function SiNoBadge({ valor, si = 'Sí', no = 'No' }: { valor: boolean; si?: string; no?: string }) {
-  return valor ? <Badge variant='secondary'>{si}</Badge> : <Badge variant='outline'>{no}</Badge>;
+  return <span className={valor ? 'text-foreground' : 'text-muted-foreground'}>{valor ? si : no}</span>;
 }

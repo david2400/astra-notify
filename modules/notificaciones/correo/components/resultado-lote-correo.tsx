@@ -2,33 +2,61 @@
 
 'use client';
 
+import { useCallback, useState } from 'react';
 import { Badge } from '@repo/ui/badges/scenes/badge';
 import { Buttons } from '@repo/ui/buttons/scenes';
-import { Link } from '@/shared/i18n/routing';
+import { avanceEmailLoteServerAction } from '@/app/[locale]/(protected)/notificaciones/correo/actions';
+import { Link, useRouter } from '@/shared/i18n/routing';
+import { AvanceLote, fechaLocal, useAvanceEnvio } from '../../shared';
 import type { IEmailLoteResultado } from '../models/correo.interface';
 
-/** Resultado de un lote encolado en notificacion: aceptados, en cola y errores por destinatario (fila del CSV = índice + 1). */
-export function ResultadoLoteCorreo({ resultado, lineas, onNuevo, onCorregir }: { resultado: IEmailLoteResultado; lineas: number[]; onNuevo: () => void; onCorregir: () => void }) {
+/** Lote encolado en notificacion: avance por bloques y, al terminar, aceptados y errores por destinatario (fila del CSV = índice + 1). */
+export function ResultadoLoteCorreo({ resultado: inicial, lineas, onNuevo, onCorregir }: { resultado: IEmailLoteResultado; lineas: number[]; onNuevo: () => void; onCorregir: () => void }) {
+  const [resultado, setResultado] = useState(inicial);
+  const [avance, setAvance] = useState({ procesados: 0, total: inicial.total_envios });
+  const router = useRouter();
+  const programado = inicial.programado_para;
+  const enCurso = !programado && !resultado.finalizado;
+
+  const consultar = useCallback(async () => {
+    if (!inicial.lote_id) return null;
+    const r = await avanceEmailLoteServerAction({
+      lote_id: inicial.lote_id,
+      envios: inicial.envios_cola,
+      total_destinatarios: inicial.total,
+      total_envios: inicial.total_envios,
+      duplicado: inicial.duplicado,
+    });
+    if (!r.success) return r.error;
+    setAvance({ procesados: r.data.procesados, total: r.data.total_envios });
+    if (r.data.resultado) {
+      setResultado(r.data.resultado);
+      if (r.data.resultado.finalizado) router.refresh(); // el historial debe mostrar el estado final
+    }
+    return null;
+  }, [inicial, router]);
+  const { detenido, error, reanudar } = useAvanceEnvio(enCurso, consultar);
+
   const rechazadoTodo = resultado.aceptados === 0 && resultado.rechazados > 0;
   const errores = resultado.errores ?? [];
   return (
-    <div role='status' className={`space-y-4 rounded-2xl border p-5 ${rechazadoTodo ? 'border-destructive/40 bg-destructive/5' : 'border-primary/40 bg-primary/5'}`}>
+    <div role='status' className={`space-y-4 rounded-lg border p-5 ${rechazadoTodo ? 'border-destructive/40 bg-destructive/5' : 'border-primary/40 bg-primary/5'}`}>
       <div className='flex flex-wrap items-center gap-3'>
-        <p className='text-lg font-semibold text-foreground'>{rechazadoTodo ? 'El lote fue rechazado' : resultado.duplicado ? 'Lote ya registrado (idempotencia)' : 'Lote encolado'}</p>
+        <p className='text-lg font-semibold text-foreground'>{rechazadoTodo ? 'El lote fue rechazado' : resultado.duplicado ? 'Lote ya registrado (idempotencia)' : programado ? 'Lote programado' : enCurso ? 'Entregando el lote' : 'Lote entregado al servicio de correo'}</p>
         <Badge variant='outline'>{resultado.total} total</Badge>
-        <Badge variant='default'>{resultado.aceptados} aceptados</Badge>
+        {enCurso || programado ? null : <Badge variant='default'>{resultado.aceptados} aceptados</Badge>}
         {resultado.rechazados ? <Badge variant='destructive'>{resultado.rechazados} con error</Badge> : null}
-        {resultado.en_cola ? <Badge variant='outline'>{resultado.en_cola} aún en la cola</Badge> : null}
       </div>
+      {enCurso ? <AvanceLote {...avance} detenido={detenido} error={error} onReanudar={reanudar} /> : null}
       {resultado.lote_id ? (
         <p className='text-sm text-muted-foreground'>
-          Lote <span className='font-mono text-xs'>{resultado.lote_id}</span>. Los correos se envían en segundo plano; el estado y la entrega se ven en el historial.
+          Lote <span className='font-mono text-xs'>{resultado.lote_id}</span>{programado ? ` · sale el ${fechaLocal(programado)}` : enCurso ? '' : '. Los correos salen en segundo plano; el estado y la entrega se ven en el historial.'}
         </p>
       ) : null}
       {errores.length ? (
-        <div className='max-h-80 overflow-auto rounded-xl border border-border bg-background'>
+        <div className='max-h-80 overflow-auto rounded-lg border border-border bg-background'>
           <table className='w-full text-sm'>
-            <thead className='sticky top-0 bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground'>
+            <thead className='sticky top-0 bg-muted text-left text-xs text-muted-foreground'>
               <tr>
                 <th className='px-3 py-2'>Fila</th>
                 <th className='px-3 py-2'>Email</th>

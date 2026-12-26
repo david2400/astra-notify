@@ -44,6 +44,8 @@ export const LOGIN_OBLIGATORIO = process.env.AUTH_REQUIRED === 'true';
 /** Sin AUTH_SECRET Auth.js no puede leer ni firmar la cookie: se trabaja siempre sin sesión. */
 export const AUTH_CONFIGURADO = Boolean(process.env.AUTH_SECRET);
 export const OIDC_PROVIDER_ID = 'access-control';
+/** El middleware renueva el token antes de cada página: si access_control se cuelga, nada debe quedar esperando. */
+const TIEMPO_ACCESS_CONTROL_MS = 15_000;
 
 interface AccessControlLoginResponse {
   access_token: string;
@@ -136,6 +138,7 @@ async function renovar(token: JWT): Promise<JWT | null> {
         },
         body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refresh }),
         cache: 'no-store',
+        signal: AbortSignal.timeout(TIEMPO_ACCESS_CONTROL_MS),
       });
       if (!respuesta.ok) {
         // Sesion vencida (8 h), contexto revocado o refresh reusado: hay que volver a entrar.
@@ -198,6 +201,7 @@ const result = NextAuth({
           const response = await accessControlFetch.post<AccessControlLoginResponse>(
             '/auth/login',
             { username, password },
+            { timeoutMs: TIEMPO_ACCESS_CONTROL_MS },
           );
 
           return {

@@ -5,7 +5,7 @@ import { unstable_rethrow } from 'next/navigation';
 import { getPlantillasEmail, type IPlantilla } from '@/server/domains/administre/email/plantillas';
 import { getEstadisticasPorPlantillaEmail, type IEstadisticasEnvio } from '@/server/domains/administre/email/envios';
 import { periodo } from '@/modules/administre/email/seguimiento';
-import { PlantillaEmailManager } from '@/modules/administre/email/plantillas';
+import { PlantillaEmailManager } from '@/modules/administre/email/plantillas/components/plantilla-manager';
 import { ErrorCarga } from '@/modules/administre/email/shared';
 
 export const metadata: Metadata = { title: 'Plantillas Email' };

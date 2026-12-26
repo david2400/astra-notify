@@ -37,7 +37,7 @@ export function GaleriaInicio({ onElegir, onHtml }: { onElegir: (p: PlantillaGal
   return (
     <div className='space-y-5'>
       <div className='flex items-start gap-3'>
-        <span className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary'>
+        <span className='flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'>
           <HiOutlineSparkles className='h-5 w-5' />
         </span>
         <div>
@@ -51,7 +51,7 @@ export function GaleriaInicio({ onElegir, onHtml }: { onElegir: (p: PlantillaGal
             key={g.id}
             type='button'
             onClick={() => onElegir(g)}
-            className='group overflow-hidden rounded-xl border border-border bg-background text-left transition hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
+            className='group overflow-hidden rounded-lg border border-border bg-background text-left transition hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
             {miniaturas[g.id] ? <Miniatura html={miniaturas[g.id]!} /> : <div className='h-56 animate-pulse rounded-t-xl bg-muted' />}
             <div className='border-t border-border p-3'>
               <p className='font-semibold text-foreground group-hover:text-primary'>{g.nombre}</p>
@@ -62,7 +62,7 @@ export function GaleriaInicio({ onElegir, onHtml }: { onElegir: (p: PlantillaGal
         <button
           type='button'
           onClick={onHtml}
-          className='group flex flex-col overflow-hidden rounded-xl border border-dashed border-border bg-background text-left transition hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
+          className='group flex flex-col overflow-hidden rounded-lg border border-dashed border-border bg-background text-left transition hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
           <div className='flex h-56 items-center justify-center bg-slate-900 text-slate-300'>
             <HiOutlineCodeBracketSquare className='h-16 w-16' />
           </div>

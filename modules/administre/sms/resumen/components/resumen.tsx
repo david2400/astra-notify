@@ -1,5 +1,8 @@
 /** @format */
 
+import { AlertasConfiguracion } from '@/components/feedback/alertas-configuracion';
+import { EncabezadoPagina } from '@/components/layout/encabezado-pagina';
+import type { Alerta } from '@/shared/alerta';
 import { Link } from '@/shared/i18n/routing';
 import { SMS_ADMIN_SECCIONES } from '../../shared/utils/secciones';
 
@@ -10,7 +13,7 @@ export interface ResumenSms {
   rutas: number | null;
   plantillas: number | null;
   /** Problemas que harían fallar envíos (calculados con los datos del gateway). */
-  alertas: string[];
+  alertas: Alerta[];
 }
 
 const CONTEOS: Record<string, keyof Omit<ResumenSms, 'alertas'>> = {
@@ -25,36 +28,25 @@ const CONTEOS: Record<string, keyof Omit<ResumenSms, 'alertas'>> = {
 export function ResumenScene({ data }: { data: ResumenSms }) {
   return (
     <div className='space-y-6'>
-      {data.alertas.length ? (
-        <div role='status' className='rounded-xl border border-destructive/40 bg-destructive/5 p-4'>
-          <p className='text-sm font-semibold text-foreground'>Revisa la configuración</p>
-          <ul className='mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground'>
-            {data.alertas.map((a) => (
-              <li key={a}>{a}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-      <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+      <EncabezadoPagina title='Resumen de SMS' description='Estado de la configuración del motor de envío de SMS.' />
+      <AlertasConfiguracion alertas={data.alertas} />
+      <ul className='divide-y divide-border overflow-hidden rounded-lg border border-border bg-card'>
         {SMS_ADMIN_SECCIONES.filter((s) => s.href !== '/administre/sms').map((seccion) => {
           const clave = CONTEOS[seccion.href];
           const valor = clave ? data[clave] : undefined;
           return (
-            <Link
-              key={seccion.href}
-              href={seccion.href}
-              className='group rounded-2xl border border-border/70 bg-card p-5 transition-colors hover:border-primary/50 hover:bg-primary/5'>
-              <div className='flex items-baseline justify-between gap-2'>
-                <p className='text-base font-semibold text-foreground'>{seccion.label}</p>
-                {valor !== undefined ? (
-                  <span className='text-2xl font-bold text-primary'>{valor === null ? '—' : valor}</span>
-                ) : null}
-              </div>
-              <p className='mt-2 text-sm text-muted-foreground'>{seccion.descripcion}</p>
-            </Link>
+            <li key={seccion.href}>
+              <Link
+                href={seccion.href}
+                className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 text-sm transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:grid-cols-[13rem_minmax(0,1fr)_auto]'>
+                <span className='font-medium text-foreground'>{seccion.label}</span>
+                <span className='col-span-2 row-start-2 text-muted-foreground sm:col-span-1 sm:col-start-2 sm:row-start-1'>{seccion.descripcion}</span>
+                <span className='text-right font-semibold tabular-nums text-foreground'>{valor === undefined ? null : (valor ?? '—')}</span>
+              </Link>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </div>
   );
 }

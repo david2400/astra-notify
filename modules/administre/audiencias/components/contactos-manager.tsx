@@ -5,7 +5,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { HiOutlineArrowUpTray, HiOutlineMagnifyingGlass, HiOutlinePencilSquare, HiOutlinePlus, HiOutlineTrash, HiOutlineUserGroup } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
-import { Badge } from '@repo/ui/badges/scenes/badge';
 import { Modal } from '@repo/ui/modals/scenes';
 import {
   actualizarContactoServerAction,
@@ -13,26 +12,36 @@ import {
   buscarContactosServerAction,
   crearContactoServerAction,
   eliminarContactoServerAction,
-  listasServerAction,
   obtenerContactoServerAction,
   quitarDeListaServerAction,
 } from '@/app/[locale]/(protected)/administre/audiencias/actions';
+import { Estado } from '@/components/estado';
+import { EncabezadoPagina } from '@/components/layout/encabezado-pagina';
+import { useRouter } from '@/shared/i18n/routing';
+import { useCargaConIniciales } from '@/shared/hooks/use-carga-con-iniciales';
 import type { IContacto, IGuardarContacto, ILista, IPagina } from '@/server/domains/administre/audiencias/types';
 import { confirmar, ejecutarAccion } from '../../email/shared/utils/feedback';
+import { CONTACTOS_POR_PAGINA as TAM } from '../utils/paginas';
 import { FormContacto } from './form-contacto';
 import { ImportarContactos } from './importar-contactos';
 
-const TAM = 50;
 const claseInput = 'h-9 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30';
 
-export function ContactosManager({ listasIniciales, listaInicial }: { listasIniciales: ILista[]; listaInicial?: number }) {
-  const [listas, setListas] = useState(listasIniciales);
+interface Props {
+  listas: ILista[];
+  listaInicial?: number;
+  /** Primera página de `listaInicial` (o de todos); null si el servidor no pudo leerla. */
+  contactosIniciales: IPagina<IContacto> | null;
+}
+
+export function ContactosManager({ listas, listaInicial, contactosIniciales }: Props) {
+  const router = useRouter();
   const [q, setQ] = useState('');
   const [busqueda, setBusqueda] = useState('');
   const [lista, setLista] = useState<number | undefined>(listaInicial);
   const [suscrito, setSuscrito] = useState<'' | 'si' | 'no'>('');
   const [pagina, setPagina] = useState(0);
-  const [datos, setDatos] = useState<IPagina<IContacto> | null>(null);
+  const [datos, setDatos] = useState(contactosIniciales);
   const [error, setError] = useState<string | null>(null);
   const [marcados, setMarcados] = useState<Set<number>>(new Set());
   const [editando, setEditando] = useState<IContacto | 'nuevo' | null>(null);
@@ -61,14 +70,10 @@ export function ContactosManager({ listasIniciales, listaInicial }: { listasInic
     } else setError(r.error);
   }, [busqueda, lista, suscrito, pagina]);
 
-  const recargarListas = async () => {
-    const r = await listasServerAction();
-    if (r.success) setListas(r.data);
-  };
+  /** Los conteos de las listas vienen con la página; refrescarla también descarta lo guardado de otras pantallas. */
+  const recargarListas = () => router.refresh();
 
-  useEffect(() => {
-    void cargar();
-  }, [cargar]);
+  useCargaConIniciales(cargar, contactosIniciales);
   useEffect(() => setMarcados(new Set()), [datos]);
 
   const abrir = async (c: IContacto) => {
@@ -86,7 +91,7 @@ export function ContactosManager({ listasIniciales, listaInicial }: { listasInic
     if (!r) return false;
     setEditando(null);
     void cargar();
-    void recargarListas();
+    recargarListas();
     return true;
   };
 
@@ -95,7 +100,7 @@ export function ContactosManager({ listasIniciales, listaInicial }: { listasInic
     const r = await ejecutarAccion(() => eliminarContactoServerAction(c.id), { exito: 'Contacto borrado', error: 'No se pudo borrar.' });
     if (r !== null) {
       void cargar();
-      void recargarListas();
+      recargarListas();
     }
   };
 
@@ -121,7 +126,7 @@ export function ContactosManager({ listasIniciales, listaInicial }: { listasInic
     });
     if (ok) {
       void cargar();
-      void recargarListas();
+      recargarListas();
     }
   };
 
@@ -132,11 +137,25 @@ export function ContactosManager({ listasIniciales, listaInicial }: { listasInic
 
   return (
     <section className='space-y-4'>
+      <EncabezadoPagina
+        title='Contactos'
+        description='Personas con los datos que usan las plantillas para personalizar. Agrúpalas en listas para enviarles campañas.'
+        actions={
+          <>
+            <Buttons type='button' size='sm' variant='outline' leftIcon={<HiOutlineArrowUpTray className='h-4 w-4' aria-hidden='true' />} onClick={() => setImportando(true)}>
+              Importar CSV
+            </Buttons>
+            <Buttons type='button' size='sm' leftIcon={<HiOutlinePlus className='h-4 w-4' aria-hidden='true' />} onClick={() => setEditando('nuevo')}>
+              Nuevo contacto
+            </Buttons>
+          </>
+        }
+      />
       <div className='flex flex-wrap items-end justify-between gap-3'>
         <div className='flex flex-wrap items-end gap-2'>
-          <div className='relative'>
+          <div className='relative w-full sm:w-auto'>
             <HiOutlineMagnifyingGlass className='pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
-            <input type='search' aria-label='Buscar contactos' placeholder='Email, nombre, documento o teléfono' value={q} onChange={(e) => setQ(e.target.value)} className={`${claseInput} w-72 pl-8`} />
+            <input type='search' aria-label='Buscar contactos' placeholder='Email, nombre, documento o teléfono' value={q} onChange={(e) => setQ(e.target.value)} className={`${claseInput} w-full pl-8 sm:w-72`} />
           </div>
           <select aria-label='Lista' className={claseInput} value={lista ?? ''} onChange={(e) => setLista(e.target.value ? Number(e.target.value) : undefined)}>
             <option value=''>Todas las listas</option>
@@ -151,14 +170,6 @@ export function ContactosManager({ listasIniciales, listaInicial }: { listasInic
             <option value='si'>Suscritos a email</option>
             <option value='no'>Dados de baja de email</option>
           </select>
-        </div>
-        <div className='flex gap-2'>
-          <Buttons type='button' variant='outline' onClick={() => setImportando(true)}>
-            <HiOutlineArrowUpTray className='h-4 w-4' /> Importar CSV
-          </Buttons>
-          <Buttons type='button' onClick={() => setEditando('nuevo')}>
-            <HiOutlinePlus className='h-4 w-4' /> Nuevo contacto
-          </Buttons>
         </div>
       </div>
 
@@ -178,9 +189,9 @@ export function ContactosManager({ listasIniciales, listaInicial }: { listasInic
       </div>
       {error ? <p className='rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive'>{error}</p> : null}
 
-      <div className='overflow-x-auto rounded-2xl border border-border bg-card'>
+      <div className='relative overflow-x-auto rounded-lg border border-border bg-card'>
         <table className='w-full min-w-[900px] text-sm'>
-          <thead className='bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground'>
+          <thead className='bg-muted/40 text-left text-xs text-muted-foreground'>
             <tr>
               <th className='w-10 px-3 py-2'>
                 <input
@@ -250,7 +261,7 @@ export function ContactosManager({ listasIniciales, listaInicial }: { listasInic
                     </div>
                   </td>
                   <td className='px-3 py-2.5'>
-                    {c.suscrito_email ? <Badge variant='default'>Suscrito</Badge> : <Badge variant='destructive'>Baja</Badge>}
+                    <Estado tono={c.suscrito_email ? 'exito' : 'neutro'}>{c.suscrito_email ? 'Suscrito' : 'Baja'}</Estado>
                   </td>
                   <td className='px-3 py-2.5 text-xs text-muted-foreground'>{c.origen === 'IMPORTACION' ? 'Importado' : c.origen === 'API' ? 'API' : 'Manual'}</td>
                   <td className='px-3 py-2.5'>
@@ -294,7 +305,7 @@ export function ContactosManager({ listasIniciales, listaInicial }: { listasInic
             listas={listas}
             onTerminado={() => {
               void cargar();
-              void recargarListas();
+              recargarListas();
             }}
           />
         ) : null}

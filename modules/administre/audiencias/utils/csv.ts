@@ -2,7 +2,7 @@
 
 /** Lee un CSV (RFC 4180: comillas, comillas dobles escapadas, saltos dentro de comillas). Detecta , ; o tabulador. */
 export function leerCsv(texto: string): string[][] {
-  const limpio = texto.replace(/^﻿/, '');
+  const limpio = texto.replace(/^\uFEFF/, '');
   const primera = limpio.slice(0, limpio.indexOf('\n') === -1 ? limpio.length : limpio.indexOf('\n'));
   const candidatos = [',', ';', '\t'];
   const sep = candidatos.reduce((a, b) => (primera.split(b).length > primera.split(a).length ? b : a));

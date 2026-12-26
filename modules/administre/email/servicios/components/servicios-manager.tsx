@@ -4,7 +4,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { HiOutlineAdjustmentsHorizontal } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
 import { Badge } from '@repo/ui/badges/scenes/badge';
 import { reemplazarServiciosEmailServerAction } from '@/app/[locale]/(protected)/administre/email/servicios/actions';
@@ -58,7 +57,6 @@ export function ServiciosEmailManager({ proveedores, tipos, proveedor }: Props) 
   return (
     <section className='flex flex-col gap-6'>
       <ManagerHeader
-        icon={<HiOutlineAdjustmentsHorizontal className='h-6 w-6' />}
         title='Servicios por proveedor'
         description='Marca los tipos de mensaje que atiende cada proveedor. El fallback solo pasa por proveedores con el mismo servicio.'
         filters={
@@ -76,7 +74,7 @@ export function ServiciosEmailManager({ proveedores, tipos, proveedor }: Props) 
       {!proveedor ? (
         <EmptyState title='No hay proveedores' description='Crea un proveedor para configurar sus servicios.' />
       ) : (
-        <div className='rounded-2xl border border-border/60 bg-card p-6'>
+        <div className='rounded-lg border border-border/60 bg-card p-6'>
           <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
             <p className='text-sm text-muted-foreground'>
               <span className='font-semibold text-foreground'>{proveedor.codigo}</span> atiende {seleccion.size} de {tipos.length} tipos.
@@ -94,7 +92,7 @@ export function ServiciosEmailManager({ proveedores, tipos, proveedor }: Props) 
               return (
                 <label
                   key={tipo.id}
-                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${
+                  className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors ${
                     marcado ? 'border-primary/60 bg-primary/5' : 'border-border hover:bg-muted/40'
                   }`}>
                   <input
@@ -104,8 +102,8 @@ export function ServiciosEmailManager({ proveedores, tipos, proveedor }: Props) 
                     onChange={() => alternar(tipo.codigo)}
                     aria-label={tipo.codigo}
                   />
-                  <span className='space-y-1'>
-                    <span className='flex items-center gap-2'>
+                  <span className='min-w-0 space-y-1'>
+                    <span className='flex flex-wrap items-center gap-x-2 gap-y-1'>
                       <span className='text-sm font-semibold text-foreground'>{tipo.codigo}</span>
                       <Badge variant='outline'>Prioridad {tipo.prioridad}</Badge>
                       {tipo.masivo ? <Badge variant='secondary'>Masivo</Badge> : null}

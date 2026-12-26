@@ -16,5 +16,6 @@ export const ESTADOS_SMS = [
 export function fechaSms(valor?: string | null): string {
   if (!valor) return '--';
   const d = new Date(valor.replace(' ', 'T'));
-  return Number.isNaN(d.getTime()) ? valor : d.toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'medium' });
+  // Node y el navegador separan «p. m.» con espacios Unicode distintos y eso rompe la hidratación: se dejan normales.
+  return Number.isNaN(d.getTime()) ? valor : d.toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'medium' }).replace(/\s/g, ' ');
 }

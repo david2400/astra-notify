@@ -2,19 +2,13 @@ import 'server-only';
 
 import { notificacionFetch } from '@/server/lib/server-fetch';
 import type { EstadoEnvio } from '@/server/domains/administre/email/envios/types';
-import type { IEnvioCola, IEnvioColaAceptado, ILoteColaAceptado } from '../cola';
-import { esperar, ESTADOS_FINALES, MAX_BLOQUES_CONSULTA } from '../cola';
+import type { IAvanceLote, IEnvioCola, IEnvioColaAceptado, ILoteColaAceptado } from '../cola';
+import { consultarLote, ESTADOS_FINALES, MAX_BLOQUES_CONSULTA } from '../cola';
 import type { IEmailLoteResultado, IEmailResultado, IEnviarEmail, IEnviarEmailLote } from './types';
 
 const SIN_CACHE = { revalidate: 0 } as const;
-/** Espera del resultado del proveedor cuando el usuario lo pide ("esperar el resultado"). */
-const ESPERA_RESULTADO_MS = 20_000;
-/** Espera a que la cola entregue los bloques del lote a email_gateway (para mostrar sus rechazos). */
-const ESPERA_LOTE_MS = 15_000;
 /** Tamaño de bloque por defecto de notificacion (notificacion.envios.email.tamano-bloque-lote). */
 const BLOQUE_DEFECTO = 500;
-
-const ESTADOS_GATEWAY_FINALES = new Set(['ENVIADO', 'FALLIDO', 'CANCELADO']);
 
 const objeto = <T>(v: unknown): T | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as T) : null);
 
@@ -129,6 +123,9 @@ export function aResultadoLoteEmail(lote: ILoteColaAceptado, bloques: (IEnvioCol
     lote_id: lote.lote_id,
     duplicado: lote.duplicado,
     total,
+    total_envios: lote.total_envios,
+    finalizado: bloques.length > 0 && bloques.every((b) => b !== null && ESTADOS_FINALES.has(b.estado)),
+    envios_cola: lote.envios ?? [],
     aceptados,
     rechazados,
     en_cola: enCola,
@@ -145,33 +142,34 @@ export const envioEmailNotifRepository = {
   },
 
   /**
-   * Encola el correo en notificacion (202). Con modo SINCRONO (sin programar) se espera hasta ~20 s a que
-   * email_gateway lo entregue al proveedor; si no, se responde con el estado de la cola.
+   * Encola el correo en notificacion (202) y responde al aceptarlo; la pantalla consulta después el resultado.
+   * Si la clave de idempotencia ya existía se devuelve el estado de aquel envío.
    */
-  async enviar({ modo, ...payload }: IEnviarEmail): Promise<IEmailResultado> {
+  async enviar(payload: IEnviarEmail): Promise<IEmailResultado> {
     const aceptado = await notificacionFetch.post<IEnvioColaAceptado>('/v1/envios/email', payload);
-    const esperarProveedor = modo === 'SINCRONO' && !payload.programado_para;
-    const listo = (e: IEnvioCola) => {
-      if (!esperarProveedor) return true;
-      if (e.estado === 'FALLIDO' || e.estado === 'CANCELADO' || e.estado === 'ENVIADO') return true;
-      const gw = detalleGateway(e.gateway);
-      return Boolean(e.estado === 'ACEPTADO' && gw?.estado && ESTADOS_GATEWAY_FINALES.has(gw.estado));
-    };
-    const final = await esperar(() => this.envio(aceptado.envio_id, esperarProveedor), listo, esperarProveedor ? ESPERA_RESULTADO_MS : 0);
-    return aResultadoEmail(final, aceptado.duplicado, payload.programado_para);
+    const envio = aceptado.duplicado ? await this.envio(aceptado.envio_id, true) : { ...aceptado, operacion: 'EMAIL_ENVIO' };
+    return aResultadoEmail(envio, aceptado.duplicado, payload.programado_para);
   },
 
-  /** Lote por la cola: notificacion lo divide en bloques; se espera a que email_gateway los reciba. */
+  /** Estado actual, con el del proveedor consultado en vivo en email_gateway. */
+  async resultado(envioId: string): Promise<IEmailResultado> {
+    return aResultadoEmail(await this.envio(envioId, true));
+  },
+
+  /** Lote por la cola: notificacion lo divide en bloques. Responde al aceptarlo, con todos en cola. */
   async enviarLote(payload: IEnviarEmailLote): Promise<IEmailLoteResultado> {
     const lote = await notificacionFetch.post<ILoteColaAceptado>('/v1/envios/email/lote', payload);
-    const ids = (lote.envios ?? []).slice(0, MAX_BLOQUES_CONSULTA);
-    const consultar = () => Promise.all(ids.map((id) => this.envio(id).catch(() => null)));
-    const programado = Boolean(payload.programado_para);
-    const bloques = await esperar(
-      consultar,
-      (bs) => programado || bs.every((b) => b !== null && ESTADOS_FINALES.has(b.estado)),
-      programado ? 0 : ESPERA_LOTE_MS,
-    );
-    return aResultadoLoteEmail(lote, ids.length ? bloques : []);
+    return { ...aResultadoLoteEmail(lote, [null]), programado_para: payload.programado_para };
+  },
+
+  /** Avance del lote; los rechazos por destinatario se leen cuando email_gateway recibió todos los bloques. */
+  async avanceLote(lote: ILoteColaAceptado): Promise<IAvanceLote<IEmailLoteResultado>> {
+    const { total_envios, pendientes, finalizado } = await consultarLote(lote.lote_id);
+    let resultado: IEmailLoteResultado | undefined;
+    if (finalizado) {
+      const ids = (lote.envios ?? []).slice(0, MAX_BLOQUES_CONSULTA);
+      resultado = aResultadoLoteEmail(lote, await Promise.all(ids.map((id) => this.envio(id).catch(() => null))));
+    }
+    return { total_envios, procesados: total_envios - pendientes, resultado };
   },
 } as const;

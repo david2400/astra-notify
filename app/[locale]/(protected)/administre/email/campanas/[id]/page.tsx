@@ -20,22 +20,28 @@ export default async function CampanaPage({ params }: { params: Promise<{ id: st
   const n = Number(id);
   if (!Number.isInteger(n) || n <= 0) notFound();
   try {
+    const listasPendientes = getListas().catch(() => [] as ILista[]);
     const campana = await getCampana(n);
     const enviada = ['ENVIANDO', 'ENVIADA', 'FALLIDA'].includes(campana.estado);
-    const [listas, plantillas, tipos, estadisticas] = await Promise.all([
-      getListas().catch(() => [] as ILista[]),
-      campana.estado === 'BORRADOR' ? getPlantillasEmail().catch(() => [] as IPlantilla[]) : Promise.resolve([] as IPlantilla[]),
-      campana.estado === 'BORRADOR' ? getTiposMensajeEmail().catch(() => [] as ITipoMensaje[]) : Promise.resolve([] as ITipoMensaje[]),
-      enviada
-        ? getEstadisticasEmail({ etiqueta: campana.etiqueta, ...periodo(30), tz_offset: TZ_OFFSET }).catch(() => null as IEstadisticasEnvio | null)
-        : Promise.resolve(null),
-    ]);
+    const borrador = campana.estado === 'BORRADOR';
+    // Dependen del estado de la campaña y solo los usa una parte de la pantalla: no se esperan aquí, llegan después
+    // al formulario de edición y al panel de resultados.
+    const opcionesEdicion = Promise.all([
+      borrador ? getPlantillasEmail().catch(() => [] as IPlantilla[]) : [],
+      borrador ? getTiposMensajeEmail().catch(() => [] as ITipoMensaje[]) : [],
+    ]).then(([plantillas, tipos]) => ({
+      plantillas,
+      tipos: tipos.filter((t) => !t.eliminado).map((t) => ({ value: t.codigo, label: t.codigo })),
+    }));
+    const estadisticas = enviada
+      ? getEstadisticasEmail({ etiqueta: campana.etiqueta, ...periodo(30), tz_offset: TZ_OFFSET }).catch(() => null as IEstadisticasEnvio | null)
+      : Promise.resolve(null);
+    const listas = await listasPendientes;
     return (
       <DetalleCampana
         campana={campana}
         listas={listas}
-        plantillas={plantillas}
-        tipos={tipos.filter((t) => !t.eliminado).map((t) => ({ value: t.codigo, label: t.codigo }))}
+        opcionesEdicion={opcionesEdicion}
         estadisticas={estadisticas}
       />
     );

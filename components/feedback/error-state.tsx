@@ -31,7 +31,7 @@ export function ErrorState({
   return (
     <div
       role='alert'
-      className='mx-auto flex w-full max-w-2xl flex-col items-center gap-4 rounded-xl border border-destructive/30 bg-destructive/5 px-6 py-12 text-center'>
+      className='mx-auto flex w-full max-w-2xl flex-col items-center gap-4 rounded-lg border border-destructive/30 bg-destructive/5 px-6 py-12 text-center'>
       <div className='space-y-2'>
         <h2 className='text-lg font-semibold text-foreground'>{title}</h2>
         <p className='text-sm text-muted-foreground'>{description}</p>

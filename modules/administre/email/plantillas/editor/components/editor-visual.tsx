@@ -275,10 +275,10 @@ export function EditorVisual({ diseno, onChange, variables, onCrearVariable, pan
   const setAjustes = (cambios: Partial<AjustesDiseno>) => aplicar((x) => ({ ...x, ajustes: { ...x.ajustes, ...cambios } }));
 
   return (
-    <div className='overflow-hidden rounded-2xl border border-border bg-card'>
+    <div className='overflow-hidden rounded-lg border border-border bg-card'>
       {/* Barra superior */}
       <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-3 py-2'>
-        <div className='flex items-center gap-1 rounded-xl bg-muted p-1'>
+        <div className='flex items-center gap-1 rounded-lg bg-muted p-1'>
           <BotonBarra titulo='Deshacer (Ctrl+Z)' onClick={deshacer} disabled={!historial.current.pasado.length}>
             <HiOutlineArrowUturnLeft className='h-4 w-4' />
           </BotonBarra>
@@ -286,7 +286,7 @@ export function EditorVisual({ diseno, onChange, variables, onCrearVariable, pan
             <HiOutlineArrowUturnRight className='h-4 w-4' />
           </BotonBarra>
         </div>
-        <div className='flex items-center gap-1 rounded-xl bg-muted p-1' role='group' aria-label='Dispositivo'>
+        <div className='flex items-center gap-1 rounded-lg bg-muted p-1' role='group' aria-label='Dispositivo'>
           <BotonBarra titulo='Vista de escritorio' activo={!movil} onClick={() => setMovil(false)}>
             <HiOutlineComputerDesktop className='h-4 w-4' />
             <span className='hidden sm:inline'>Escritorio</span>
@@ -296,7 +296,7 @@ export function EditorVisual({ diseno, onChange, variables, onCrearVariable, pan
             <span className='hidden sm:inline'>Móvil</span>
           </BotonBarra>
         </div>
-        <div className='flex items-center gap-1 rounded-xl bg-muted p-1'>
+        <div className='flex items-center gap-1 rounded-lg bg-muted p-1'>
           <BotonBarra titulo='Vista previa del correo' onClick={() => setModal('preview')}>
             <HiOutlineEye className='h-4 w-4' />
             <span className='hidden sm:inline'>Vista previa</span>
@@ -348,7 +348,7 @@ export function EditorVisual({ diseno, onChange, variables, onCrearVariable, pan
                     }}
                     onDragEnd={() => setArrastre(null)}
                     onClick={() => agregar(p.tipo)}
-                    className='flex cursor-grab flex-col items-center gap-1.5 rounded-xl border border-border bg-background px-2 py-3 text-center text-xs font-medium text-foreground transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing'>
+                    className='flex cursor-grab flex-col items-center gap-1.5 rounded-lg border border-border bg-background px-2 py-3 text-center text-xs font-medium text-foreground transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing'>
                     <span className='text-primary'>{ICONOS[p.tipo]}</span>
                     {p.etiqueta}
                   </button>
@@ -361,7 +361,7 @@ export function EditorVisual({ diseno, onChange, variables, onCrearVariable, pan
               <button
                 type='button'
                 onClick={() => aplicar((x) => aplicarMarca(x, marca))}
-                className='flex w-full items-center gap-3 rounded-xl border border-border bg-background p-3 text-left transition hover:border-primary/50 hover:shadow-sm'>
+                className='flex w-full items-center gap-3 rounded-lg border border-border bg-background p-3 text-left transition hover:border-primary/50 hover:shadow-sm'>
                 <span className='flex shrink-0 gap-0.5' aria-hidden='true'>
                   {[marca.color_primario, marca.color_secundario, marca.color_texto].map((c) => (
                     <span key={c} className='h-6 w-3 rounded-sm border border-border' style={{ background: c }} />
@@ -409,7 +409,7 @@ export function EditorVisual({ diseno, onChange, variables, onCrearVariable, pan
             />
           ) : (
             <div className='space-y-3 text-sm text-muted-foreground'>
-              <div className='flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary'>
+              <div className='flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary'>
                 <MdOutlineCropSquare className='h-6 w-6' />
               </div>
               <p className='font-medium text-foreground'>Selecciona un bloque</p>
@@ -430,7 +430,7 @@ export function EditorVisual({ diseno, onChange, variables, onCrearVariable, pan
       <Modal size='xl' title='HTML generado' open={modal === 'codigo'} onOpenChange={(o) => !o && setModal(null)} hideDefaultFooter>
         <div className='space-y-2'>
           <p className='text-xs text-muted-foreground'>Este es el HTML que se guarda en la plantilla y envía el gateway (las variables se reemplazan al enviar).</p>
-          <textarea readOnly value={html} rows={20} className='w-full rounded-xl border border-border bg-muted/30 p-3 font-mono text-[11px] leading-5' aria-label='HTML generado' />
+          <textarea readOnly value={html} rows={20} className='w-full rounded-lg border border-border bg-muted/30 p-3 font-mono text-[11px] leading-5' aria-label='HTML generado' />
           <button
             type='button'
             onClick={() => void navigator.clipboard?.writeText(html)}
@@ -449,7 +449,7 @@ export function VistaDispositivos({ html, alto = 560 }: { html: string; alto?: n
   return (
     <div className='space-y-3'>
       <div className='flex justify-center'>
-        <div className='inline-flex rounded-xl bg-muted p-1' role='group' aria-label='Dispositivo'>
+        <div className='inline-flex rounded-lg bg-muted p-1' role='group' aria-label='Dispositivo'>
           <BotonBarra titulo='Escritorio' activo={!movil} onClick={() => setMovil(false)}>
             <HiOutlineComputerDesktop className='h-4 w-4' /> Escritorio
           </BotonBarra>
@@ -458,13 +458,13 @@ export function VistaDispositivos({ html, alto = 560 }: { html: string; alto?: n
           </BotonBarra>
         </div>
       </div>
-      <div className='flex justify-center rounded-xl bg-muted/40 p-3'>
+      <div className='flex justify-center rounded-lg bg-muted/40 p-3'>
         <div className={movil ? 'rounded-[2rem] border-[10px] border-slate-800 bg-slate-800 shadow-xl' : 'w-full'}>
           <iframe
             title={movil ? 'Vista previa móvil' : 'Vista previa escritorio'}
             sandbox=''
             srcDoc={html}
-            className={`block rounded-xl bg-white ${movil ? 'w-[375px]' : 'w-full'}`}
+            className={`block rounded-lg bg-white ${movil ? 'w-[375px]' : 'w-full'}`}
             style={{ height: alto }}
           />
         </div>

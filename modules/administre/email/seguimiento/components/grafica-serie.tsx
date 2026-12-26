@@ -113,9 +113,9 @@ export function GraficaSerie({ serie, desde, hasta, tzOffset }: { serie: IPuntoS
       </div>
 
       {tabla ? (
-        <div className='max-h-80 overflow-auto rounded-xl border border-border'>
+        <div className='max-h-80 overflow-auto rounded-lg border border-border'>
           <table className='w-full text-sm'>
-            <thead className='sticky top-0 bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground'>
+            <thead className='sticky top-0 bg-muted text-left text-xs text-muted-foreground'>
               <tr>
                 <th className='px-3 py-2'>Día</th>
                 {SERIES.map((s) => (
