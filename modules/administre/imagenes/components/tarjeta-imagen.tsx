@@ -2,9 +2,14 @@
 
 'use client';
 
+import dynamic from 'next/dynamic';
 import type { IImagen } from '@/server/domains/administre/imagenes/types';
 import { CUADROS } from '../utils/estilos';
+import { admiteMiniatura } from '../utils/miniatura';
 import { formatoBytes } from '../utils/optimizar';
+
+/** Se carga aparte: sin origen de imágenes configurado, next/image no llega al navegador. */
+const Miniatura = dynamic(() => import('./miniatura').then((m) => m.Miniatura));
 
 /** Arrastre de una imagen de la biblioteca al editor de correo. */
 export const MIME_IMAGEN = 'application/x-astra-imagen';
@@ -43,9 +48,13 @@ export function TarjetaImagen({
         onDragEnd={() => onArrastrar?.(null)}
         title={`${img.nombre}${img.ancho ? ` · ${img.ancho}×${img.alto}` : ''}`}
         className={`block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${onArrastrar ? 'cursor-grab active:cursor-grabbing' : ''}`}>
-        <span className={`flex items-center justify-center overflow-hidden ${compacto ? 'h-20' : 'h-32'}`} style={CUADROS}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={img.url} alt={img.alt ?? ''} loading='lazy' className='max-h-full max-w-full object-contain' draggable={false} />
+        <span className={`relative flex items-center justify-center overflow-hidden ${compacto ? 'h-20' : 'h-32'}`} style={CUADROS}>
+          {admiteMiniatura(img) ? (
+            <Miniatura src={img.url} alt={img.alt ?? ''} />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={img.url} alt={img.alt ?? ''} loading='lazy' className='max-h-full max-w-full object-contain' draggable={false} />
+          )}
         </span>
         <span className='block border-t border-border px-2 py-1.5'>
           <span className='block truncate text-xs font-medium text-foreground'>{img.nombre}</span>

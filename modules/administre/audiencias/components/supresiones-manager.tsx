@@ -10,6 +10,7 @@ import { EncabezadoPagina } from '@/components/layout/encabezado-pagina';
 import { quitarSupresionServerAction, supresionesServerAction, suprimirServerAction } from '@/app/[locale]/(protected)/administre/audiencias/actions';
 import { useCargaConIniciales } from '@/shared/hooks/use-carga-con-iniciales';
 import type { CanalAudiencia, IPagina, ISupresion, MotivoSupresion } from '@/server/domains/administre/audiencias/types';
+import { SUPRESIONES } from '@/shared/encabezados';
 import { confirmar, ejecutarAccion } from '../../email/shared/utils/feedback';
 import { SUPRESIONES_POR_PAGINA } from '../utils/paginas';
 
@@ -69,7 +70,7 @@ export function SupresionesManager({ iniciales }: { iniciales: IPagina<ISupresio
 
   return (
     <section className='space-y-4'>
-      <EncabezadoPagina title='Bajas y supresiones' description='Destinos que no reciben campañas: pidieron la baja, rebotaron o se bloquearon a mano.' />
+      <EncabezadoPagina {...SUPRESIONES} />
       <div className='rounded-lg border border-border bg-card p-4'>
         <h2 className='mb-2 text-sm font-semibold'>Bloquear un destino</h2>
         <div className='flex flex-wrap gap-2'>

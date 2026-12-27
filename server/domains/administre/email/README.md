@@ -16,7 +16,7 @@ unificadas `Canal*` (canal = EMAIL). Un subdominio por recurso:
 | `types.ts` | Tipos que usan las pantallas (JSON snake_case; los campos nulos no se envían) |
 | `repository.ts` | Llamadas HTTP (`emailAdminFetch` / `emailGatewayFetch`) y conversión (`import 'server-only'`) |
 | `queries.ts` | Lecturas para Server Components (`cache` de React) |
-| `actions.ts` | Mutaciones (`'use server'`): devuelven `ActionResult`, nunca lanzan |
+| `actions.ts` | Mutaciones (`'use server'`): devuelven `ActionResult`, nunca lanzan. Las que cambian un catálogo van con `cambiandoCatalogo('email', ...)` |
 
 Los recursos se identifican por **código** (proveedores, cuentas, tipos, plantillas); las rutas por id.
 Probar una cuenta requiere el código del proveedor (email_gateway): notificacion responde 422.

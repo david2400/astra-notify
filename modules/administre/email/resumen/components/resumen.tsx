@@ -5,6 +5,7 @@ import { TiraEstados, type EstadoContado } from '@/components/estado/tira-estado
 import { EncabezadoPagina } from '@/components/layout/encabezado-pagina';
 import type { Alerta } from '@/shared/alerta';
 import { Link } from '@/shared/i18n/routing';
+import { EMAIL_RESUMEN } from '@/shared/encabezados';
 import { EMAIL_ADMIN_SECCIONES } from '../../shared/utils/secciones';
 
 export interface ResumenEmail {
@@ -36,7 +37,7 @@ export function ResumenEmailScene({ data }: { data: ResumenEmail }) {
   ];
   return (
     <div className='space-y-6'>
-      <EncabezadoPagina title='Resumen de email' description='Estado de la cola y de la configuración del gateway de email.' />
+      <EncabezadoPagina {...EMAIL_RESUMEN} />
       <AlertasConfiguracion alertas={data.alertas} />
       <TiraEstados estados={cola} />
       <ul className='divide-y divide-border overflow-hidden rounded-lg border border-border bg-card'>

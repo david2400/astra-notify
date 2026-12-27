@@ -3,7 +3,7 @@
 'use client';
 
 import { useState } from 'react';
-import Swal from 'sweetalert2';
+import { abrirDialogo } from '@/shared/dialogo';
 import { HiOutlineClock, HiOutlineEnvelope, HiOutlineEye, HiOutlinePaperAirplane, HiOutlinePaperClip, HiOutlineTag, HiOutlineUsers } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
 import { Input } from '@repo/ui/inputs/scenes/input';
@@ -17,6 +17,7 @@ import {
 import { EncabezadoPagina } from '@/components/layout/encabezado-pagina';
 import { useRouter } from '@/shared/i18n/routing';
 import { NativeSelect } from '@/modules/administre/email/shared';
+import { ENVIAR_CORREO } from '@/shared/encabezados';
 import {
   AvisoError,
   Bloque,
@@ -262,7 +263,7 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
       const faltan = variablesFaltantes(variablesPlantilla, variables).filter((v) => !lectura.columnasVariables.includes(minuscula(v)));
       if (faltan.length) return setError(`Faltan variables obligatorias (comunes o columna del CSV): ${faltan.join(', ')}`);
     }
-    const confirmacion = await Swal.fire({
+    const confirmacion = await abrirDialogo({
       title: `¿Enviar ${validas.length} correos?`,
       html: `${programar ? `Se programarán para <b>${new Date(fechaProgramada).toLocaleString('es-CO')}</b>.` : 'Se encolarán para envío inmediato.'}${archivos.length ? `<br/>Con ${archivos.length} adjunto(s) para todos.` : ''}`,
       icon: 'question',
@@ -313,7 +314,7 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
 
   return (
     <div className='flex flex-col gap-5'>
-      <EncabezadoPagina title='Enviar correo' />
+      <EncabezadoPagina {...ENVIAR_CORREO} />
       {errorCatalogos ? (
         <p role='alert' className='rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm'>
           No se pudieron cargar todos los catálogos de email_gateway ({errorCatalogos}). Puedes enviar con lo disponible.
@@ -463,7 +464,7 @@ export function EnviarCorreoScene({ tipos, plantillas, proveedores, cuentas, err
           </Bloque>
 
           <Bloque paso={3} titulo='Adjuntos' descripcion={modo === 'masivo' ? 'Se envían a todos los destinatarios del lote (el gateway los guarda una sola vez).' : undefined}>
-            <Adjuntos archivos={archivos} onChange={setArchivos} onError={(m) => void Swal.fire({ title: 'Adjunto no válido', text: m, icon: 'warning' })} />
+            <Adjuntos archivos={archivos} onChange={setArchivos} onError={(m) => void abrirDialogo({ title: 'Adjunto no válido', text: m, icon: 'warning' })} />
           </Bloque>
 
           <Bloque paso={4} titulo='Programación y opciones'>

@@ -12,11 +12,11 @@ import { ejecutarAccion } from '../../shared/utils/feedback';
 import type { OpcionSelect } from '../../shared/components/native-select';
 import { FormPasos, FormRuta } from '../scenes/form-ruta';
 import type { PasosFormValues } from '../schemas/ruta.schema';
-import type { IRuta } from '../models/ruta.interface';
+import { CENTRAL, type IRuta } from '../models/ruta.interface';
 
 /** El orden lo da la posición en la lista (1 = principal). */
 const toPasos = (pasos: PasosFormValues['pasos']) =>
-  pasos.map((p, i) => ({ orden: i + 1, cuenta_id: Number(p.cuenta_id), max_intentos: p.max_intentos, espera_ms: p.espera_ms }));
+  pasos.map((p) => ({ cuenta: p.cuenta, max_intentos: p.max_intentos, espera_ms: p.espera_ms }));
 
 export function RegisterRuta({
   proveedores,
@@ -40,8 +40,8 @@ export function RegisterRuta({
           () =>
             crearRutaServerAction({
               codigo: values.codigo.trim().toUpperCase() || null,
-              proveedor_id: values.proveedor_id ? Number(values.proveedor_id) : null,
-              tipo_mensaje_id: Number(values.tipo_mensaje_id),
+              proveedor: values.proveedor || null,
+              tipo_mensaje: values.tipo_mensaje,
               pasos: toPasos(values.pasos),
             }),
           { exito: 'Ruta creada', error: 'No se pudo crear la ruta.' },
@@ -60,11 +60,11 @@ export function UpdatePasos({ ruta, cuentas, handleClose }: { ruta: IRuta; cuent
   return (
     <FormPasos
       cuentas={cuentas}
-      proveedorId={ruta.proveedor_id}
+      proveedor={ruta.proveedor_codigo === CENTRAL ? null : ruta.proveedor_codigo}
       initialValues={{
         pasos: [...ruta.pasos]
           .sort((a, b) => a.orden - b.orden)
-          .map((p) => ({ cuenta_id: String(p.cuenta_id), max_intentos: p.max_intentos, espera_ms: p.espera_ms })),
+          .map((p) => ({ cuenta: p.cuenta_codigo, max_intentos: p.max_intentos, espera_ms: p.espera_ms })),
       }}
       onSubmit={async (values) => {
         const ok = await ejecutarAccion(() => reemplazarPasosServerAction({ ruta_id: ruta.id, pasos: toPasos(values.pasos) }), {

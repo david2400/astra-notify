@@ -3,9 +3,10 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
-import Swal from 'sweetalert2';
+import { abrirDialogo } from '@/shared/dialogo';
 import { HiOutlinePower, HiOutlineSignal } from 'react-icons/hi2';
 import { Modal } from '@repo/ui/modals/scenes';
 import { Badge } from '@repo/ui/badges/scenes/badge';
@@ -13,13 +14,18 @@ import { cambiarEstadoCuentaEmailServerAction, probarCuentaEmailServerAction } f
 import { DataTable } from '@/components/data-table';
 import { AccionesFila } from '@/components/data-table/acciones-fila';
 import { EmptyState } from '@/components/feedback/empty-state';
+import { FormSkeleton } from '@/components/feedback/page-skeletons';
 import type { IProveedor } from '@/server/domains/administre/email/proveedores/types';
+import { EMAIL_CUENTAS } from '@/shared/encabezados';
 import { EstadoBadge } from '../../shared/components/estado-badge';
 import { ManagerHeader } from '../../shared/components/manager-header';
 import { NativeSelect } from '../../shared/components/native-select';
 import { confirmar, ejecutarAccion } from '../../shared/utils/feedback';
 import type { ICuenta } from '../models/cuenta.interface';
-import { RegisterCuenta, UpdateCuenta } from './form';
+
+// Se descargan al abrir su modal. No exportarlos desde el index.ts del módulo: volverían a la carga inicial.
+const RegisterCuenta = dynamic(() => import('./form').then((m) => m.RegisterCuenta), { loading: () => <FormSkeleton /> });
+const UpdateCuenta = dynamic(() => import('./form').then((m) => m.UpdateCuenta), { loading: () => <FormSkeleton /> });
 
 interface Props {
   initialData: ICuenta[];
@@ -79,10 +85,10 @@ export function CuentaEmailManager({ initialData, proveedores, proveedor }: Prop
     const r = await probarCuentaEmailServerAction(c.codigo);
     setProcesando(null);
     if (!r.success) {
-      await Swal.fire({ title: 'Error', text: r.error, icon: 'error' });
+      await abrirDialogo({ title: 'Error', text: r.error, icon: 'error' });
       return;
     }
-    await Swal.fire({
+    await abrirDialogo({
       title: r.data.ok ? 'Conexión correcta' : 'La prueba falló',
       text: `${r.data.detalle ?? ''} (${r.data.duracion_ms} ms)`,
       icon: r.data.ok ? 'success' : 'error',
@@ -171,8 +177,7 @@ export function CuentaEmailManager({ initialData, proveedores, proveedor }: Prop
   return (
     <section className='flex flex-col gap-6'>
       <ManagerHeader
-        title='Cuentas'
-        description='Remitente, credenciales (cifradas o por variable de entorno) y parámetros con los que se envía por cada proveedor.'
+        {...EMAIL_CUENTAS}
         actionLabel='Nueva cuenta'
         onAction={() => setCreando(true)}
         filters={

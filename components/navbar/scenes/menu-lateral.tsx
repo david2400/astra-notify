@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { BiChevronDown, BiSearch, BiX } from "react-icons/bi";
+import { HiChevronDown, HiMagnifyingGlass, HiXMark } from "react-icons/hi2";
 import { cn } from "@repo/ui/utils";
 import { Link, usePathname } from "@/shared/i18n/routing";
 import { NAV_GROUPS, esActiva, type NavGroup } from "@/shared/navegacion";
@@ -44,7 +44,7 @@ function Grupo({
           onClick={() => setElegido(!abierto)}
           className='flex h-8 w-full items-center justify-between rounded-md px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
           {grupo.label}
-          <BiChevronDown className={cn("h-4 w-4 transition-transform", abierto && "rotate-180")} aria-hidden='true' />
+          <HiChevronDown className={cn("h-4 w-4 transition-transform", abierto && "rotate-180")} aria-hidden='true' />
         </button>
       ) : (
         <p className='flex h-8 items-center px-3 text-xs font-medium text-muted-foreground'>{grupo.label}</p>
@@ -89,7 +89,7 @@ export function MenuLateral({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       <div className='relative'>
-        <BiSearch
+        <HiMagnifyingGlass
           className='pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground'
           aria-hidden='true'
         />
@@ -108,7 +108,7 @@ export function MenuLateral({ onNavigate }: { onNavigate?: () => void }) {
             onClick={() => setBusqueda("")}
             aria-label='Limpiar búsqueda'
             className='absolute right-1.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground'>
-            <BiX className='h-4 w-4' aria-hidden='true' />
+            <HiXMark className='h-4 w-4' aria-hidden='true' />
           </button>
         ) : null}
       </div>

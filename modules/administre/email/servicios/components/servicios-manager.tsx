@@ -10,6 +10,7 @@ import { reemplazarServiciosEmailServerAction } from '@/app/[locale]/(protected)
 import { EmptyState } from '@/components/feedback/empty-state';
 import type { IProveedor } from '@/server/domains/administre/email/proveedores/types';
 import type { ITipoMensaje } from '@/server/domains/administre/email/tipos-mensaje/types';
+import { EMAIL_SERVICIOS } from '@/shared/encabezados';
 import { ManagerHeader } from '../../shared/components/manager-header';
 import { NativeSelect } from '../../shared/components/native-select';
 import { ejecutarAccion } from '../../shared/utils/feedback';
@@ -57,8 +58,7 @@ export function ServiciosEmailManager({ proveedores, tipos, proveedor }: Props) 
   return (
     <section className='flex flex-col gap-6'>
       <ManagerHeader
-        title='Servicios por proveedor'
-        description='Marca los tipos de mensaje que atiende cada proveedor. El fallback solo pasa por proveedores con el mismo servicio.'
+        {...EMAIL_SERVICIOS}
         filters={
           <NativeSelect
             id='servicios-proveedor'

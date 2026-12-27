@@ -15,6 +15,6 @@ export async function actualizarProveedorServerAction(payload: IActualizarProvee
   return actualizarProveedorAction(payload);
 }
 
-export async function cambiarEstadoProveedorServerAction(id: number, eliminado: boolean) {
-  return cambiarEstadoProveedorAction(id, eliminado);
+export async function cambiarEstadoProveedorServerAction(codigo: string, eliminado: boolean) {
+  return cambiarEstadoProveedorAction(codigo, eliminado);
 }

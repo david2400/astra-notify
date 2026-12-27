@@ -9,6 +9,7 @@ import { EnlaceFila } from '@/components/enlaces/enlace-fila';
 import { useRouter } from '@/shared/i18n/routing';
 import { actualizarListaServerAction, crearListaServerAction, eliminarListaServerAction } from '@/app/[locale]/(protected)/administre/audiencias/actions';
 import type { ILista } from '@/server/domains/administre/audiencias/types';
+import { LISTAS } from '@/shared/encabezados';
 import { confirmar, ejecutarAccion } from '../../email/shared/utils/feedback';
 
 /** Listas de contactos: una campaña se envía a una o varias listas (sin repetir contactos). */
@@ -57,8 +58,7 @@ export function ListasManager({ listas }: { listas: ILista[] }) {
   return (
     <section className='space-y-4'>
       <EncabezadoPagina
-        title='Listas'
-        description='Grupos de contactos a los que se envían las campañas.'
+        {...LISTAS}
         actions={
           <Buttons type='button' size='sm' leftIcon={<HiOutlinePlus className='h-4 w-4' aria-hidden='true' />} onClick={() => void editar()}>
             Nueva lista

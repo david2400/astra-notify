@@ -1,5 +1,6 @@
 'use server';
 
+import { cambiandoCatalogo } from '@/server/lib/cache-empresa';
 import { handleError } from '@/server/lib/handlers';
 import type { ActionResult } from '@/server/lib/types/action.type';
 import { plantillaRepository } from './repository';
@@ -13,7 +14,7 @@ import type {
 
 export async function crearPlantillaAction(payload: ICrearPlantilla): Promise<ActionResult<IPlantilla>> {
   try {
-    return { success: true, data: await plantillaRepository.create(payload) };
+    return { success: true, data: await cambiandoCatalogo('sms', () => plantillaRepository.create(payload)) };
   } catch (error) {
     return handleError(error);
   }
@@ -21,7 +22,7 @@ export async function crearPlantillaAction(payload: ICrearPlantilla): Promise<Ac
 
 export async function actualizarPlantillaAction(payload: IActualizarPlantilla): Promise<ActionResult<IPlantilla>> {
   try {
-    return { success: true, data: await plantillaRepository.update(payload) };
+    return { success: true, data: await cambiandoCatalogo('sms', () => plantillaRepository.update(payload)) };
   } catch (error) {
     return handleError(error);
   }
@@ -32,7 +33,7 @@ export async function cambiarEstadoPlantillaAction(
   eliminado: boolean,
 ): Promise<ActionResult<IPlantilla>> {
   try {
-    return { success: true, data: await plantillaRepository.cambiarEstado(id, { eliminado }) };
+    return { success: true, data: await cambiandoCatalogo('sms', () => plantillaRepository.cambiarEstado(id, { eliminado })) };
   } catch (error) {
     return handleError(error);
   }

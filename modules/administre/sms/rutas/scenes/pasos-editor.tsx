@@ -51,13 +51,13 @@ export function PasosEditor({ control, register, errors, cuentas }: Props) {
               {index === 0 ? 'Principal' : `Respaldo ${index}`}
             </span>
             <NativeSelect
-              id={`pasos.${index}.cuenta_id`}
+              id={`pasos.${index}.cuenta`}
               label='Cuenta'
               placeholder='Selecciona...'
               opciones={cuentas}
               className='col-span-12 md:col-span-5'
-              error={e?.cuenta_id?.message}
-              {...register(`pasos.${index}.cuenta_id`)}
+              error={e?.cuenta?.message}
+              {...register(`pasos.${index}.cuenta`)}
             />
             <div className='col-span-6 space-y-1.5 md:col-span-2'>
               <label htmlFor={`pasos.${index}.max_intentos`} className='text-sm font-medium text-foreground'>

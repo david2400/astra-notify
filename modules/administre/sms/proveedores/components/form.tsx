@@ -60,7 +60,7 @@ export function UpdateProveedor({ proveedor, implementados, handleClose }: Props
       implementados={implementados}
       onSubmit={async (values) => {
         const ok = await ejecutarAccion(
-          () => actualizarProveedorServerAction({ id: proveedor.id, ...toPayload({ ...values, codigo: proveedor.codigo }) }),
+          () => actualizarProveedorServerAction(toPayload({ ...values, codigo: proveedor.codigo })),
           { exito: 'Proveedor actualizado', error: 'No se pudo actualizar el proveedor.' },
         );
         if (ok) {

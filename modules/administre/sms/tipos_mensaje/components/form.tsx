@@ -53,7 +53,7 @@ export function UpdateTipoMensaje({ tipo, handleClose }: { tipo: ITipoMensaje; h
       }}
       onSubmit={async (values) => {
         const ok = await ejecutarAccion(
-          () => actualizarTipoMensajeServerAction({ id: tipo.id, ...toPayload({ ...values, codigo: tipo.codigo }) }),
+          () => actualizarTipoMensajeServerAction(toPayload({ ...values, codigo: tipo.codigo })),
           { exito: 'Tipo de mensaje actualizado', error: 'No se pudo actualizar el tipo de mensaje.' },
         );
         if (ok) {

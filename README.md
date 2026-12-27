@@ -2,7 +2,7 @@
 
 Frontend de la plataforma de notificaciones (SMS, WhatsApp, correo). Creado con la misma
 estructura y configuración de `apps/draco`: Next.js 15 (App Router), React 19, Tailwind 4,
-`@repo/ui`, next-intl (`/es`, `/en`), Auth.js contra access_control, React Query y Redux.
+`@repo/ui`, next-intl (`/es`, `/en`) y Auth.js contra access_control.
 
 ## Arranque
 
@@ -38,7 +38,7 @@ pasos en orden y no se combina con proveedor ni cuenta. `SMS_GATEWAY_API_URL` y 
 app/
   [locale]/
     (public)/auth/login     login (pantalla completa)
-    (protected)/            área con sesión: navbar + footer (layout.tsx)
+    (protected)/            área con sesión: menú lateral (layout.tsx); error.tsx conserva el menú si falla una pantalla
       page.tsx              inicio: menú de módulos (shared/navegacion.ts)
       notificaciones/envios módulo de ejemplo
       administre/sms/       administración de sms_gateway (una carpeta por módulo)
@@ -54,9 +54,9 @@ server/
   domains/auth              usuario actual, contextos, cerrar sesión
 shared/
   i18n/                     routing, request y mensajes (es/en)
-  navegacion.ts             menú único (navbar + inicio)
-store/                      Redux (slice de idioma)
-lib/                        providers (React Query, sesión, Redux, idioma)
+  navegacion.ts             menú único (lateral + inicio)
+  encabezados.ts            título y descripción de cada página (pantalla y loading.tsx)
+lib/                        proveedor de sesión y tipos base
 types/next-auth.d.ts        campos extra de la sesión
 ```
 

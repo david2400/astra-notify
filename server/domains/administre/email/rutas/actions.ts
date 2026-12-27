@@ -1,5 +1,6 @@
 'use server';
 
+import { cambiandoCatalogo } from '@/server/lib/cache-empresa';
 import { handleError } from '@/server/lib/handlers';
 import type { ActionResult } from '@/server/lib/types/action.type';
 import { rutaEmailRepository } from './repository';
@@ -7,7 +8,7 @@ import type { ICrearRuta, IFiltroRutaEfectiva, IReemplazarPasos, IRuta, IRutaEfe
 
 export async function crearRutaEmailAction(payload: ICrearRuta): Promise<ActionResult<IRuta>> {
   try {
-    return { success: true, data: await rutaEmailRepository.create(payload) };
+    return { success: true, data: await cambiandoCatalogo('email', () => rutaEmailRepository.create(payload)) };
   } catch (error) {
     return handleError(error);
   }
@@ -15,7 +16,7 @@ export async function crearRutaEmailAction(payload: ICrearRuta): Promise<ActionR
 
 export async function reemplazarPasosEmailAction(payload: IReemplazarPasos): Promise<ActionResult<IRuta>> {
   try {
-    return { success: true, data: await rutaEmailRepository.reemplazarPasos(payload) };
+    return { success: true, data: await cambiandoCatalogo('email', () => rutaEmailRepository.reemplazarPasos(payload)) };
   } catch (error) {
     return handleError(error);
   }
@@ -23,7 +24,7 @@ export async function reemplazarPasosEmailAction(payload: IReemplazarPasos): Pro
 
 export async function cambiarEstadoRutaEmailAction(id: number, eliminado: boolean): Promise<ActionResult<IRuta>> {
   try {
-    return { success: true, data: await rutaEmailRepository.cambiarEstado(id, { eliminado }) };
+    return { success: true, data: await cambiandoCatalogo('email', () => rutaEmailRepository.cambiarEstado(id, { eliminado })) };
   } catch (error) {
     return handleError(error);
   }
@@ -39,7 +40,7 @@ export async function obtenerRutaEfectivaEmailAction(filtro: IFiltroRutaEfectiva
 
 export async function cambiarCodigoRutaEmailAction(id: number, codigo: string | null): Promise<ActionResult<IRuta>> {
   try {
-    return { success: true, data: await rutaEmailRepository.cambiarCodigo(id, codigo) };
+    return { success: true, data: await cambiandoCatalogo('email', () => rutaEmailRepository.cambiarCodigo(id, codigo)) };
   } catch (error) {
     return handleError(error);
   }

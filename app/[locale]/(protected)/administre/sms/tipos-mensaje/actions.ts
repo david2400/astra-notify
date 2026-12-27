@@ -16,10 +16,10 @@ export async function actualizarTipoMensajeServerAction(payload: IActualizarTipo
   return actualizarTipoMensajeAction(payload);
 }
 
-export async function eliminarTipoMensajeServerAction(id: number) {
-  return eliminarTipoMensajeAction(id);
+export async function eliminarTipoMensajeServerAction(codigo: string) {
+  return eliminarTipoMensajeAction(codigo);
 }
 
-export async function cambiarEstadoTipoMensajeServerAction(id: number, eliminado: boolean) {
-  return cambiarEstadoTipoMensajeAction(id, eliminado);
+export async function cambiarEstadoTipoMensajeServerAction(codigo: string, eliminado: boolean) {
+  return cambiarEstadoTipoMensajeAction(codigo, eliminado);
 }

@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FocusEvent } from 'react';
 import { useFieldArray, useForm, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import Swal from 'sweetalert2';
+import { abrirDialogo } from '@/shared/dialogo';
 import {
   HiOutlineArrowLeft,
   HiOutlineArrowRight,
@@ -34,7 +34,8 @@ import { PlantillaEmailPreview } from '../components/plantilla-preview';
 import { VistaHtml } from '../components/vista-html';
 import { crearBloque, disenoVacio, leerDiseno, type Diseno } from '../editor/models/diseno';
 import { generarHtml, generarTexto } from '../editor/utils/generar-html';
-import { EditorVisual, VistaDispositivos } from '../editor/components/editor-visual';
+import { EditorVisual } from '../editor/components/editor-visual';
+import { VistaDispositivos } from '../editor/components/vista-dispositivos';
 import { GaleriaInicio } from '../editor/components/galeria-inicio';
 import { aplicarMarca, type MarcaEditor } from '../editor/models/marca';
 import { SelectorVariables } from '../editor/components/selector-variables';
@@ -244,7 +245,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
   /* ---------- Cambio de modo ---------- */
   const elegirGaleria = async (crear: () => Diseno, asuntoSugerido: string) => {
     if (modo === 'bloques' && diseno.bloques.length) {
-      const r = await Swal.fire({
+      const r = await abrirDialogo({
         icon: 'warning',
         title: '¿Reemplazar el diseño actual?',
         text: 'La plantilla de inicio reemplaza los bloques que tienes ahora (puedes deshacer con Ctrl+Z solo dentro del editor).',
@@ -265,7 +266,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
   };
 
   const aHtml = async () => {
-    const r = await Swal.fire({
+    const r = await abrirDialogo({
       icon: 'warning',
       title: '¿Editar como código HTML?',
       text: 'El HTML generado pasa al editor de código y se pierde el diseño de bloques (podrás volver a crear uno, pero no recuperar este).',
@@ -280,7 +281,7 @@ export function FormPlantilla({ initialValues, tipos, bloquearCodigo, nueva, mar
   const aBloques = async () => {
     const actual = getValues('cuerpo_html').trim();
     if (actual) {
-      const r = await Swal.fire({
+      const r = await abrirDialogo({
         icon: 'question',
         title: '¿Usar el editor visual?',
         text: 'Tu HTML actual se conserva dentro de un bloque "HTML" que podrás mover y combinar con bloques nuevos.',

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { BiBuildings, BiCheck } from "react-icons/bi";
+import { HiCheck, HiOutlineBuildingOffice2 } from "react-icons/hi2";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@repo/ui/menu/scenes/dropdown-menu";
 import { cambiarContexto, contextoActual, listarContextos, type IContexto } from "@/server/domains/auth/contexto";
 
@@ -42,9 +42,9 @@ export function ContextoMenu() {
             disabled={esActual || cambiando}
             onSelect={() => startTransition(() => cambiarContexto(c.user_application_id))}>
             {esActual ? (
-              <BiCheck className="mr-2 h-4 w-4" aria-hidden="true" />
+              <HiCheck className="mr-2 h-4 w-4" aria-hidden="true" />
             ) : (
-              <BiBuildings className="mr-2 h-4 w-4" aria-hidden="true" />
+              <HiOutlineBuildingOffice2 className="mr-2 h-4 w-4" aria-hidden="true" />
             )}
             <span className="flex flex-col">
               <span>{c.company_name}</span>

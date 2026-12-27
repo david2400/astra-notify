@@ -3,7 +3,7 @@
 'use client';
 
 import { useState } from 'react';
-import Swal from 'sweetalert2';
+import { abrirDialogo } from '@/shared/dialogo';
 import { useRouter } from 'next/navigation';
 import { Buttons } from '@repo/ui/buttons/scenes';
 import { Input } from '@repo/ui/inputs/scenes/input';
@@ -56,7 +56,7 @@ export function FormEnvioPrueba({ tipos, plantillas, onEnviado }: Props) {
     setEnviando(false);
     if (!r.success) return setError(r.error);
     const d = r.data;
-    await Swal.fire({
+    await abrirDialogo({
       title: d.estado === 'ENVIADO' ? 'Email enviado' : d.estado === 'FALLIDO' ? 'El envío falló' : `Estado: ${d.estado}`,
       text: d.estado === 'ENVIADO'
         ? `Por ${d.proveedor}/${d.cuenta} en ${d.total_intentos} intento(s).`

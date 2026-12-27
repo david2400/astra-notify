@@ -7,8 +7,11 @@ import type { Alerta } from '@/shared/alerta';
 
 const BASE = '/administre/sms';
 
+/** Solo lo que se revisa: el inicio guarda las cuentas en caché sin sus credenciales. */
+type CuentaRevisada = Pick<ICuenta, 'codigo' | 'credencial_disponible' | 'rutas' | 'eliminado'>;
+
 /** Problemas de la configuración de SMS. Una fuente en null (no se pudo leer) no genera alertas propias. */
-export function alertasSms({ proveedores, cuentas, rutas }: { proveedores: IProveedor[] | null; cuentas: ICuenta[] | null; rutas: IRuta[] | null }): Alerta[] {
+export function alertasSms({ proveedores, cuentas, rutas }: { proveedores: IProveedor[] | null; cuentas: CuentaRevisada[] | null; rutas: IRuta[] | null }): Alerta[] {
   const alertas: Alerta[] = [];
   for (const p of proveedores ?? []) {
     if (!p.eliminado && !p.implementado) alertas.push({ texto: `El proveedor ${p.codigo} no tiene módulo implementado en el gateway.`, href: `${BASE}/proveedores` });

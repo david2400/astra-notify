@@ -1,19 +1,30 @@
 /** @format */
 
 import type { Metadata } from 'next';
-import { getTiposMensaje } from '@/server/domains/administre/sms/tipos-mensaje';
-import { getPlantillas } from '@/server/domains/administre/sms/plantillas';
-import { getProveedores } from '@/server/domains/administre/sms/proveedores';
-import { getCuentas } from '@/server/domains/administre/sms/cuentas';
-import { getRutas } from '@/server/domains/administre/sms/rutas';
+import { unstable_rethrow } from 'next/navigation';
+import {
+  catalogoCuentasSms,
+  catalogoPlantillasSms,
+  catalogoProveedoresSms,
+  catalogoRutasSms,
+  catalogoTiposSms,
+} from '@/server/domains/notificaciones/catalogos';
 import { EnviarSmsScene } from '@/modules/notificaciones/sms';
 
 export const metadata: Metadata = { title: 'Enviar SMS' };
 
 /** Catálogos de notificacion y plantillas de sms_gateway para el formulario (si alguno falla, funciona con lo disponible). */
 export default async function EnviarSmsPage() {
-  const [t, p, pr, c, ru] = await Promise.allSettled([getTiposMensaje(), getPlantillas(), getProveedores(), getCuentas(), getRutas()]);
+  const [t, p, pr, c, ru] = await Promise.allSettled([
+    catalogoTiposSms(),
+    catalogoPlantillasSms(),
+    catalogoProveedoresSms(),
+    catalogoCuentasSms(),
+    catalogoRutasSms(),
+  ]);
   const fallidos = [t, p, pr, c].filter((r) => r.status === 'rejected') as PromiseRejectedResult[];
+  // Con la sesión vencida se va al login; cualquier otro fallo deja usar el formulario con lo disponible.
+  fallidos.forEach((f) => unstable_rethrow(f.reason));
   if (fallidos.length) console.error('[notificaciones/sms] catálogos', fallidos.map((f) => (f.reason as Error)?.message));
 
   const tipos = t.status === 'fulfilled' ? t.value.filter((x) => !x.eliminado && x.canal === 'SMS') : [];

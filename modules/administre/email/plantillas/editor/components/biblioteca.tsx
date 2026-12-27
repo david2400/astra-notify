@@ -17,16 +17,8 @@ import { clonarConIdsNuevos, type Bloque, type Diseno } from '../models/diseno';
 import { ajustesDeMarca, type MarcaEditor } from '../models/marca';
 import { generarHtml } from '../utils/generar-html';
 import { CATEGORIAS_SECCION, SECCIONES, type Seccion } from '../utils/secciones';
+import { CATEGORIAS_COMPONENTE } from '../utils/categorias-componente';
 import { MIME_NUEVO, type Arrastre } from './lienzo';
-
-export const CATEGORIAS_COMPONENTE: { value: CategoriaComponente; label: string }[] = [
-  { value: 'ENCABEZADO', label: 'Encabezado' },
-  { value: 'CONTENIDO', label: 'Contenido' },
-  { value: 'ACCION', label: 'Llamado a la acción' },
-  { value: 'DATOS', label: 'Datos' },
-  { value: 'PIE', label: 'Pie de página' },
-  { value: 'OTRO', label: 'Otro' },
-];
 
 /** Bloques de un componente guardado (con ids nuevos), o null si su JSON no es válido. */
 export function bloquesDeComponente(c: IComponente): Bloque[] | null {

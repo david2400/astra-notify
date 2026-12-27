@@ -10,6 +10,7 @@ import { reemplazarServiciosServerAction } from '@/app/[locale]/(protected)/admi
 import { EmptyState } from '@/components/feedback/empty-state';
 import type { IProveedor } from '@/server/domains/administre/sms/proveedores/types';
 import type { ITipoMensaje } from '@/server/domains/administre/sms/tipos-mensaje/types';
+import { SMS_SERVICIOS } from '@/shared/encabezados';
 import { ManagerHeader } from '../../shared/components/manager-header';
 import { NativeSelect } from '../../shared/components/native-select';
 import { ejecutarAccion } from '../../shared/utils/feedback';
@@ -48,7 +49,7 @@ export function ServiciosManager({ proveedores, tipos, servicios }: Props) {
     if (!servicios) return;
     setGuardando(true);
     const r = await ejecutarAccion(
-      () => reemplazarServiciosServerAction({ proveedor_id: servicios.proveedor_id, tipos_mensaje: [...seleccion] }),
+      () => reemplazarServiciosServerAction({ proveedor: servicios.proveedor_codigo, tipos_mensaje: [...seleccion] }),
       { exito: 'Servicios actualizados', error: 'No se pudieron guardar los servicios.' },
     );
     setGuardando(false);
@@ -58,8 +59,7 @@ export function ServiciosManager({ proveedores, tipos, servicios }: Props) {
   return (
     <section className='flex flex-col gap-6'>
       <ManagerHeader
-        title='Servicios por proveedor'
-        description='Marca los tipos de mensaje que atiende cada proveedor. Quitar uno que usan sus rutas no está permitido.'
+        {...SMS_SERVICIOS}
         filters={
           <NativeSelect
             id='servicios-proveedor'

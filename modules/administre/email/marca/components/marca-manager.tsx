@@ -15,6 +15,7 @@ import {
 } from '@/app/[locale]/(protected)/administre/email/marca/actions';
 import { useRouter } from '@/shared/i18n/routing';
 import type { CategoriaComponente, IComponente, IGuardarMarca, IMarca } from '@/server/domains/administre/email/disenos/types';
+import { EMAIL_MARCA } from '@/shared/encabezados';
 import { ManagerHeader } from '../../shared/components/manager-header';
 import { confirmar, ejecutarAccion } from '../../shared/utils/feedback';
 import { fechaCorta } from '../../shared/utils/formato';
@@ -22,8 +23,8 @@ import { FUENTES, REDES, type RedSocial } from '../../plantillas/editor/models/d
 import { ajustesDeMarca, redesDeMarca } from '../../plantillas/editor/models/marca';
 import { generarHtml } from '../../plantillas/editor/utils/generar-html';
 import { SECCIONES } from '../../plantillas/editor/utils/secciones';
-import { CATEGORIAS_COMPONENTE } from '../../plantillas/editor/components/biblioteca';
-import { VistaDispositivos } from '../../plantillas/editor/components/editor-visual';
+import { CATEGORIAS_COMPONENTE } from '../../plantillas/editor/utils/categorias-componente';
+import { VistaDispositivos } from '../../plantillas/editor/components/vista-dispositivos';
 import { BotonElegirImagen } from '../../../imagenes/components/selector-imagen';
 
 const COLOR = /^#[0-9a-fA-F]{6}$/;
@@ -144,8 +145,7 @@ export function MarcaEmailManager({ marca, componentes }: { marca: IMarca; compo
   return (
     <section className='flex flex-col gap-8'>
       <ManagerHeader
-        title='Marca y componentes'
-        description='La identidad que usan las secciones prediseñadas del editor de plantillas y el botón "Aplicar marca". Los componentes guardados se reutilizan en cualquier plantilla.'
+        {...EMAIL_MARCA}
       />
 
       <div className='grid gap-6 xl:grid-cols-[minmax(0,520px)_minmax(0,1fr)]'>

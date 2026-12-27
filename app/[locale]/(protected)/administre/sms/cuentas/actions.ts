@@ -15,6 +15,6 @@ export async function actualizarCuentaServerAction(payload: IActualizarCuenta) {
   return actualizarCuentaAction(payload);
 }
 
-export async function cambiarEstadoCuentaServerAction(id: number, eliminado: boolean) {
-  return cambiarEstadoCuentaAction(id, eliminado);
+export async function cambiarEstadoCuentaServerAction(codigo: string, eliminado: boolean) {
+  return cambiarEstadoCuentaAction(codigo, eliminado);
 }

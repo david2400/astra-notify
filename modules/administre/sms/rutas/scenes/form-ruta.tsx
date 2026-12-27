@@ -14,10 +14,10 @@ import { PASO_DEFAULT } from '../models/ruta.interface';
 import { pasosFormSchema, rutaSchema, type PasosFormValues, type RutaFormValues } from '../schemas/ruta.schema';
 import { PasosEditor } from './pasos-editor';
 
-const opcionesCuenta = (cuentas: ICuenta[], proveedorId: string) =>
+const opcionesCuenta = (cuentas: ICuenta[], proveedor: string) =>
   cuentas
-    .filter((c) => !proveedorId || String(c.proveedor_id) === proveedorId)
-    .map((c) => ({ value: String(c.id), label: `${c.codigo} (${c.proveedor_codigo})${c.eliminado ? ' — inactiva' : ''}` }));
+    .filter((c) => !proveedor || c.proveedor_codigo === proveedor)
+    .map((c) => ({ value: c.codigo, label: `${c.codigo} (${c.proveedor_codigo})${c.eliminado ? ' — inactiva' : ''}` }));
 
 interface FormRutaProps {
   proveedores: OpcionSelect[];
@@ -36,10 +36,10 @@ export function FormRuta({ proveedores, tipos, cuentas, onSubmit }: FormRutaProp
     formState: { errors, isSubmitting },
   } = useForm<RutaFormValues>({
     resolver: zodResolver(rutaSchema),
-    defaultValues: { codigo: '', proveedor_id: '', tipo_mensaje_id: '', pasos: [{ ...PASO_DEFAULT }] },
+    defaultValues: { codigo: '', proveedor: '', tipo_mensaje: '', pasos: [{ ...PASO_DEFAULT }] },
   });
-  const proveedorId = watch('proveedor_id');
-  const opciones = useMemo(() => opcionesCuenta(cuentas, proveedorId), [cuentas, proveedorId]);
+  const proveedor = watch('proveedor');
+  const opciones = useMemo(() => opcionesCuenta(cuentas, proveedor), [cuentas, proveedor]);
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className='space-y-6'>
@@ -54,21 +54,21 @@ export function FormRuta({ proveedores, tipos, cuentas, onSubmit }: FormRutaProp
           )}
         </div>
         <NativeSelect
-          id='proveedor_id'
+          id='proveedor'
           label='Ruta de'
           placeholder='CENTRAL (/v1/sms/send)'
           opciones={proveedores}
           className='col-span-12 md:col-span-6'
-          {...register('proveedor_id')}
+          {...register('proveedor')}
         />
         <NativeSelect
-          id='tipo_mensaje_id'
+          id='tipo_mensaje'
           label='Tipo de mensaje'
           placeholder='Selecciona...'
           opciones={tipos}
           className='col-span-12 md:col-span-6'
-          error={errors.tipo_mensaje_id?.message}
-          {...register('tipo_mensaje_id')}
+          error={errors.tipo_mensaje?.message}
+          {...register('tipo_mensaje')}
         />
       </div>
       {/* El formulario de creación contiene el de pasos: mismo campo `pasos`. */}
@@ -88,20 +88,20 @@ export function FormRuta({ proveedores, tipos, cuentas, onSubmit }: FormRutaProp
 interface FormPasosProps {
   initialValues: PasosFormValues;
   cuentas: ICuenta[];
-  /** null = ruta central (cualquier cuenta). */
-  proveedorId: number | null;
+  /** Código del proveedor; null = ruta central (cualquier cuenta). */
+  proveedor: string | null;
   onSubmit: (values: PasosFormValues) => Promise<void>;
 }
 
 /** Reemplaza todos los pasos de una ruta existente. */
-export function FormPasos({ initialValues, cuentas, proveedorId, onSubmit }: FormPasosProps) {
+export function FormPasos({ initialValues, cuentas, proveedor, onSubmit }: FormPasosProps) {
   const {
     control,
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<PasosFormValues>({ resolver: zodResolver(pasosFormSchema), defaultValues: initialValues });
-  const opciones = useMemo(() => opcionesCuenta(cuentas, proveedorId ? String(proveedorId) : ''), [cuentas, proveedorId]);
+  const opciones = useMemo(() => opcionesCuenta(cuentas, proveedor ?? ''), [cuentas, proveedor]);
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className='space-y-6'>

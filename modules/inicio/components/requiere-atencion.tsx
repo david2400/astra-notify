@@ -2,12 +2,14 @@
 
 import { alertasEmail } from '@/modules/administre/email/resumen';
 import { alertasSms } from '@/modules/administre/sms/resumen';
-import { getCuentasEmail } from '@/server/domains/administre/email/cuentas';
-import { getProveedoresEmail } from '@/server/domains/administre/email/proveedores';
-import { getRutasEmail } from '@/server/domains/administre/email/rutas';
-import { getCuentas } from '@/server/domains/administre/sms/cuentas';
-import { getProveedores } from '@/server/domains/administre/sms/proveedores';
-import { getRutas } from '@/server/domains/administre/sms/rutas';
+import {
+  catalogoCuentasEmail,
+  catalogoCuentasSms,
+  catalogoProveedoresEmail,
+  catalogoProveedoresSms,
+  catalogoRutasEmail,
+  catalogoRutasSms,
+} from '@/server/domains/notificaciones/catalogos';
 import type { Alerta } from '@/shared/alerta';
 import { Link } from '@/shared/i18n/routing';
 
@@ -15,7 +17,14 @@ const VISIBLES = 5;
 
 /** Configuración que haría fallar envíos. El detalle completo está en el resumen de cada canal. */
 export async function RequiereAtencion() {
-  const [pe, ce, re, ps, cs, rs] = await Promise.allSettled([getProveedoresEmail(), getCuentasEmail(), getRutasEmail(), getProveedores(), getCuentas(), getRutas()]);
+  const [pe, ce, re, ps, cs, rs] = await Promise.allSettled([
+    catalogoProveedoresEmail(),
+    catalogoCuentasEmail(),
+    catalogoRutasEmail(),
+    catalogoProveedoresSms(),
+    catalogoCuentasSms(),
+    catalogoRutasSms(),
+  ]);
   const valor = <T,>(r: PromiseSettledResult<T>) => (r.status === 'fulfilled' ? r.value : null);
   const canales = [
     {

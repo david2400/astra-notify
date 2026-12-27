@@ -3,9 +3,10 @@
 import { unstable_rethrow } from 'next/navigation';
 import { headers } from 'next/headers';
 import { getToken } from 'next-auth/jwt';
-import { auth, signIn, signOut, OIDC_HABILITADO, OIDC_PROVIDER_ID, SESSION_COOKIE } from '@/auth';
+import { signIn, signOut, OIDC_HABILITADO, OIDC_PROVIDER_ID, SESSION_COOKIE } from '@/auth';
 import { accessControlFetch } from '@/server/lib/server-fetch';
 import { rutaRetornoSegura } from '@/server/lib/ruta-retorno';
+import { sesionActual } from '@/server/lib/sesion';
 
 /** Una empresa + aplicacion en la que el usuario puede trabajar (ContextoDisponible en access_control). */
 export interface IContexto {
@@ -27,7 +28,7 @@ export interface IUsuarioActual {
 }
 
 export async function usuarioActual(): Promise<IUsuarioActual | null> {
-  const session = await auth();
+  const session = await sesionActual();
   const u = session?.user;
   if (!u) return null;
   return {
@@ -41,7 +42,7 @@ export async function usuarioActual(): Promise<IUsuarioActual | null> {
 
 /** user_application_id del contexto con el que entro el usuario (null sin OIDC). */
 export async function contextoActual(): Promise<number | null> {
-  const session = await auth();
+  const session = await sesionActual();
   return session?.user?.userApplicationId ?? null;
 }
 

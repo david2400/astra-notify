@@ -24,9 +24,9 @@ export interface IRuta {
   eliminado: boolean;
 }
 
+/** En el orden de fallback. La cuenta va por código. */
 export interface IPasoPayload {
-  orden: number;
-  cuenta_id: number;
+  cuenta: string;
   max_intentos?: number;
   espera_ms?: number;
 }
@@ -34,15 +34,20 @@ export interface IPasoPayload {
 export interface ICrearRuta {
   /** Opcional, único por canal (se guarda en mayúsculas). */
   codigo?: string | null;
-  proveedor_id: number | null;
-  tipo_mensaje_id: number;
-  pasos?: IPasoPayload[];
+  /** Código del proveedor; null = central. */
+  proveedor: string | null;
+  /** Código del tipo de mensaje. */
+  tipo_mensaje: string;
+  pasos: IPasoPayload[];
 }
 
 export interface IReemplazarPasos {
   ruta_id: number;
   pasos: IPasoPayload[];
 }
+
+/** Lo que devuelve guardar una ruta; la pantalla vuelve a leer la lista. */
+export type IRutaGuardada = Pick<IRuta, 'id' | 'codigo'>;
 
 export interface IFiltroRutas {
   proveedor_id?: number;

@@ -3,6 +3,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
 import { HiOutlineAdjustmentsHorizontal, HiOutlineKey, HiOutlinePower } from 'react-icons/hi2';
@@ -12,11 +13,16 @@ import { cambiarEstadoProveedorEmailServerAction } from '@/app/[locale]/(protect
 import { DataTable } from '@/components/data-table';
 import { AccionesFila } from '@/components/data-table/acciones-fila';
 import { EmptyState } from '@/components/feedback/empty-state';
+import { FormSkeleton } from '@/components/feedback/page-skeletons';
+import { EMAIL_PROVEEDORES } from '@/shared/encabezados';
 import { EstadoBadge, SiNoBadge } from '../../shared/components/estado-badge';
 import { ManagerHeader } from '../../shared/components/manager-header';
 import { confirmar, ejecutarAccion } from '../../shared/utils/feedback';
 import type { IProveedor } from '../models/proveedor.interface';
-import { RegisterProveedor, UpdateProveedor } from './form';
+
+// Se descargan al abrir su modal. No exportarlos desde el index.ts del módulo: volverían a la carga inicial.
+const RegisterProveedor = dynamic(() => import('./form').then((m) => m.RegisterProveedor), { loading: () => <FormSkeleton /> });
+const UpdateProveedor = dynamic(() => import('./form').then((m) => m.UpdateProveedor), { loading: () => <FormSkeleton /> });
 
 interface Props {
   initialData: IProveedor[];
@@ -124,8 +130,7 @@ export function ProveedorEmailManager({ initialData, implementados }: Props) {
   return (
     <section className='flex flex-col gap-6'>
       <ManagerHeader
-        title='Proveedores'
-        description='Integraciones de envío de email y sus timeouts. Cada código debe estar implementado en email_gateway (GMAIL, BREVO, MOCK).'
+        {...EMAIL_PROVEEDORES}
         actionLabel='Nuevo proveedor'
         onAction={() => setCreando(true)}
       />

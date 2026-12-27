@@ -9,6 +9,8 @@ server/
 ├── lib/                          # Infraestructura compartida
 │   ├── env.ts                    # Variables de entorno (server-only)
 │   ├── server-fetch.ts           # HTTP client con native fetch + Next.js cache
+│   ├── sesion.ts                 # Sesión del usuario, leída una vez por página
+│   ├── cache-empresa.ts          # Catálogos guardados 60 s por empresa (envío, historial e inicio)
 │   ├── cache-tags.ts             # Tags centralizados para revalidación on-demand
 │   ├── types.ts                  # Tipos genéricos (ApiResponse, ListParams, ServerApiError)
 │   └── index.ts                  # Barrel export
@@ -121,6 +123,16 @@ function CreateExamForm() {
 | Grupos, Estudiantes | 60 | Cambios moderados |
 | Exámenes, Inscripciones | 30 | Datos activos |
 | Sesión, Mutaciones | `false` | Siempre frescos |
+
+### Catálogos de notificaciones (`lib/cache-empresa.ts`)
+
+Las pantallas de envío, historial e inicio leen proveedores, cuentas, tipos, rutas y plantillas con
+`domains/notificaciones/catalogos`, que los guarda en memoria hasta 60 s, separados por empresa. Las pantallas de
+`/administre` usan las consultas de su dominio y siempre leen el dato actual.
+
+- Toda acción que cambie uno de esos catálogos debe ejecutarse con `cambiandoCatalogo(canal, ...)`, que vacía la caché.
+- Los cambios hechos desde otra aplicación se ven como máximo 60 s después.
+- La caché es de cada proceso: con varias instancias, las demás ven el cambio al vencer el plazo.
 
 ## Revalidación On-Demand
 

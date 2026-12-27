@@ -24,7 +24,8 @@ export interface ICuenta {
 }
 
 export interface ICrearCuenta {
-  proveedor_id: number;
+  /** Código del proveedor. */
+  proveedor: string;
   codigo: string;
   usuario?: string | null;
   secret_ref?: string | null;
@@ -34,9 +35,11 @@ export interface ICrearCuenta {
   parametros?: ParametrosCuenta | null;
 }
 
-export interface IActualizarCuenta extends ICrearCuenta {
-  id: number;
-}
+/** La cuenta se identifica por su código, que no se puede cambiar. */
+export type IActualizarCuenta = ICrearCuenta;
+
+/** Lo que devuelve guardar una cuenta; la pantalla vuelve a leer la lista. */
+export type ICuentaGuardada = Pick<ICuenta, 'id' | 'codigo'>;
 
 export interface IFiltroCuentas {
   proveedor_id?: number;

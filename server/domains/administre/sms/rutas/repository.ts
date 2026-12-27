@@ -7,10 +7,10 @@ import type {
   ICrearRuta,
   IFiltroRutaEfectiva,
   IFiltroRutas,
-  IPasoPayload,
   IReemplazarPasos,
   IRuta,
   IRutaEfectiva,
+  IRutaGuardada,
 } from './types';
 
 /** Rutas de SMS en notificacion (/admin/sms/rutas, por id; proveedor, tipo y cuentas por código). */
@@ -34,11 +34,7 @@ export const aRuta = (r: IRutaApi, cat: CatalogoSms): IRuta => ({
   eliminado: r.eliminado,
 });
 
-/** Pasos en el orden de fallback, con la cuenta por código. */
-const aPasos = (pasos: IPasoPayload[] = [], cat: CatalogoSms) =>
-  [...pasos]
-    .sort((a, b) => a.orden - b.orden)
-    .map((p) => ({ cuenta: cat.codigoCuenta(p.cuenta_id), max_intentos: p.max_intentos, espera_ms: p.espera_ms }));
+const aGuardada = ({ id, codigo }: IRutaApi): IRutaGuardada => ({ id, codigo: codigo ?? null });
 
 export const rutaRepository = {
   async list(filtro: IFiltroRutas = {}): Promise<IRuta[]> {
@@ -57,35 +53,25 @@ export const rutaRepository = {
   },
 
   /** Si existe una ruta inactiva para (proveedor | central, tipo) notificacion la reactiva con estos pasos. */
-  async create(payload: ICrearRuta): Promise<IRuta> {
-    const cat = await catalogoSms();
-    const body = {
-      codigo: payload.codigo || null,
-      proveedor: payload.proveedor_id ? cat.codigoProveedor(payload.proveedor_id) : null,
-      tipo_mensaje: cat.codigoTipo(payload.tipo_mensaje_id),
-      pasos: aPasos(payload.pasos, cat),
-    };
-    return aRuta(await smsAdminFetch.post<IRutaApi>(BASE, body), cat);
+  async create(payload: ICrearRuta): Promise<IRutaGuardada> {
+    return aGuardada(await smsAdminFetch.post<IRutaApi>(BASE, payload));
   },
 
-  async reemplazarPasos({ ruta_id, pasos }: IReemplazarPasos): Promise<IRuta> {
-    const cat = await catalogoSms();
-    return aRuta(await smsAdminFetch.put<IRutaApi>(`${BASE}/${ruta_id}/pasos`, { pasos: aPasos(pasos, cat) }), cat);
+  async reemplazarPasos({ ruta_id, pasos }: IReemplazarPasos): Promise<IRutaGuardada> {
+    return aGuardada(await smsAdminFetch.put<IRutaApi>(`${BASE}/${ruta_id}/pasos`, { pasos }));
   },
 
   /** PUT /rutas/{id}/codigo: null quita el código. */
-  async cambiarCodigo(id: number, codigo: string | null): Promise<IRuta> {
-    const cat = await catalogoSms();
-    return aRuta(await smsAdminFetch.put<IRutaApi>(`${BASE}/${id}/codigo`, { codigo }), cat);
+  async cambiarCodigo(id: number, codigo: string | null): Promise<IRutaGuardada> {
+    return aGuardada(await smsAdminFetch.put<IRutaApi>(`${BASE}/${id}/codigo`, { codigo }));
   },
 
   async delete(id: number): Promise<void> {
     await smsAdminFetch.delete<void>(`${BASE}/${id}`);
   },
 
-  async cambiarEstado(id: number, payload: IEstadoPayload): Promise<IRuta> {
-    const cat = await catalogoSms();
-    return aRuta(await smsAdminFetch.patch<IRutaApi>(`${BASE}/${id}/estado`, payload), cat);
+  async cambiarEstado(id: number, payload: IEstadoPayload): Promise<IRutaGuardada> {
+    return aGuardada(await smsAdminFetch.patch<IRutaApi>(`${BASE}/${id}/estado`, payload));
   },
 
   /** La ruta tal como la usará el motor de sms_gateway, con advertencias (cuentas sin credenciales, etc.). */

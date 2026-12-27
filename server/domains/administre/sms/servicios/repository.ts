@@ -21,8 +21,7 @@ export const servicioRepository = {
   },
 
   /** Reemplaza la lista completa (409 si se quita un tipo que usan rutas con cuentas del proveedor). */
-  async reemplazar({ proveedor_id, tipos_mensaje }: IReemplazarServicios): Promise<IServiciosProveedor> {
-    const proveedor = (await catalogoSms({ proveedores: true })).codigoProveedor(proveedor_id);
-    return aServicios(proveedor_id, await smsAdminFetch.put<IServiciosApi>(ruta(proveedor), { tipos_mensaje }));
+  async reemplazar({ proveedor, tipos_mensaje }: IReemplazarServicios): Promise<string[]> {
+    return (await smsAdminFetch.put<IServiciosApi>(ruta(proveedor), { tipos_mensaje })).tipos_mensaje ?? [];
   },
 } as const;

@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { HiOutlineArrowDownTray, HiOutlineArrowUpTray } from 'react-icons/hi2';
 import { Badge } from '@repo/ui/badges/scenes/badge';
 import { Buttons } from '@repo/ui/buttons/scenes';
@@ -29,20 +29,20 @@ interface Props {
 export function CargaDestinatarios(props: Props) {
   const { destinoColumnas, esDestinoValido, normalizarDestino, variablesPlantilla, ejemploCsv, nombreEjemplo, maximo, placeholder, onChange } = props;
   const [texto, setTexto] = useState('');
+  // Se lee solo al cambiar el texto (pueden ser miles de filas), no en cada render del formulario que lo contiene.
+  const [lectura, setLectura] = useState<LecturaDestinatarios>({ filas: [], columnasVariables: [], conEncabezado: false });
   const [archivo, setArchivo] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
-  const lectura = useMemo(
-    () => leerDestinatarios(texto, { destinoColumnas, esDestinoValido, normalizarDestino }),
-    [texto, destinoColumnas, esDestinoValido, normalizarDestino],
-  );
   const validas = lectura.filas.filter((f) => !f.error);
   const invalidas = lectura.filas.filter((f) => f.error);
   const faltantes = variablesPlantilla.filter((v) => !lectura.columnasVariables.includes(v.toLowerCase()));
 
   const actualizar = (nuevo: string) => {
+    const leida = leerDestinatarios(nuevo, { destinoColumnas, esDestinoValido, normalizarDestino });
     setTexto(nuevo);
-    onChange(leerDestinatarios(nuevo, { destinoColumnas, esDestinoValido, normalizarDestino }));
+    setLectura(leida);
+    onChange(leida);
   };
 
   return (

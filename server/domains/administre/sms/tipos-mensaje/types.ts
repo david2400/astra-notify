@@ -20,9 +20,8 @@ export interface ICrearTipoMensaje {
   masivo?: boolean;
 }
 
-export interface IActualizarTipoMensaje extends ICrearTipoMensaje {
-  id: number;
-}
+/** El tipo se identifica por su código, que no se puede cambiar. */
+export type IActualizarTipoMensaje = ICrearTipoMensaje;
 
 export interface IFiltroTiposMensaje {
   canal?: CanalMensaje;

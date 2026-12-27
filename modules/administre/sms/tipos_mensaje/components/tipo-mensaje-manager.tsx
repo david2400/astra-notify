@@ -3,6 +3,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
 import { HiOutlinePower, HiOutlineTrash } from 'react-icons/hi2';
@@ -15,11 +16,16 @@ import {
 import { DataTable } from '@/components/data-table';
 import { AccionesFila } from '@/components/data-table/acciones-fila';
 import { EmptyState } from '@/components/feedback/empty-state';
+import { FormSkeleton } from '@/components/feedback/page-skeletons';
+import { SMS_TIPOS_MENSAJE } from '@/shared/encabezados';
 import { EstadoBadge, SiNoBadge } from '../../shared/components/estado-badge';
 import { ManagerHeader } from '../../shared/components/manager-header';
 import { confirmar, ejecutarAccion } from '../../shared/utils/feedback';
 import type { ITipoMensaje } from '../models/tipo-mensaje.interface';
-import { RegisterTipoMensaje, UpdateTipoMensaje } from './form';
+
+// Se descargan al abrir su modal. No exportarlos desde el index.ts del módulo: volverían a la carga inicial.
+const RegisterTipoMensaje = dynamic(() => import('./form').then((m) => m.RegisterTipoMensaje), { loading: () => <FormSkeleton /> });
+const UpdateTipoMensaje = dynamic(() => import('./form').then((m) => m.UpdateTipoMensaje), { loading: () => <FormSkeleton /> });
 
 export function TipoMensajeManager({ initialData }: { initialData: ITipoMensaje[] }) {
   const router = useRouter();
@@ -40,14 +46,14 @@ export function TipoMensajeManager({ initialData }: { initialData: ITipoMensaje[
 
   const eliminar = async (t: ITipoMensaje) => {
     if (!(await confirmar(`¿Eliminar el tipo ${t.codigo}?`, 'Si lo usan rutas, servicios o plantillas el gateway lo rechazará.', 'Eliminar'))) return;
-    await ejecutar(t.id, () => eliminarTipoMensajeServerAction(t.id), 'Tipo de mensaje eliminado', 'No se pudo eliminar.');
+    await ejecutar(t.id, () => eliminarTipoMensajeServerAction(t.codigo), 'Tipo de mensaje eliminado', 'No se pudo eliminar.');
   };
 
   const cambiarEstado = async (t: ITipoMensaje) => {
     const desactivar = !t.eliminado;
     if (!(await confirmar(desactivar ? `¿Desactivar ${t.codigo}?` : `¿Activar ${t.codigo}?`))) return;
     setProcesandoId(t.id);
-    const r = await ejecutarAccion(() => cambiarEstadoTipoMensajeServerAction(t.id, desactivar), {
+    const r = await ejecutarAccion(() => cambiarEstadoTipoMensajeServerAction(t.codigo, desactivar), {
       exito: desactivar ? 'Tipo desactivado' : 'Tipo activado',
       error: 'No se pudo cambiar el estado.',
     });
@@ -105,8 +111,7 @@ export function TipoMensajeManager({ initialData }: { initialData: ITipoMensaje[
   return (
     <section className='flex flex-col gap-6'>
       <ManagerHeader
-        title='Tipos de mensaje'
-        description='Catálogo que usan las rutas, los servicios por proveedor y el campo tipo_mensaje de los envíos.'
+        {...SMS_TIPOS_MENSAJE}
         actionLabel='Nuevo tipo'
         onAction={() => setCreando(true)}
       />

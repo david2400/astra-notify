@@ -7,6 +7,7 @@ import { EnlaceFila } from '@/components/enlaces/enlace-fila';
 import { useRouter } from '@/shared/i18n/routing';
 import type { ICampana, EstadoCampana } from '@/server/domains/administre/campanas/types';
 import type { ILista } from '@/server/domains/administre/audiencias/types';
+import { EMAIL_CAMPANAS } from '@/shared/encabezados';
 import { ManagerHeader } from '../../shared/components/manager-header';
 import { AccionesCampana } from './acciones-campana';
 import { EstadoCampanaBadge, ESTADOS_CAMPANA, fechaHora } from './estado-campana';
@@ -35,8 +36,7 @@ export function CampanasManager({ campanas, listas }: { campanas: ICampana[]; li
   return (
     <section className='flex flex-col gap-6'>
       <ManagerHeader
-        title='Campañas'
-        description='Envía una plantilla publicada a tus listas de contactos, ahora o programada. Las bajas y supresiones se excluyen solas y cada correo lleva su enlace para darse de baja.'
+        {...EMAIL_CAMPANAS}
         actionLabel='Nueva campaña'
         onAction={() => router.push('/administre/email/campanas/nueva')}
       />

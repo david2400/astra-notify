@@ -9,7 +9,7 @@ Acceso (solo servidor) a la administración de SMS:
 
 notificacion identifica proveedores, cuentas y tipos por **código**; las pantallas usan ids. `notificacion.ts`
 tiene el contrato de notificacion y `catalogoSms()`, que traduce id ↔ código; cada `repository.ts` convierte las
-respuestas al tipo de la pantalla (`types.ts`). Las tablas son las unificadas `Canal*` (canal = SMS).
+respuestas al tipo de la pantalla (`types.ts`). Al guardar, la pantalla envía el código y no hace falta traducir. Las tablas son las unificadas `Canal*` (canal = SMS).
 
 Un subdominio por recurso, cada uno con el mismo patrón de draco:
 
@@ -18,6 +18,6 @@ Un subdominio por recurso, cada uno con el mismo patrón de draco:
 | `types.ts` | Tipos que usan las pantallas (snake_case) |
 | `repository.ts` | Llamadas HTTP (`smsAdminFetch` / `smsGatewayFetch`) y conversión al tipo de la pantalla (`import 'server-only'`) |
 | `queries.ts` | Lecturas para Server Components (envueltas en `cache` de React) |
-| `actions.ts` | Mutaciones (`'use server'`): devuelven `ActionResult`, nunca lanzan |
+| `actions.ts` | Mutaciones (`'use server'`): devuelven `ActionResult`, nunca lanzan. Las que cambian un catálogo van con `cambiandoCatalogo('sms', ...)` |
 
 

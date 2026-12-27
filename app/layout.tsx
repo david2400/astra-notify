@@ -17,6 +17,8 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "swap",
+  // Solo se usa en códigos y datos puntuales: se descarga cuando la pantalla la necesita.
+  preload: false,
 });
 
 export const metadata: Metadata = {

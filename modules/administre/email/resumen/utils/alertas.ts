@@ -7,8 +7,11 @@ import type { Alerta } from '@/shared/alerta';
 
 const BASE = '/administre/email';
 
+/** Solo lo que se revisa: el inicio guarda las cuentas en caché sin sus credenciales. */
+type CuentaRevisada = Pick<ICuenta, 'codigo' | 'proveedor' | 'credencial_disponible' | 'remitente_email' | 'eliminado'>;
+
 /** Problemas de la configuración de email. Una fuente en null (no se pudo leer) no genera alertas propias. */
-export function alertasEmail({ proveedores, cuentas, rutas }: { proveedores: IProveedor[] | null; cuentas: ICuenta[] | null; rutas: IRuta[] | null }): Alerta[] {
+export function alertasEmail({ proveedores, cuentas, rutas }: { proveedores: IProveedor[] | null; cuentas: CuentaRevisada[] | null; rutas: IRuta[] | null }): Alerta[] {
   const alertas: Alerta[] = [];
   const enRutas = new Set((rutas ?? []).filter((r) => !r.eliminado).flatMap((r) => r.pasos.map((p) => p.cuenta)));
   for (const p of proveedores ?? []) {

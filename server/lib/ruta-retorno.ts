@@ -2,7 +2,8 @@
  * Ruta a la que se vuelve despues de iniciar sesion. Solo rutas internas de astra-notify: empieza por
  * "/" y no por "//" ni "/\\" (evita redirecciones abiertas a otro sitio). Si no es valida, "/".
  */
-export const COOKIE_ULTIMA_RUTA = 'astra_notify_ultima_ruta';
+/** Cabecera interna que pone el middleware con la pagina (y filtros) de esta peticion. Pasar siempre por rutaRetornoSegura. */
+export const CABECERA_RUTA_ACTUAL = 'x-astra-notify-ruta';
 
 export function rutaRetornoSegura(valor: string | null | undefined): string {
   if (!valor) return '/';

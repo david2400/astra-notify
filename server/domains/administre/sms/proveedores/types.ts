@@ -24,6 +24,5 @@ export interface ICrearProveedor {
   read_timeout_ms?: number;
 }
 
-export interface IActualizarProveedor extends ICrearProveedor {
-  id: number;
-}
+/** El proveedor se identifica por su código, que no se puede cambiar. */
+export type IActualizarProveedor = ICrearProveedor;

@@ -3,7 +3,7 @@ import 'server-only';
 import { smsAdminFetch } from '@/server/lib/server-fetch';
 import { SIN_CACHE, type IEstadoPayload } from '../constants';
 import { catalogoSms, cod, noEncontrado, type CatalogoSms, type ICuentaApi } from '../notificacion';
-import type { IActualizarCuenta, ICrearCuenta, ICuenta, IFiltroCuentas } from './types';
+import type { IActualizarCuenta, ICrearCuenta, ICuenta, ICuentaGuardada, IFiltroCuentas } from './types';
 
 /** Cuentas de SMS en notificacion (/admin/sms/cuentas, por código; el proveedor va por código). */
 const BASE = '/cuentas';
@@ -24,10 +24,7 @@ export const aCuenta = (c: ICuentaApi, cat: Pick<CatalogoSms, 'proveedorId'>): I
   eliminado: c.eliminado,
 });
 
-const aRequest = ({ proveedor_id, ...resto }: ICrearCuenta, cat: CatalogoSms) => ({
-  ...resto,
-  proveedor: cat.codigoProveedor(proveedor_id),
-});
+const aGuardada = ({ id, codigo }: ICuentaApi): ICuentaGuardada => ({ id, codigo });
 
 export const cuentaRepository = {
   async list(filtro: IFiltroCuentas = {}): Promise<ICuenta[]> {
@@ -48,20 +45,16 @@ export const cuentaRepository = {
   },
 
   /** La clave viaja en texto plano y notificacion la guarda cifrada con la llave de sms_gateway. */
-  async create(payload: ICrearCuenta): Promise<ICuenta> {
-    const cat = await catalogoSms({ proveedores: true });
-    return aCuenta(await smsAdminFetch.post<ICuentaApi>(BASE, aRequest(payload, cat)), cat);
+  async create(payload: ICrearCuenta): Promise<ICuentaGuardada> {
+    return aGuardada(await smsAdminFetch.post<ICuentaApi>(BASE, payload));
   },
 
   /** Sin clave se conserva la actual. El código no se puede cambiar. */
-  async update({ id, ...payload }: IActualizarCuenta): Promise<ICuenta> {
-    const cat = await catalogoSms({ proveedores: true, cuentas: true });
-    const codigo = cat.codigoCuenta(id);
-    return aCuenta(await smsAdminFetch.put<ICuentaApi>(`${BASE}/${cod(codigo)}`, aRequest(payload, cat)), cat);
+  async update(payload: IActualizarCuenta): Promise<ICuentaGuardada> {
+    return aGuardada(await smsAdminFetch.put<ICuentaApi>(`${BASE}/${cod(payload.codigo)}`, payload));
   },
 
-  async cambiarEstado(id: number, payload: IEstadoPayload): Promise<ICuenta> {
-    const cat = await catalogoSms({ proveedores: true, cuentas: true });
-    return aCuenta(await smsAdminFetch.patch<ICuentaApi>(`${BASE}/${cod(cat.codigoCuenta(id))}/estado`, payload), cat);
+  async cambiarEstado(codigo: string, payload: IEstadoPayload): Promise<ICuentaGuardada> {
+    return aGuardada(await smsAdminFetch.patch<ICuentaApi>(`${BASE}/${cod(codigo)}/estado`, payload));
   },
 } as const;

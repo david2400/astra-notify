@@ -2,7 +2,7 @@ import createMiddleware from 'next-intl/middleware';
 import {NextResponse, type NextMiddleware} from 'next/server';
 import {routing} from './shared/i18n/routing';
 import {auth, AUTH_CONFIGURADO, LOGIN_OBLIGATORIO} from './auth';
-import {COOKIE_ULTIMA_RUTA} from './server/lib/ruta-retorno';
+import {CABECERA_RUTA_ACTUAL} from './server/lib/ruta-retorno';
 
 const intl = createMiddleware(routing);
 
@@ -29,17 +29,11 @@ const middleware = auth((req) => {
     login.searchParams.set('callbackUrl', pathname + req.nextUrl.search);
     return NextResponse.redirect(login);
   }
-  const respuesta = intl(req);
-  if (!esPublica) {
-    // Ultima pagina visitada: si un backend responde 401 mientras se arma la pagina o en una
-    // accion, server-fetch la usa como destino de vuelta tras el login.
-    respuesta.cookies.set(COOKIE_ULTIMA_RUTA, pathname + req.nextUrl.search, {
-      httpOnly: true,
-      sameSite: 'lax',
-      path: '/',
-    });
-  }
-  return respuesta;
+  // Pagina de esta peticion: si un backend responde 401 mientras se arma o en una accion, server-fetch la usa
+  // como destino de vuelta tras el login. Va en la peticion y no en una cookie porque la precarga de los enlaces
+  // del menu tambien pasa por aqui y dejaba guardada una pagina que nadie visito.
+  req.headers.set(CABECERA_RUTA_ACTUAL, pathname + req.nextUrl.search);
+  return intl(req);
 });
 
 // Tipo explicito: el inferido de auth() apunta a tipos internos de next-auth y tsc no lo puede exportar (TS2742).

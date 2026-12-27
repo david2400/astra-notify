@@ -3,7 +3,8 @@ import 'server-only';
 import { cookies, headers as nextHeaders } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { env } from './env';
-import { COOKIE_ULTIMA_RUTA, rutaRetornoSegura } from './ruta-retorno';
+import { CABECERA_RUTA_ACTUAL, rutaRetornoSegura } from './ruta-retorno';
+import { sesionActual } from './sesion';
 import { ServerApiError, type ServerFetchOptions } from './types';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -24,10 +25,9 @@ async function getAuthHeaders(): Promise<Record<string, string>> {
   // Token real de access_control guardado en la sesión de Auth.js (ver
   // auth.ts). Es lo que valida el backend; la cookie de sesión de abajo es
   // un JWE de Auth.js que ningún servicio puede verificar y queda solo como
-  // compatibilidad. Import dinámico: auth.ts importa este módulo.
+  // compatibilidad.
   try {
-    const { auth } = await import('@/auth');
-    const session = await auth();
+    const session = await sesionActual();
     if (session?.accessToken) {
       return { Authorization: `Bearer ${session.accessToken}` };
     }
@@ -63,13 +63,13 @@ async function forwardedHeaders(): Promise<Record<string, string>> {
 }
 
 /**
- * Manda al login conservando la pagina actual (cookie astra_notify_ultima_ruta). Lanza NEXT_REDIRECT.
+ * Manda al login conservando la pagina actual (cabecera que pone el middleware). Lanza NEXT_REDIRECT.
  * Se usa cuando el backend responde 401 o cuando no hay sesion al armar una pagina.
  */
 export async function redirigirAlLogin(): Promise<never> {
   let volverA = '/';
   try {
-    volverA = rutaRetornoSegura((await cookies()).get(COOKIE_ULTIMA_RUTA)?.value);
+    volverA = rutaRetornoSegura((await nextHeaders()).get(CABECERA_RUTA_ACTUAL));
   } catch {
     // fuera de un request: se vuelve al inicio
   }
@@ -419,8 +419,7 @@ function conBarra(path: string): string {
  */
 async function usuarioHeaders(): Promise<Record<string, string>> {
   try {
-    const { auth } = await import('@/auth');
-    const session = await auth();
+    const session = await sesionActual();
     const u = session?.user as { id?: string | null; name?: string | null; username?: string | null } | undefined;
     if (!u?.id) return {};
     const nombre = u.name || u.username;

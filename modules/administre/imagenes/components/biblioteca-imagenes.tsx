@@ -23,6 +23,7 @@ import {
 import { EncabezadoPagina } from '@/components/layout/encabezado-pagina';
 import { useCargaConIniciales } from '@/shared/hooks/use-carga-con-iniciales';
 import type { EstadoImagen, IBibliotecaInicial, IConteo, IImagen } from '@/server/domains/administre/imagenes/types';
+import { EMAIL_IMAGENES } from '@/shared/encabezados';
 import { ejecutarAccion } from '../../email/shared/utils/feedback';
 import { claseInput } from '../utils/estilos';
 import { IMAGENES_POR_PAGINA } from '../utils/paginas';
@@ -361,8 +362,7 @@ export function BibliotecaImagenes({ modo, inicial, onSeleccionar, compacto, onA
     <section className='space-y-4'>
       {administrar ? (
         <EncabezadoPagina
-          title='Imágenes'
-          description='Logos, banners y fotos para los correos. Se optimizan al subirlas (máx. 1200 px) y quedan en una URL permanente. Una imagen en uso no se puede borrar, pero sí archivar.'
+          {...EMAIL_IMAGENES}
         />
       ) : null}
       <div className={`grid gap-4 ${administrar ? 'lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_340px]' : 'md:grid-cols-[200px_minmax(0,1fr)]'}`}>

@@ -7,6 +7,7 @@ export interface IServiciosProveedor {
 }
 
 export interface IReemplazarServicios {
-  proveedor_id: number;
+  /** Código del proveedor. */
+  proveedor: string;
   tipos_mensaje: string[];
 }

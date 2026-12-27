@@ -12,6 +12,7 @@ import { cambiarEstadoPlantillaServerAction } from '@/app/[locale]/(protected)/a
 import { DataTable } from '@/components/data-table';
 import { AccionesFila } from '@/components/data-table/acciones-fila';
 import { EmptyState } from '@/components/feedback/empty-state';
+import { SMS_PLANTILLAS } from '@/shared/encabezados';
 import { EstadoBadge } from '../../shared/components/estado-badge';
 import { ManagerHeader } from '../../shared/components/manager-header';
 import { confirmar, ejecutarAccion } from '../../shared/utils/feedback';
@@ -95,8 +96,7 @@ export function PlantillaManager({ initialData }: { initialData: IPlantilla[] })
   return (
     <section className='flex flex-col gap-6'>
       <ManagerHeader
-        title='Plantillas'
-        description='Textos con variables {{nombre}}. El gateway valida tipos, obligatorias y longitud antes de enviar.'
+        {...SMS_PLANTILLAS}
         actionLabel='Nueva plantilla'
         onAction={() => router.push('/administre/sms/plantillas/nueva')}
       />

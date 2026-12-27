@@ -8,30 +8,15 @@ interface TableSkeletonProps {
   cards?: number;
   /** Campos de filtro encima de la tabla. */
   filters?: number;
-  /** Encabezado con título, descripción y botón principal. */
-  header?: boolean;
 }
 
 /**
  * Esqueleto de carga para las pantallas de listado. Se usa desde los `loading.tsx` de cada ruta:
  * el router lo muestra al instante mientras el servidor consulta los datos.
  */
-export function TableSkeleton({ rows = 6, cards = 0, filters = 0, header = true }: TableSkeletonProps) {
+export function TableSkeleton({ rows = 6, cards = 0, filters = 0 }: TableSkeletonProps) {
   return (
     <Esqueleto>
-      {header ? (
-        <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
-          <div className='flex min-w-0 flex-1 items-center gap-4'>
-            <Barra className='h-12 w-12 shrink-0 rounded-lg' />
-            <div className='min-w-0 flex-1 space-y-2'>
-              <Barra className='h-6 w-44' />
-              <Barra className='h-4 w-80 max-w-full' />
-            </div>
-          </div>
-          <Barra className='h-10 w-36 rounded-lg' />
-        </div>
-      ) : null}
-
       {cards ? (
         <div className='grid gap-3 sm:grid-cols-3 lg:grid-cols-6'>
           {Array.from({ length: cards }, (_, i) => (

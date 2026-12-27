@@ -3,7 +3,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Swal from 'sweetalert2';
+import { abrirDialogo } from '@/shared/dialogo';
 import { HiOutlineArrowsRightLeft, HiOutlineChatBubbleLeftRight, HiOutlineDocumentText, HiOutlinePaperAirplane, HiOutlineTag, HiOutlineUsers } from 'react-icons/hi2';
 import { Buttons } from '@repo/ui/buttons/scenes';
 import { Input } from '@repo/ui/inputs/scenes/input';
@@ -12,6 +12,7 @@ import { EncabezadoPagina } from '@/components/layout/encabezado-pagina';
 import { enviarSmsLoteServerAction, enviarSmsServerAction } from '@/app/[locale]/(protected)/notificaciones/sms/actions';
 import { useRouter } from '@/shared/i18n/routing';
 import { NativeSelect } from '@/modules/administre/email/shared';
+import { ENVIAR_SMS } from '@/shared/encabezados';
 import {
   aplicarVariables,
   AvisoError,
@@ -155,7 +156,7 @@ export function EnviarSmsScene({ tipos, plantillas, proveedores, cuentas, rutas 
       if (faltan.length) return setError(`Faltan variables obligatorias (comunes o columna del CSV): ${faltan.join(', ')}`);
     }
     const sms = segmentos.partes || 1;
-    const confirmacion = await Swal.fire({
+    const confirmacion = await abrirDialogo({
       title: `¿Enviar ${validas.length} SMS?`,
       html: `Se enviarán <b>${validas.length}</b> mensajes (~${validas.length * sms} SMS facturables${contenido === 'plantilla' ? ' estimados' : ''}).<br/>Esta acción no se puede deshacer.`,
       icon: 'question',
@@ -218,7 +219,7 @@ export function EnviarSmsScene({ tipos, plantillas, proveedores, cuentas, rutas 
 
   return (
     <div className='flex flex-col gap-5'>
-      <EncabezadoPagina title='Enviar SMS' />
+      <EncabezadoPagina {...ENVIAR_SMS} />
       {errorCatalogos ? (
         <p role='alert' className='rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm'>
           No se pudieron cargar todos los catálogos de sms_gateway ({errorCatalogos}). Puedes enviar con lo disponible.

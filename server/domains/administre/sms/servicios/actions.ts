@@ -1,15 +1,14 @@
 'use server';
 
+import { cambiandoCatalogo } from '@/server/lib/cache-empresa';
 import { handleError } from '@/server/lib/handlers';
 import type { ActionResult } from '@/server/lib/types/action.type';
 import { servicioRepository } from './repository';
-import type { IReemplazarServicios, IServiciosProveedor } from './types';
+import type { IReemplazarServicios } from './types';
 
-export async function reemplazarServiciosAction(
-  payload: IReemplazarServicios,
-): Promise<ActionResult<IServiciosProveedor>> {
+export async function reemplazarServiciosAction(payload: IReemplazarServicios): Promise<ActionResult<string[]>> {
   try {
-    return { success: true, data: await servicioRepository.reemplazar(payload) };
+    return { success: true, data: await cambiandoCatalogo('sms', () => servicioRepository.reemplazar(payload)) };
   } catch (error) {
     return handleError(error);
   }

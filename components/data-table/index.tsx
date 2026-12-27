@@ -11,7 +11,7 @@ import {
   type ColumnDef,
   type FilterFn,
 } from "@tanstack/react-table";
-import { BiDownArrowAlt, BiSearch, BiUpArrowAlt } from "react-icons/bi";
+import { HiArrowDown, HiArrowUp, HiMagnifyingGlass } from "react-icons/hi2";
 import { Buttons } from "@repo/ui/buttons/scenes";
 import { cn } from "@repo/ui/utils";
 
@@ -72,7 +72,7 @@ export function DataTable<T>({ data, columns, buscar = "Buscar en la tabla", anc
     <div className='overflow-hidden rounded-lg border border-border bg-card'>
       <div className='flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3'>
         <div className='relative w-full sm:w-72'>
-          <BiSearch
+          <HiMagnifyingGlass
             className='pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground'
             aria-hidden='true'
           />
@@ -115,8 +115,8 @@ export function DataTable<T>({ data, columns, buscar = "Buscar en la tabla", anc
                             onClick={h.column.getToggleSortingHandler()}
                             className='inline-flex items-center gap-1 rounded hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
                             {contenido}
-                            {orden === "asc" ? <BiUpArrowAlt className='h-4 w-4' aria-hidden='true' /> : null}
-                            {orden === "desc" ? <BiDownArrowAlt className='h-4 w-4' aria-hidden='true' /> : null}
+                            {orden === "asc" ? <HiArrowUp className='h-4 w-4' aria-hidden='true' /> : null}
+                            {orden === "desc" ? <HiArrowDown className='h-4 w-4' aria-hidden='true' /> : null}
                           </button>
                         ) : (
                           contenido

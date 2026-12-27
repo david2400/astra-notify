@@ -3,8 +3,7 @@
 import type { Metadata } from 'next';
 import { unstable_rethrow } from 'next/navigation';
 import { buscarEnviosSms, type IPaginaSms } from '@/server/domains/notificaciones/sms';
-import { getTiposMensaje } from '@/server/domains/administre/sms/tipos-mensaje';
-import { getProveedores } from '@/server/domains/administre/sms/proveedores';
+import { catalogoProveedoresSms, catalogoTiposSms } from '@/server/domains/notificaciones/catalogos';
 import { filtroSmsSchema, HistorialSmsScene } from '@/modules/notificaciones/envios';
 import { ErrorCarga } from '@/modules/notificaciones/shared';
 
@@ -17,7 +16,7 @@ export default async function HistorialSmsPage({ searchParams }: { searchParams:
   const filtro = filtroSmsSchema.parse(plano);
 
   let pagina: IPaginaSms;
-  const [r, t, pr] = await Promise.allSettled([buscarEnviosSms(filtro), getTiposMensaje(), getProveedores()]);
+  const [r, t, pr] = await Promise.allSettled([buscarEnviosSms(filtro), catalogoTiposSms(), catalogoProveedoresSms()]);
   try {
     if (r.status === 'rejected') throw r.reason;
     pagina = r.value;

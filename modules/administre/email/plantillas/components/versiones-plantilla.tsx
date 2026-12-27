@@ -3,7 +3,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import Swal from 'sweetalert2';
+import { abrirDialogo } from '@/shared/dialogo';
 import { Link, useRouter } from '@/shared/i18n/routing';
 import {
   HiCheck,
@@ -65,7 +65,7 @@ const MENSAJES: Record<AccionFlujo, { titulo: string; exito: string; boton: stri
 };
 
 async function pedirComentario(titulo: string, texto: string, obligatorio: boolean, boton: string): Promise<string | null> {
-  const r = await Swal.fire({
+  const r = await abrirDialogo({
     title: titulo,
     text: texto,
     input: 'textarea',

@@ -3,6 +3,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
 import { HiOutlinePower } from 'react-icons/hi2';
@@ -12,13 +13,18 @@ import { cambiarEstadoCuentaServerAction } from '@/app/[locale]/(protected)/admi
 import { DataTable } from '@/components/data-table';
 import { AccionesFila } from '@/components/data-table/acciones-fila';
 import { EmptyState } from '@/components/feedback/empty-state';
+import { FormSkeleton } from '@/components/feedback/page-skeletons';
 import type { IProveedor } from '@/server/domains/administre/sms/proveedores/types';
+import { SMS_CUENTAS } from '@/shared/encabezados';
 import { EstadoBadge } from '../../shared/components/estado-badge';
 import { ManagerHeader } from '../../shared/components/manager-header';
 import { NativeSelect } from '../../shared/components/native-select';
 import { confirmar, ejecutarAccion } from '../../shared/utils/feedback';
 import type { ICuenta } from '../models/cuenta.interface';
-import { RegisterCuenta, UpdateCuenta } from './form';
+
+// Se descargan al abrir su modal. No exportarlos desde el index.ts del módulo: volverían a la carga inicial.
+const RegisterCuenta = dynamic(() => import('./form').then((m) => m.RegisterCuenta), { loading: () => <FormSkeleton /> });
+const UpdateCuenta = dynamic(() => import('./form').then((m) => m.UpdateCuenta), { loading: () => <FormSkeleton /> });
 
 interface Props {
   initialData: ICuenta[];
@@ -54,7 +60,12 @@ export function CuentaManager({ initialData, proveedores, proveedorId }: Props) 
     () => proveedores.map((p) => ({ value: String(p.id), label: `${p.codigo} — ${p.nombre}` })),
     [proveedores],
   );
-
+  // El filtro de la URL va por id; el formulario guarda el código.
+  const opcionesFormulario = useMemo(
+    () => proveedores.map((p) => ({ value: p.codigo, label: `${p.codigo} — ${p.nombre}` })),
+    [proveedores],
+  );
+  const proveedorFiltrado = proveedores.find((p) => p.id === proveedorId)?.codigo;
 
   const cambiarEstado = async (c: ICuenta) => {
     const desactivar = !c.eliminado;
@@ -64,7 +75,7 @@ export function CuentaManager({ initialData, proveedores, proveedorId }: Props) 
     );
     if (!ok) return;
     setProcesandoId(c.id);
-    const r = await ejecutarAccion(() => cambiarEstadoCuentaServerAction(c.id, desactivar), {
+    const r = await ejecutarAccion(() => cambiarEstadoCuentaServerAction(c.codigo, desactivar), {
       exito: desactivar ? 'Cuenta desactivada' : 'Cuenta activada',
       error: 'No se pudo cambiar el estado.',
     });
@@ -132,8 +143,7 @@ export function CuentaManager({ initialData, proveedores, proveedorId }: Props) 
   return (
     <section className='flex flex-col gap-6'>
       <ManagerHeader
-        title='Cuentas'
-        description='Credenciales, remitente y parámetros con los que se envía por cada proveedor.'
+        {...SMS_CUENTAS}
         actionLabel='Nueva cuenta'
         onAction={() => setCreando(true)}
         filters={
@@ -158,7 +168,7 @@ export function CuentaManager({ initialData, proveedores, proveedorId }: Props) 
       )}
 
       <Modal size='lg' title='Nueva cuenta' open={creando} onOpenChange={setCreando} hideDefaultFooter>
-        <RegisterCuenta proveedores={opcionesProveedor} proveedorId={proveedorId} handleClose={() => setCreando(false)} />
+        <RegisterCuenta proveedores={opcionesFormulario} proveedor={proveedorFiltrado} handleClose={() => setCreando(false)} />
       </Modal>
       <Modal
         size='lg'
@@ -167,7 +177,7 @@ export function CuentaManager({ initialData, proveedores, proveedorId }: Props) 
         onOpenChange={(open) => !open && setEditando(null)}
         hideDefaultFooter>
         {editando ? (
-          <UpdateCuenta cuenta={editando} proveedores={opcionesProveedor} handleClose={() => setEditando(null)} />
+          <UpdateCuenta cuenta={editando} proveedores={opcionesFormulario} handleClose={() => setEditando(null)} />
         ) : null}
       </Modal>
     </section>

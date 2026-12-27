@@ -20,6 +20,7 @@ import { EncabezadoPagina } from '@/components/layout/encabezado-pagina';
 import { useRouter } from '@/shared/i18n/routing';
 import { useCargaConIniciales } from '@/shared/hooks/use-carga-con-iniciales';
 import type { IContacto, IGuardarContacto, ILista, IPagina } from '@/server/domains/administre/audiencias/types';
+import { CONTACTOS } from '@/shared/encabezados';
 import { confirmar, ejecutarAccion } from '../../email/shared/utils/feedback';
 import { CONTACTOS_POR_PAGINA as TAM } from '../utils/paginas';
 import { FormContacto } from './form-contacto';
@@ -138,8 +139,7 @@ export function ContactosManager({ listas, listaInicial, contactosIniciales }: P
   return (
     <section className='space-y-4'>
       <EncabezadoPagina
-        title='Contactos'
-        description='Personas con los datos que usan las plantillas para personalizar. Agrúpalas en listas para enviarles campañas.'
+        {...CONTACTOS}
         actions={
           <>
             <Buttons type='button' size='sm' variant='outline' leftIcon={<HiOutlineArrowUpTray className='h-4 w-4' aria-hidden='true' />} onClick={() => setImportando(true)}>

@@ -30,14 +30,14 @@ export function FormCuenta({ initialValues, proveedores, edicion, claveConfigura
     <form onSubmit={handleSubmit(onSubmit)} className='space-y-6'>
       <div className='grid grid-cols-12 gap-4'>
         <NativeSelect
-          id='proveedor_id'
+          id='proveedor'
           label='Proveedor'
           placeholder='Selecciona...'
           opciones={proveedores}
           disabled={edicion}
           className='col-span-12 md:col-span-5'
-          error={errors.proveedor_id?.message}
-          {...register('proveedor_id')}
+          error={errors.proveedor?.message}
+          {...register('proveedor')}
         />
         <FormField
           id='codigo'

@@ -4,6 +4,7 @@ import { AlertasConfiguracion } from '@/components/feedback/alertas-configuracio
 import { EncabezadoPagina } from '@/components/layout/encabezado-pagina';
 import type { Alerta } from '@/shared/alerta';
 import { Link } from '@/shared/i18n/routing';
+import { SMS_RESUMEN } from '@/shared/encabezados';
 import { SMS_ADMIN_SECCIONES } from '../../shared/utils/secciones';
 
 export interface ResumenSms {
@@ -28,7 +29,7 @@ const CONTEOS: Record<string, keyof Omit<ResumenSms, 'alertas'>> = {
 export function ResumenScene({ data }: { data: ResumenSms }) {
   return (
     <div className='space-y-6'>
-      <EncabezadoPagina title='Resumen de SMS' description='Estado de la configuración del motor de envío de SMS.' />
+      <EncabezadoPagina {...SMS_RESUMEN} />
       <AlertasConfiguracion alertas={data.alertas} />
       <ul className='divide-y divide-border overflow-hidden rounded-lg border border-border bg-card'>
         {SMS_ADMIN_SECCIONES.filter((s) => s.href !== '/administre/sms').map((seccion) => {

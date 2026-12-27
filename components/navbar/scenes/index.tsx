@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { BiChevronUp, BiLogOut, BiMenu } from "react-icons/bi";
+import { HiBars3, HiChevronUp, HiOutlineArrowRightStartOnRectangle } from "react-icons/hi2";
 import { MenuModal } from "@repo/ui/modals/scenes/menu/menuModal";
 import {
   DropdownMenu,
@@ -52,7 +52,7 @@ function ProfileMenu({ usuario, compacto = false }: { usuario: IUsuarioActual | 
                 <span className='block truncate text-sm font-medium text-foreground'>{nombre}</span>
                 {contexto ? <span className='block truncate text-xs text-muted-foreground'>{contexto}</span> : null}
               </span>
-              <BiChevronUp className='h-4 w-4 shrink-0 text-muted-foreground' aria-hidden='true' />
+              <HiChevronUp className='h-4 w-4 shrink-0 text-muted-foreground' aria-hidden='true' />
             </>
           )}
         </button>
@@ -93,7 +93,7 @@ function ProfileMenu({ usuario, compacto = false }: { usuario: IUsuarioActual | 
             e.preventDefault();
             startSalir(() => cerrarSesion());
           }}>
-          <BiLogOut className='mr-2 h-4 w-4' aria-hidden='true' />
+          <HiOutlineArrowRightStartOnRectangle className='mr-2 h-4 w-4' aria-hidden='true' />
           {saliendo ? "Cerrando sesión…" : "Cerrar sesión"}
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -145,7 +145,7 @@ export function Nav({ usuario }: { usuario: IUsuarioActual | null }) {
           aria-expanded={abierto}
           onClick={() => setAbierto(true)}
           className='grid h-10 w-10 place-items-center rounded-md text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
-          <BiMenu className='h-6 w-6' aria-hidden='true' />
+          <HiBars3 className='h-6 w-6' aria-hidden='true' />
         </button>
         <Marca />
         <div className='ml-auto'>

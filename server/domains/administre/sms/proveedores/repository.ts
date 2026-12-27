@@ -2,7 +2,7 @@ import 'server-only';
 
 import { smsAdminFetch } from '@/server/lib/server-fetch';
 import { SIN_CACHE, type IEstadoPayload } from '../constants';
-import { catalogoSms, cod, noEncontrado, type IProveedorApi } from '../notificacion';
+import { cod, noEncontrado, type IProveedorApi } from '../notificacion';
 import type { IActualizarProveedor, ICrearProveedor, IProveedor } from './types';
 
 /** Proveedores de SMS en notificacion (/admin/sms/proveedores, por código). */
@@ -21,10 +21,6 @@ export const aProveedor = (p: IProveedorApi): IProveedor => ({
   servicios: p.servicios ?? [],
   fecha_creacion: p.created_at ?? null,
 });
-
-async function codigoDe(id: number): Promise<string> {
-  return (await catalogoSms({ proveedores: true })).codigoProveedor(id);
-}
 
 export const proveedorRepository = {
   async list(): Promise<IProveedor[]> {
@@ -47,11 +43,11 @@ export const proveedorRepository = {
   },
 
   /** El código no se puede cambiar (notificacion responde 400). */
-  async update({ id, ...payload }: IActualizarProveedor): Promise<IProveedor> {
-    return aProveedor(await smsAdminFetch.put<IProveedorApi>(`${BASE}/${cod(await codigoDe(id))}`, payload));
+  async update(payload: IActualizarProveedor): Promise<IProveedor> {
+    return aProveedor(await smsAdminFetch.put<IProveedorApi>(`${BASE}/${cod(payload.codigo)}`, payload));
   },
 
-  async cambiarEstado(id: number, payload: IEstadoPayload): Promise<IProveedor> {
-    return aProveedor(await smsAdminFetch.patch<IProveedorApi>(`${BASE}/${cod(await codigoDe(id))}/estado`, payload));
+  async cambiarEstado(codigo: string, payload: IEstadoPayload): Promise<IProveedor> {
+    return aProveedor(await smsAdminFetch.patch<IProveedorApi>(`${BASE}/${cod(codigo)}/estado`, payload));
   },
 } as const;

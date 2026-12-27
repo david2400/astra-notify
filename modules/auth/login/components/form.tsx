@@ -2,7 +2,7 @@
 import {type SubmitHandler} from 'react-hook-form';
 import {signIn} from 'next-auth/react';
 import {useRouter} from 'next/navigation';
-import Swal from 'sweetalert2';
+import { abrirDialogo } from '@/shared/dialogo';
 import {useLoginSchema} from '../schemas/login.schemas';
 import {type ILogin} from '../models/login';
 import {FormLogin} from '@modules/auth/login/scenes';
@@ -62,7 +62,7 @@ export const Login = ({
     });
 
     if (!result || result.error) {
-      Swal.fire({
+      abrirDialogo({
         title: 'No se pudo iniciar sesión',
         text: 'Usuario o contraseña incorrectos',
         icon: 'error',

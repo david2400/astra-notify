@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, use, useEffect, useMemo, useState } from 'react';
 import { useRouter } from '@/shared/i18n/routing';
 import type { ColumnDef } from '@tanstack/react-table';
 import { HiOutlineChartBar, HiOutlineClock, HiOutlineDocumentDuplicate, HiOutlineEye, HiOutlinePower } from 'react-icons/hi2';
@@ -12,6 +12,7 @@ import { cambiarEstadoPlantillaEmailServerAction } from '@/app/[locale]/(protect
 import { DataTable } from '@/components/data-table';
 import { AccionesFila } from '@/components/data-table/acciones-fila';
 import { EmptyState } from '@/components/feedback/empty-state';
+import { EMAIL_PLANTILLAS } from '@/shared/encabezados';
 import { EstadoBadge } from '../../shared/components/estado-badge';
 import { ManagerHeader } from '../../shared/components/manager-header';
 import { confirmar, ejecutarAccion } from '../../shared/utils/feedback';
@@ -22,8 +23,23 @@ import { VersionResumen } from './aprobacion-badge';
 
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${v.toLocaleString('es-CO', { maximumFractionDigits: 1 })}%`);
 
-export function PlantillaEmailManager({ initialData, estadisticas = [] }: { initialData: IPlantilla[]; estadisticas?: IEstadisticasEnvio[] }) {
-  const porCodigo = useMemo(() => new Map(estadisticas.map((e) => [e.plantilla ?? '', e])), [estadisticas]);
+/** Envíos de los últimos 30 días de una plantilla: llegan después del listado. */
+function MetricasPlantilla({ codigo, estadisticas }: { codigo: string; estadisticas: Promise<IEstadisticasEnvio[]> }) {
+  const e = use(estadisticas).find((x) => x.plantilla === codigo);
+  if (!e) return <span className='text-xs text-muted-foreground'>Sin envíos</span>;
+  return (
+    <div className='space-y-0.5 text-xs'>
+      <p>
+        <strong className='text-sm tabular-nums text-foreground'>{e.totales.enviados.toLocaleString('es-CO')}</strong> <span className='text-muted-foreground'>enviados</span>
+      </p>
+      <p className='text-muted-foreground'>
+        Apertura <strong className='text-foreground'>{pct(e.tasas.apertura)}</strong> · Clic <strong className='text-foreground'>{pct(e.tasas.clic)}</strong>
+      </p>
+    </div>
+  );
+}
+
+export function PlantillaEmailManager({ initialData, estadisticas }: { initialData: IPlantilla[]; estadisticas: Promise<IEstadisticasEnvio[]> }) {
   const router = useRouter();
   const [plantillas, setPlantillas] = useState(initialData);
   const [previsualizando, setPrevisualizando] = useState<IPlantilla | null>(null);
@@ -69,20 +85,11 @@ export function PlantillaEmailManager({ initialData, estadisticas = [] }: { init
       {
         id: 'envios',
         header: 'Envíos (30 días)',
-        cell: ({ row }) => {
-          const e = porCodigo.get(row.original.codigo);
-          if (!e) return <span className='text-xs text-muted-foreground'>Sin envíos</span>;
-          return (
-            <div className='space-y-0.5 text-xs'>
-              <p>
-                <strong className='text-sm tabular-nums text-foreground'>{e.totales.enviados.toLocaleString('es-CO')}</strong> <span className='text-muted-foreground'>enviados</span>
-              </p>
-              <p className='text-muted-foreground'>
-                Apertura <strong className='text-foreground'>{pct(e.tasas.apertura)}</strong> · Clic <strong className='text-foreground'>{pct(e.tasas.clic)}</strong>
-              </p>
-            </div>
-          );
-        },
+        cell: ({ row }) => (
+          <Suspense fallback={<span className='text-xs text-muted-foreground'>Cargando…</span>}>
+            <MetricasPlantilla codigo={row.original.codigo} estadisticas={estadisticas} />
+          </Suspense>
+        ),
       },
       {
         accessorKey: 'version',
@@ -115,14 +122,13 @@ export function PlantillaEmailManager({ initialData, estadisticas = [] }: { init
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [procesando, porCodigo],
+    [procesando, estadisticas],
   );
 
   return (
     <section className='flex flex-col gap-6'>
       <ManagerHeader
-        title='Plantillas'
-        description='Diseña correos con el editor de arrastrar y soltar o en HTML, con variables {{nombre}}. Revisa su seguimiento: entregas, aperturas y clics.'
+        {...EMAIL_PLANTILLAS}
         actionLabel='Nueva plantilla'
         onAction={() => router.push('/administre/email/plantillas/nueva')}
       />

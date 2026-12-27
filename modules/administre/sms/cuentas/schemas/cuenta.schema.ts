@@ -11,7 +11,7 @@ const esObjetoJson = (texto: string) => {
 };
 
 export const cuentaSchema = z.object({
-  proveedor_id: z.string().min(1, 'Selecciona el proveedor'),
+  proveedor: z.string().min(1, 'Selecciona el proveedor'),
   codigo: z
     .string()
     .trim()

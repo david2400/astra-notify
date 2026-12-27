@@ -77,10 +77,6 @@ export function DetailSkeleton({ cards = 0 }: { cards?: number }) {
 export function GallerySkeleton() {
   return (
     <Esqueleto>
-      <div className='space-y-2'>
-        <Barra className='h-6 w-56' />
-        <Barra className='h-4 w-96 max-w-full' />
-      </div>
       <div className='grid gap-6 lg:grid-cols-[200px_minmax(0,1fr)]'>
         <Barra className='hidden h-64 rounded-lg lg:block' />
         <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4'>

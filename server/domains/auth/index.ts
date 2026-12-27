@@ -1,5 +1,5 @@
 import "server-only";
-import { auth } from "@/auth";
+import { sesionActual } from "@/server/lib/sesion";
 
 export interface ICurrentUser {
   id: number;
@@ -15,7 +15,7 @@ export interface ICurrentUser {
  * sesión real que arma auth.ts a partir del login contra access_control.
  */
 export const getCurrentUser = async (): Promise<ICurrentUser | null> => {
-  const session = await auth();
+  const session = await sesionActual();
   if (!session?.user) return null;
 
   const id = Number(session.user.id);

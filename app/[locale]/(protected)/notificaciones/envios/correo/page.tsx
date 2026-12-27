@@ -3,7 +3,8 @@
 import type { Metadata } from 'next';
 import { unstable_rethrow } from 'next/navigation';
 import { buscarEnviosEmail, type IEnvio, type IFiltroEnvios, type IPagina } from '@/server/domains/administre/email/envios';
-import { getTiposMensajeEmail, type ITipoMensaje } from '@/server/domains/administre/email/tipos-mensaje';
+import type { ITipoMensaje } from '@/server/domains/administre/email/tipos-mensaje';
+import { catalogoTiposEmail } from '@/server/domains/notificaciones/catalogos';
 import { EnvioEmailManager } from '@/modules/administre/email/envios';
 import { ErrorCarga } from '@/modules/notificaciones/shared';
 
@@ -29,7 +30,7 @@ export default async function HistorialCorreoPage({ searchParams }: { searchPara
   let pagina: IPagina<IEnvio>;
   let tipos: ITipoMensaje[] = [];
   try {
-    const [r, t] = await Promise.allSettled([buscarEnviosEmail(filtro), getTiposMensajeEmail()]);
+    const [r, t] = await Promise.allSettled([buscarEnviosEmail(filtro), catalogoTiposEmail()]);
     if (r.status === 'rejected') throw r.reason;
     pagina = r.value;
     tipos = t.status === 'fulfilled' ? t.value : [];

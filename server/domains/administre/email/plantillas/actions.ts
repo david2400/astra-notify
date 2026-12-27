@@ -1,5 +1,6 @@
 'use server';
 
+import { cambiandoCatalogo } from '@/server/lib/cache-empresa';
 import { handleError } from '@/server/lib/handlers';
 import type { ActionResult } from '@/server/lib/types/action.type';
 import { plantillaEmailRepository } from './repository';
@@ -18,7 +19,7 @@ import type {
 
 export async function crearPlantillaEmailAction(payload: ICrearPlantilla): Promise<ActionResult<IPlantilla>> {
   try {
-    return { success: true, data: await plantillaEmailRepository.create(payload) };
+    return { success: true, data: await cambiandoCatalogo('email', () => plantillaEmailRepository.create(payload)) };
   } catch (error) {
     return handleError(error);
   }
@@ -26,7 +27,7 @@ export async function crearPlantillaEmailAction(payload: ICrearPlantilla): Promi
 
 export async function actualizarPlantillaEmailAction(payload: IActualizarPlantilla): Promise<ActionResult<IPlantilla>> {
   try {
-    return { success: true, data: await plantillaEmailRepository.update(payload) };
+    return { success: true, data: await cambiandoCatalogo('email', () => plantillaEmailRepository.update(payload)) };
   } catch (error) {
     return handleError(error);
   }
@@ -34,7 +35,7 @@ export async function actualizarPlantillaEmailAction(payload: IActualizarPlantil
 
 export async function cambiarEstadoPlantillaEmailAction(codigo: string, eliminado: boolean): Promise<ActionResult<IPlantilla>> {
   try {
-    return { success: true, data: await plantillaEmailRepository.cambiarEstado(codigo, { eliminado }) };
+    return { success: true, data: await cambiandoCatalogo('email', () => plantillaEmailRepository.cambiarEstado(codigo, { eliminado })) };
   } catch (error) {
     return handleError(error);
   }
@@ -74,7 +75,7 @@ export async function versionPlantillaEmailAction(codigo: string, version: numbe
 
 export async function restaurarVersionPlantillaEmailAction(codigo: string, version: number, payload: IFlujoPayload): Promise<ActionResult<IPlantilla>> {
   try {
-    return { success: true, data: await plantillaEmailRepository.restaurar(codigo, version, payload) };
+    return { success: true, data: await cambiandoCatalogo('email', () => plantillaEmailRepository.restaurar(codigo, version, payload)) };
   } catch (error) {
     return handleError(error);
   }
@@ -90,7 +91,7 @@ export async function historialPlantillaEmailAction(codigo: string): Promise<Act
 
 export async function flujoPlantillaEmailAction(codigo: string, accion: AccionFlujo, payload: IFlujoPayload): Promise<ActionResult<IPlantilla>> {
   try {
-    return { success: true, data: await plantillaEmailRepository.flujo(codigo, accion, payload) };
+    return { success: true, data: await cambiandoCatalogo('email', () => plantillaEmailRepository.flujo(codigo, accion, payload)) };
   } catch (error) {
     return handleError(error);
   }

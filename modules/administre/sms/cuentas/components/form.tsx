@@ -14,6 +14,7 @@ import type { CuentaFormValues } from '../schemas/cuenta.schema';
 import { CUENTA_FORM_DEFAULT, type ICuenta } from '../models/cuenta.interface';
 
 interface Props {
+  /** Opciones por código. */
   proveedores: OpcionSelect[];
   handleClose: () => void;
 }
@@ -22,7 +23,7 @@ const parametros = (texto: string): Record<string, unknown> | null =>
   texto.trim() ? (JSON.parse(texto) as Record<string, unknown>) : null;
 
 const toPayload = (v: CuentaFormValues) => ({
-  proveedor_id: Number(v.proveedor_id),
+  proveedor: v.proveedor,
   codigo: v.codigo.trim().toUpperCase(),
   usuario: vacioANull(v.usuario),
   secret_ref: vacioANull(v.secret_ref),
@@ -32,11 +33,11 @@ const toPayload = (v: CuentaFormValues) => ({
   ...(v.clave ? { clave: v.clave } : {}),
 });
 
-export function RegisterCuenta({ proveedores, handleClose, proveedorId }: Props & { proveedorId?: number }) {
+export function RegisterCuenta({ proveedores, handleClose, proveedor }: Props & { proveedor?: string }) {
   const router = useRouter();
   return (
     <FormCuenta
-      initialValues={{ ...CUENTA_FORM_DEFAULT, proveedor_id: proveedorId ? String(proveedorId) : '' }}
+      initialValues={{ ...CUENTA_FORM_DEFAULT, proveedor: proveedor ?? '' }}
       proveedores={proveedores}
       onSubmit={async (values) => {
         const ok = await ejecutarAccion(() => crearCuentaServerAction(toPayload(values)), {
@@ -59,7 +60,7 @@ export function UpdateCuenta({ cuenta, proveedores, handleClose }: Props & { cue
       edicion
       claveConfigurada={cuenta.clave_configurada}
       initialValues={{
-        proveedor_id: String(cuenta.proveedor_id),
+        proveedor: cuenta.proveedor_codigo,
         codigo: cuenta.codigo,
         usuario: cuenta.usuario ?? '',
         clave: '',
@@ -69,7 +70,7 @@ export function UpdateCuenta({ cuenta, proveedores, handleClose }: Props & { cue
       }}
       proveedores={proveedores}
       onSubmit={async (values) => {
-        const ok = await ejecutarAccion(() => actualizarCuentaServerAction({ id: cuenta.id, ...toPayload(values) }), {
+        const ok = await ejecutarAccion(() => actualizarCuentaServerAction(toPayload({ ...values, codigo: cuenta.codigo, proveedor: cuenta.proveedor_codigo })), {
           exito: 'Cuenta actualizada',
           error: 'No se pudo actualizar la cuenta.',
         });

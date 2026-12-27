@@ -3,27 +3,32 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import type { ColumnDef } from '@tanstack/react-table';
 import { HiOutlineArrowsRightLeft, HiOutlinePower, HiOutlineTag } from 'react-icons/hi2';
 import { Modal } from '@repo/ui/modals/scenes';
 import { Badge } from '@repo/ui/badges/scenes/badge';
-import Swal from 'sweetalert2';
+import { abrirDialogo } from '@/shared/dialogo';
 import { cambiarCodigoRutaEmailServerAction, cambiarEstadoRutaEmailServerAction } from '@/app/[locale]/(protected)/administre/email/rutas/actions';
 import { DataTable } from '@/components/data-table';
 import { AccionesFila } from '@/components/data-table/acciones-fila';
 import { EmptyState } from '@/components/feedback/empty-state';
+import { FormSkeleton } from '@/components/feedback/page-skeletons';
 import type { ICuenta } from '@/server/domains/administre/email/cuentas/types';
 import type { IProveedor } from '@/server/domains/administre/email/proveedores/types';
 import type { ITipoMensaje } from '@/server/domains/administre/email/tipos-mensaje/types';
+import { EMAIL_RUTAS } from '@/shared/encabezados';
 import { EstadoBadge } from '../../shared/components/estado-badge';
 import { ManagerHeader } from '../../shared/components/manager-header';
 import { NativeSelect } from '../../shared/components/native-select';
 import { confirmar, ejecutarAccion } from '../../shared/utils/feedback';
 import { CENTRAL, type IRuta } from '../models/ruta.interface';
-import { codigoRutaSchema } from '../schemas/ruta.schema';
-import { RegisterRuta, UpdatePasos } from './form';
 import { RutaEfectiva } from './ruta-efectiva';
+
+// Se descargan al abrir su modal. No exportarlos desde el index.ts del módulo: volverían a la carga inicial.
+const RegisterRuta = dynamic(() => import('./form').then((m) => m.RegisterRuta), { loading: () => <FormSkeleton /> });
+const UpdatePasos = dynamic(() => import('./form').then((m) => m.UpdatePasos), { loading: () => <FormSkeleton /> });
 
 interface Props {
   initialData: IRuta[];
@@ -63,7 +68,8 @@ export function RutaEmailManager({ initialData, cuentas, proveedores, tipos }: P
 
   /** Código para pedir la ruta en el envío (campo `ruta`); vacío lo quita. */
   const cambiarCodigo = async (r: IRuta) => {
-    const { value, isConfirmed } = await Swal.fire({
+    const { codigoRutaSchema } = await import('../schemas/ruta.schema');
+    const { value, isConfirmed } = await abrirDialogo({
       title: `Código de la ruta ${origenDe(r)} / ${r.tipo_mensaje}`,
       text: 'Se usa en el campo "ruta" del envío (también sirve el id ' + r.id + '). Déjalo vacío para quitarlo.',
       input: 'text',
@@ -187,8 +193,7 @@ export function RutaEmailManager({ initialData, cuentas, proveedores, tipos }: P
   return (
     <section className='flex flex-col gap-6'>
       <ManagerHeader
-        title='Rutas'
-        description='Por tipo de mensaje: qué cuentas se usan, en qué orden y con cuántos reintentos. La ruta CENTRAL atiende /v1/email/send; las de proveedor, /v1/email/proveedores/{proveedor}/send.'
+        {...EMAIL_RUTAS}
         actionLabel='Nueva ruta'
         onAction={() => setCreando(true)}
         filters={
